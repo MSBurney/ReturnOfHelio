@@ -1,0 +1,1 @@
+draw,erase,fill,rect,up,down,move,undo,redo,play,stop,save,menu,room,pick,help,grid,map,copy

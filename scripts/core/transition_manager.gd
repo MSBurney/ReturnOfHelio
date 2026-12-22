@@ -1,62 +1,52 @@
 extends CanvasLayer
 
-## Global fade transitions for scene/segment/menu flow.
+## Diamond wipe between rooms and scenes.
 
-var _fade_rect: ColorRect = null
-var _busy: bool = false
+var _rect: ColorRect
+var _mat: ShaderMaterial
+var _tween: Tween
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	layer = 128
-	_fade_rect = ColorRect.new()
-	_fade_rect.color = Color(0, 0, 0, 0)
-	_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_fade_rect.anchor_left = 0.0
-	_fade_rect.anchor_top = 0.0
-	_fade_rect.anchor_right = 1.0
-	_fade_rect.anchor_bottom = 1.0
-	_fade_rect.offset_left = 0.0
-	_fade_rect.offset_top = 0.0
-	_fade_rect.offset_right = 0.0
-	_fade_rect.offset_bottom = 0.0
-	add_child(_fade_rect)
+	layer = 100
+	_mat = ShaderMaterial.new()
+	_mat.shader = load("res://shaders/wipe.gdshader")
+	_rect = ColorRect.new()
+	_rect.material = _mat
+	_rect.size = Vector2(430, 244)
+	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rect.visible = false
+	add_child(_rect)
 
-func is_busy() -> bool:
-	return _busy
+func cover(time: float = 0.22) -> void:
+	_rect.visible = true
+	await _run(0.0, 1.0, time)
 
-func transition_to_scene(scene_path: String, fade_out_sec: float = 0.16, fade_in_sec: float = 0.16) -> void:
-	if scene_path == "":
+func uncover(time: float = 0.26) -> void:
+	await _run(1.0, 0.0, time)
+	_rect.visible = false
+
+func _run(a: float, b: float, time: float) -> void:
+	if _tween:
+		_tween.kill()
+	_mat.set_shader_parameter("amount", a)
+	_tween = create_tween()
+	_tween.set_ignore_time_scale(true)
+	_tween.tween_method(func(v: float) -> void: _mat.set_shader_parameter("amount", v), a, b, time)
+	await get_tree().create_timer(time + 0.02, true, false, true).timeout
+
+var _changing := false
+
+func change_scene(path: String) -> void:
+	if _changing:
 		return
-	if _busy:
-		return
-	_run_scene_transition(scene_path, fade_out_sec, fade_in_sec)
-
-func flash(fade_out_sec: float = 0.08, fade_in_sec: float = 0.08) -> void:
-	if _busy:
-		return
-	_run_flash(fade_out_sec, fade_in_sec)
-
-func _run_scene_transition(scene_path: String, fade_out_sec: float, fade_in_sec: float) -> void:
-	_busy = true
-	await _fade_to(1.0, fade_out_sec)
-	get_tree().change_scene_to_file(scene_path)
+	_changing = true
+	await cover()
+	get_tree().change_scene_to_file(path)
 	await get_tree().process_frame
-	await _fade_to(0.0, fade_in_sec)
-	_busy = false
+	await get_tree().process_frame
+	_changing = false
+	uncover()
 
-func _run_flash(fade_out_sec: float, fade_in_sec: float) -> void:
-	_busy = true
-	await _fade_to(0.65, fade_out_sec)
-	await _fade_to(0.0, fade_in_sec)
-	_busy = false
-
-func _fade_to(alpha: float, duration: float) -> void:
-	if _fade_rect == null:
-		return
-	if duration <= 0.0:
-		_fade_rect.color.a = alpha
-		return
-	var tween := create_tween()
-	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	tween.tween_property(_fade_rect, "color:a", alpha, duration)
-	await tween.finished
+func busy() -> bool:
+	return _changing

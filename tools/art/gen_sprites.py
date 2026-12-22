@@ -1,0 +1,302 @@
+"""Generates assets/gfx/sprites.png + sprites.json (name -> [x,y,w,h,ox,oy], offsets from the part origin).
+Characters are separate body parts (head, body, hands, feet, wings...) that the game strings together."""
+import sys, json
+from sdf import *
+
+OUT=sys.argv[1] if len(sys.argv)>1 else "assets/gfx"
+SPR={}
+def add(name,im,origin):
+    a=im[...,3]>0
+    if not a.any(): print("EMPTY",name); return
+    ys,xs=np.where(a); y0,y1,x0,x1=ys.min(),ys.max()+1,xs.min(),xs.max()+1
+    SPR[name]=(im[y0:y1,x0:x1],int(x0-origin[0]),int(y0-origin[1]))
+def turn(name,prims,size=(40,40),origin=(20,24),vs=.9,**k):
+    for d in range(8): add(f"{name}_{d}",render(prims,size,origin,yaw=d,vs=vs,**k),origin)
+def one(name,prims,size=(48,64),origin=(24,44),vs=1.0,yaw=0,**k): add(name,render(prims,size,origin,yaw=yaw,vs=vs,**k),origin)
+W=[0x10,0x30,0x30]; K=[0x0F,0x0F,0x0F]; GOLD=[0x18,0x28,0x38,0x30]; RED=[0x07,0x16,0x26,0x36]; STEEL=[0x2D,0x00,0x10,0x30]
+WOOD=[0x08,0x18,0x28]; GREY=[0x2D,0x00,0x10]
+
+def eyes(r,f,u,ew=1.9,eh=2.6,iris=K,sep=None,look=0.9,closed=False,lid=None):
+    out=[]
+    for s in(-1,1):
+        x=(sep or r)*s
+        if closed: out.append(cap((x-1.4,f+.9,u),(x+1.4,f+.9,u),.65,K)); continue
+        out.append(ell((x,f,u),(ew,1.3,eh),W))
+        out.append(ell((x*.86,f+look,u-.3),(.95,.8,1.5),iris))
+        if lid: out.append(box((x,f+.6,u+eh*.85),(ew,1.2,.8),lid,rot=(0,-14*s,0)))
+    return out
+
+# ================================================================== HELIO  (balloon dragon)
+FORMS={
+ "default":dict(main=[0x02,0x12,0x21,0x31],belly=[0x27,0x37,0x30],trim=GOLD,hand=[0x10,0x30,0x30],foot=[0x07,0x16,0x26],wing=[0x12,0x21,0x31]),
+ "serpent":dict(main=[0x0A,0x1A,0x2A,0x39],belly=[0x28,0x38,0x30],trim=[0x15,0x25,0x35],hand=[0x10,0x30,0x30],foot=[0x08,0x18,0x28],wing=[0x1A,0x29,0x39]),
+ "bush":dict(main=[0x07,0x16,0x27,0x38],belly=[0x28,0x38,0x30],trim=[0x16,0x28,0x38],hand=[0x17,0x28,0x38],foot=[0x0F,0x07,0x17],wing=[0x16,0x27,0x28]),
+ "phocid":dict(main=[0x21,0x31,0x30,0x30],belly=[0x32,0x30,0x30],trim=[0x11,0x21,0x3C],hand=[0x11,0x21,0x31],foot=[0x11,0x21,0x31],wing=[0x21,0x3C,0x30]),
+ "metal":dict(main=[0x2D,0x00,0x10,0x30],belly=[0x00,0x10,0x30],trim=[0x05,0x15,0x25],hand=[0x2D,0x10,0x30],foot=[0x0F,0x2D,0x00],wing=[0x2D,0x10,0x30]),
+}
+def helio():
+    for fn,c in FORMS.items():
+        m,b,t=c["main"],c["belly"],c["trim"]
+        def head(blink):
+            p=[ell((0,0,0),(6.6,6.2,6.0),m), ell((0,4.6,-2.4),(3.6,3.2,2.3),m if fn!="metal" else b), ell((0,5.4,-3.1),(3.0,2.9,1.5),b)]
+            p+=[ell((s*1.3,7.6,-1.4),(.6,.6,.6),K) for s in(-1,1)]
+            p+=eyes(2.6,4.6,1.4,2.1,2.9,closed=blink)
+            if fn=="metal":
+                p+=[cyl((0,0,3.4),6.9,2.4,STEEL,r2=6.2), ell((0,0,5.6),(6.4,6.2,3.6),STEEL), cap((0,-1,8),(0,-5,10),1.6,[0x05,0x15,0x25],r2=2.4),cap((0,-5,10),(0,-9,7),2.4,[0x05,0x15,0x25],r2=.8)]
+            elif fn=="bush":
+                p+=[cap((0,1,5),(0,-1,11),2.8,[0x16,0x27,0x38],r2=.6),cap((3,0,4),(4.6,-2,8.6),2,[0x16,0x27,0x28],r2=.5),cap((-3,0,4),(-4.6,-2,8.6),2,[0x16,0x27,0x28],r2=.5)]
+            elif fn=="phocid":
+                p+=[ell((0,-1,5.8),(3.4,3.4,2.6),[0x32,0x30,0x30]),cap((3.6,5,-2.4),(7.4,5.5,-1.6),.45,K),cap((-3.6,5,-2.4),(-7.4,5.5,-1.6),.45,K)]
+            elif fn=="serpent":
+                p+=[cap((0,2-3*k,6.4-k*.9),(0,.5-3*k,9.4-k*1.3),1.8,t,r2=.6) for k in range(3)]
+                p+=[cap((s*3.4,-1,4.4),(s*6,-4,8),1.5,GOLD,r2=.5) for s in(-1,1)]
+            else:
+                p+=[cap((s*3.2,-.6,4.4),(s*4.8,-3,8.8),1.7,t,r2=.6) for s in(-1,1)]
+                p+=[ell((0,-1.5,6.2),(1.4,3.2,1.6),t)]
+            return p
+        turn(f"helio_{fn}_head",head(False)); turn(f"helio_{fn}_blink",head(True))
+        turn(f"helio_{fn}_body",[ell((0,0,0),(4.4,3.9,4.6),m),ell((0,1.7,-.3),(3.1,2.6,3.6),b)])
+        turn(f"helio_{fn}_foot",[ell((0,1.2,0),(2.4,3.7,2.0),c["foot"]),ell((0,2.6,-.9),(2.6,2.6,1.1),W if fn!="metal" else STEEL)])
+        add(f"helio_{fn}_hand",render([ell((0,0,0),(2.7,2.7,2.6),c["hand"])],(16,16),(8,8),vs=.9),(8,8))
+        add(f"helio_{fn}_tail0",render([ell((0,0,0),2.5,m)],(16,16),(8,8),vs=.9),(8,8))
+        add(f"helio_{fn}_tail1",render([ell((0,0,0),1.9,m)],(16,16),(8,8),vs=.9),(8,8))
+        add(f"helio_{fn}_tail2",render([ell((0,0,0),(1.9,1.9,2.3),t)],(16,16),(8,8),vs=.9),(8,8))
+        big=1.45 if fn=="serpent" else 1.0
+        for flap,a in((0,28),(1,-22)):
+            for sd,s in(("l",-1),("r",1)):
+                turn(f"helio_{fn}_wing{sd}{flap}",[ell((s*3.4*big,-.6,0),(3.8*big,1.1,2.5*big),c["wing"],rot=(0,s*a,0)),ell((s*5.6*big,-1.0,1.2*(1 if flap==0 else -1)),(2.2*big,.9,1.5*big),c["wing"],rot=(0,s*a,0))])
+
+# ================================================================== ANIGI  (player two)
+def anigi():
+    skin=[0x17,0x27,0x37]; hair=[0x0F,0x07,0x17]
+    AF={"default":([0x04,0x14,0x24,0x34],GOLD),"serpent":([0x0A,0x1A,0x2A,0x39],GOLD),"bush":([0x07,0x16,0x27,0x38],[0x16,0x28,0x38]),
+        "phocid":([0x21,0x31,0x30,0x30],[0x11,0x21,0x3C]),"metal":(STEEL,[0x05,0x15,0x25])}
+    for fn,(m,t) in AF.items():
+        def head(blink):
+            p=[ell((0,0,-.4),(5.4,5.2,5.2),skin),ell((0,-1.7,1.4),(6.2,5.4,5.4),hair),ell((0,2.2,4.1),(5.0,3.2,2.2),hair)]
+            p+=eyes(2.3,4.3,.1,1.6,2.4,closed=blink)
+            p+=[torus((0,-.6,3.0),5.8,.95,t,rot=(14,0,0)),ell((0,4.9,4.6),(1.5,1.2,1.7),[0x11,0x21,0x3C])]
+            if fn=="metal": p+=[ell((0,-.6,4.4),(6.4,6.2,4.0),STEEL)]
+            if fn=="bush": p+=[cap((0,0,6),(0,-2,11),2.6,[0x16,0x27,0x38],r2=.6)]
+            return p
+        turn(f"anigi_{fn}_head",head(False)); turn(f"anigi_{fn}_blink",head(True))
+        turn(f"anigi_{fn}_body",[cyl((0,0,-1),5.0,3.6,m,r2=2.6),ell((0,0,2.4),(3.1,2.7,2.4),m),torus((0,0,.6),3.2,.7,t)])
+        turn(f"anigi_{fn}_foot",[ell((0,1.0,0),(2.1,3.2,1.9),[0x0F,0x08,0x18])])
+        add(f"anigi_{fn}_hand",render([ell((0,0,0),(2.3,2.3,2.3),skin)],(16,16),(8,8),vs=.9),(8,8))
+        for k,r in enumerate((2.7,2.3,1.8)): add(f"anigi_{fn}_tail{k}",render([ell((0,0,0),r,hair if k<2 else t)],(16,16),(8,8),vs=.9),(8,8))
+
+# ================================================================== ENEMIES
+def enemies():
+    # Nibbler: all jaw, two feet
+    pu=[0x04,0x14,0x24,0x34]
+    for nm,o in(("",0),("_open",1)):
+        p=[ell((0,0,1.5+o),(7.4,6.8,5.6),pu),ell((0,.8,-2.6-o),(6.6,6.6,3.0),[0x13,0x23,0x33])]
+        p+=[cyl((x,6.2-abs(x)*.28,-.6+o*.2),1.0,1.5,W,r2=.2,rot=(180,0,0)) for x in(-4,-1.4,1.4,4)]
+        p+=eyes(3.0,4.6,4.4+o,2.2,2.6,iris=[0x05,0x05,0x05],lid=pu)
+        p+=[cap((0,-2,6),(0,-5,10),1.5,GOLD,r2=.5)]
+        if o: p+=[box((0,4.5,-.4),(4.6,3,1.4),K)]
+        turn(f"nibbler{nm}",p,(44,44),(22,26))
+    turn("nibbler_foot",[ell((0,1,0),(2.5,3.4,1.9),GOLD)])
+    # Hopper frog
+    gr=[0x0A,0x1A,0x2A,0x39]
+    for nm,st in(("",0),("_leap",1)):
+        p=[ell((0,0,0),(7.2,6.6 if not st else 7.6,5.0 if not st else 4.6),gr),ell((0,2.6,-1.8),(5.8,5.0,3.0),[0x28,0x38,0x30])]
+        for s in(-1,1): p+=[ell((s*3.8,2.2,5.0),(2.8,2.6,2.8),gr),ell((s*3.8,4.2,5.2),(1.8,1.2,2.0),W),ell((s*3.7,5.2,5.1),(.9,.7,1.4),K)]
+        p+=[cap((-3.6,6.3,-.4),(3.6,6.3,-.4),.55,K)]
+        turn(f"hopper{nm}",p,(44,44),(22,26))
+    turn("hopper_leg",[ell((0,0,0),(2.7,4.2,2.5),gr)]); turn("hopper_foot",[ell((0,1.5,0),(3.0,4.2,1.3),[0x18,0x28,0x38])])
+    # Buzzfly
+    st=lambda q,n,lv: np.where((np.floor(q[...,1]/2.1).astype(int)%2)==0,0x0F,-1)
+    turn("buzzfly",[ell((0,3,1),(4.2,4,4),GOLD),ell((0,-3.4,-.6),(4.4,5.6,4.2),GOLD,tex=st),cyl((0,-9.6,-1.4),1.2,1.8,W,r2=.1,rot=(-100,0,0))]+eyes(2.7,5.6,1.8,2.1,2.6,iris=[0x05,0x05,0x05]),(44,44),(22,26))
+    for k,a in((0,35),(1,-15)):
+        for sd,s in(("l",-1),("r",1)): turn(f"buzz_wing{sd}{k}",[ell((s*4.8,-1,0),(5.0,2.8,.9),[0x21,0x31,0x30],rot=(0,s*a,0))])
+    # Spitter plant
+    for nm,o in(("",0),("_puff",1)):
+        r=5.8+o*1.5
+        turn(f"spitter{nm}",[ell((0,0,0),(r,r,r*.95),[0x05,0x15,0x25,0x35]),cyl((0,r*.9,0),2.6+o*.6,2.6,[0x16,0x27,0x38],rot=(-80,0,0),r2=3.4),cyl((0,r*.9+2.4,.5),2.0,.7,K,rot=(-80,0,0))]
+             +[ell((s*3.2,2.4+o,r*.72),(1.7,1.6,1.9),W) for s in(-1,1)]+[ell((s*3.0,3.7+o,r*.76),(.8,.7,1.1),K) for s in(-1,1)]
+             +[ell((a*4.2,-3.4,3.5),(1.3,1.3,1.3),W) for a in(-1,0,1)],(48,48),(24,28))
+    one("spitter_base",[cyl((0,0,2),6.2,2,WOOD,r2=7.2),cyl((0,0,4.4),7.4,.9,GOLD)]+[ell((np.cos(a)*7,np.sin(a)*7,5.5),(3.6,3.6,1.1),[0x0A,0x1A,0x2A]) for a in np.arange(0,6.28,1.05)])
+    add("spitter_stem",render([ell((0,0,0),2.2,[0x0A,0x1A,0x2A])],(16,16),(8,8)),(8,8))
+    # Spikeback
+    for nm,o in(("",0),("_out",1)):
+        p=[ell((0,-1,1),(7.4,7.6,6.2),[0x07,0x17,0x27,0x37]),torus((0,-1,-1.4),6.8,1.4,GOLD)]
+        dirs=[(0,0,1),(.7,0,.6),(-.7,0,.6),(0,-.75,.6),(0,.6,.75),(.5,-.6,.35),(-.5,-.6,.35)]
+        if o:
+            for v in dirs:
+                v=np.array(v)/np.linalg.norm(v); a=np.array([0,-1,1])+v*np.array([6.6,6.8,5.4]); p.append(cap(a,a+v*5.2,1.7,W,r2=.25))
+        else:
+            for v in dirs:
+                v=np.array(v)/np.linalg.norm(v); a=np.array([0,-1,1])+v*np.array([6.8,7.0,5.7]); p.append(ell(a,1.5,[0x0F,0x08,0x18]))
+        turn(f"spikeback{nm}",p,(48,48),(24,28))
+    turn("spikeback_head",[ell((0,0,0),(3.8,3.9,3.5),[0x0A,0x1A,0x2A])]+eyes(1.9,2.7,1.0,1.4,1.8))
+    turn("spikeback_foot",[ell((0,.6,0),(2.3,2.8,1.7),[0x0A,0x1A,0x2A])])
+    # Shield knight
+    turn("knight_head",[ell((0,0,0),(5.0,5.0,5.4),STEEL),box((0,4.2,.4),(3.6,1.4,.9),K),cap((0,-1,5),(0,-4,9),1.6,RED[:3],r2=2.2),cap((0,-4,9),(0,-8,6),2.2,RED[:3],r2=.7),ell((-1.7,5.2,.4),(.8,.6,.8),[0x16]*3),ell((1.7,5.2,.4),(.8,.6,.8),[0x16]*3)],(44,44),(22,26))
+    turn("knight_body",[cyl((0,0,0),4.4,3.6,[0x2D,0x00,0x10],r2=5.2),box((0,4.4,0),(1.6,.8,3),RED[:3])])
+    turn("knight_foot",[ell((0,1,0),(2.4,3.3,1.9),[0x0F,0x2D,0x00])])
+    turn("knight_shield",[box((0,0,0),(5.2,1.1,6.0),[0x07,0x16,0x26],rd=1),box((0,.9,0),(1.1,.8,5.2),GOLD[:3]),box((0,.9,1),(4.4,.8,1.1),GOLD[:3])],(44,44),(22,26))
+    add("knight_hand",render([ell((0,0,0),2.5,STEEL)],(16,16),(8,8)),(8,8))
+    turn("knight_mace",[cap((0,0,-2),(0,0,4),.9,WOOD),ell((0,0,6.5),3.0,GREY)]+[cap((np.cos(a)*2.5,np.sin(a)*2.5,6.5),(np.cos(a)*4.4,np.sin(a)*4.4,6.5),.9,W,r2=.2) for a in np.arange(0,6.2,1.57)])
+    # King Ribbit (boss)
+    kg=[0x0B,0x1A,0x2A,0x39]
+    for nm,o in(("",0),("_open",1)):
+        p=[ell((0,0,0),(18,16,13),kg),ell((0,5,-5),(15,13,8),[0x18,0x28,0x38])]
+        for s in(-1,1): p+=[ell((s*9,4,12),(6.4,6,6.4),kg),ell((s*9,8.4,12.6),(4.6,3,5.0),W),ell((s*8.6,11,12.2),(2.1,1.4,3.2),K),box((s*9,8.6,17),(5,3,1.5),kg,rot=(0,-18*s,0))]
+        p+=[cyl((0,-3,15.5),6.6,3,GOLD)]+[cap((np.cos(a)*6,np.sin(a)*6-3,18),(np.cos(a)*6.8,np.sin(a)*6.8-3,22),1.6,GOLD,r2=.4) for a in np.arange(.5,6.7,1.257)]+[ell((0,4,15.6),(1.6,1.2,1.8),RED)]
+        if o: p+=[ell((0,14,-2),(9,4.2,5.4),K),ell((0,16.2,-5),(5.6,3,2),[0x15,0x25,0x35])]
+        else: p+=[cap((-9,13.6,-1),(0,15.8,-2.6),.9,K),cap((0,15.8,-2.6),(9,13.6,-1),.9,K)]
+        p+=[ell((x,y,u),2.0,[0x0A,0x0A,0x1A]) for x,y,u in((-14,-5,6),(13,-7,5),(5,-14,6),(-6,-13,7))]
+        turn(f"ribbit{nm}",p,(72,72),(36,42),inner=3)
+    turn("ribbit_foot",[ell((0,3,0),(6.5,8.6,3),kg)]+[ell((s*4.6,10,-.6),(2.4,3,1.9),GOLD[:3]) for s in(-1,0,1)],(48,48),(24,28))
+    turn("ribbit_hand",[ell((0,0,0),(5,5,4.4),kg)]+[ell((s*3.6,4,-.6),(1.8,2.6,1.7),GOLD[:3]) for s in(-1,0,1)],(40,40),(20,22))
+    add("tongue",render([ell((0,0,0),2.6,[0x15,0x25,0x35])],(16,16),(8,8)),(8,8)); add("tongue_tip",render([ell((0,0,0),(5,5,4),[0x15,0x25,0x35])],(24,24),(12,12)),(12,12))
+
+# ================================================================== PROPS
+def props():
+    for k,a in enumerate((90,60,30,0,150,120)):   # spinning Sun Coin
+        one(f"coin_{k}",[cyl((0,0,0),4.8,1.0,GOLD,rot=(90,0,0)),cyl((0,0,0),2.8,1.35,[0x08,0x17,0x27],rot=(90,0,0)),box((0,0,0),(.7,1.6,1.8),[0x28,0x38,0x30])],(24,24),(12,14),yaw=(a-90)/45)
+    for k in range(6):
+        one(f"key_{k}",[torus((0,0,5.5),2.9,1.25,GOLD,rot=(90,0,0)),cap((0,0,2.6),(0,0,-5.6),1.15,GOLD),box((2.1,0,-4.8),(1.7,1.0,.9),GOLD),box((1.8,0,-2),(1.4,1.0,.9),GOLD)],(28,32),(14,18),yaw=k*4/6-2/6)
+        one(f"relic_{k}",[ell((0,0,0),(5.2,5.2,5.8),[0x07,0x17,0x28,0x30]),ell((0,3.7,0),(3.0,2.2,3.4),[0x05,0x15,0x25,0x30]),torus((0,0,0),5.6,1.1,GOLD)]+[cap((0,0,s*5.2),(0,0,s*8),1.7,GOLD,r2=.4) for s in(-1,1)],(32,32),(16,18),yaw=k*8/6)
+    H=[ell((-2.2,0,1.6),(3.0,2.4,3.0),RED),ell((2.2,0,1.6),(3.0,2.4,3.0),RED),cyl((0,0,-1.8),.8,3.0,RED,r2=4.5)]
+    one("heart",H,(24,24),(12,14)); one("heart_big",[ell((-3.6,0,2.4),(4.8,3.6,4.8),RED),ell((3.6,0,2.4),(4.8,3.6,4.8),RED),cyl((0,0,-3),1.0,4.8,RED,r2=7.4)],(32,32),(16,18))
+    one("oneup",[ell((0,0,0),(5.6,5.4,5.4),FORMS["default"]["main"]),ell((0,4,-2.2),(3.4,3,2),FORMS["default"]["belly"])]+[cap((s*2.8,-.6,3.8),(s*4.2,-2,8),1.5,GOLD,r2=.5) for s in(-1,1)]+eyes(2.3,4.2,1.2,1.8,2.5),(32,32),(16,20))
+    # form orbs / utility pickups on their pedestal
+    for n,c in(("serpent",[0x0A,0x1A,0x2A,0x39]),("bush",[0x07,0x16,0x27,0x38]),("phocid",[0x11,0x21,0x31,0x30]),("metal",STEEL),("time",[0x04,0x14,0x24,0x30]),("rock",[0x18,0x28,0x38,0x30]),("dashdust",[0x05,0x15,0x25,0x35])):
+        im=render([ell((0,0,0),(7,7,7.4),c)],(28,28),(14,15))
+        G={"serpent":["..ww..",".w..w.",".w....","..ww..","....w.",".w..w.","..ww.."],"bush":["..w...","..ww..",".www..",".wwww.","ww.www","ww..ww",".wwww."],"phocid":["w..w..w",".w.w.w.","..www..","wwwwwww","..www..",".w.w.w.","w..w..w"],
+           "metal":[".wwwww.","wwwwwww","wwwwwww","w.....w","ww.w.ww","ww.w.ww",".w.w.w."],"time":[".wwwww.","..www..","...w...","...w...","..w.w..",".wwwww."],"rock":["...w...","..www..",".wwwww.","wwwwwww",".wwwww."],"dashdust":["w..w...",".w..w..","..w..w.","...w..w","..w..w.",".w..w..","w..w..."]}[n]
+        g=from_rows(G,{'w':0x30 if n not in("metal","rock","phocid") else 0x0F}); blit(im,g,14-g.shape[1]//2,15-g.shape[0]//2); add(f"orb_{n}",im,(14,15))
+    one("pedestal",[cyl((0,0,1),7,1,GREY,r2=6),cyl((0,0,4),4,2.6,GREY),cyl((0,0,7),6,1,GOLD,r2=7)])
+    # springs
+    for nm,h in(("",0),("_out",9)):
+        for col,rmp in(("red",RED),("yellow",GOLD),("blue",[0x02,0x12,0x21,0x31])):
+            one(f"spring_{col}{nm}",[cyl((0,0,1.3),8,1.3,GREY)]+[torus((0,0,3+i*(1.8+h/3)),4.4,.9,STEEL) for i in range(3)]+[cyl((0,0,8+h),9,1.5,rmp,r2=8.4),cyl((0,0,9.7+h),4,.5,W)])
+    # checkpoint lantern
+    for nm,c,gl in(("off",[0x2D,0x00,0x10],K),("on",[0x16,0x28,0x38,0x30],K)):
+        one(f"checkpoint_{nm}",[cyl((0,0,1.5),6,1.5,GREY,r2=5),cyl((0,0,12),1.5,10,WOOD),box((0,0,23),(5,5,1),GOLD),box((0,0,33),(5,5,1),GOLD),ell((0,0,28),(3.8,3.8,4.2),c)]+[cyl((x,y,28),.6,4.4,GOLD) for x in(-4,4) for y in(-4,4)]+[cyl((0,0,36),4.5,2.4,RED if nm=="on" else GREY,r2=.6)])
+    # doors: stone arch facing S (toward screen lower-left = +y) and E (+x). yaw: +y is ground (-1,1) => yaw 7, +x is (1,1) => yaw 1
+    for fc,yw in(("s",7),("e",1)):
+        def arch(col): return [box((-9.5,0,13),(3,4.5,13),col,tex=lambda q,n,lv:np.where((np.floor((q[...,2]+13)/6.5).astype(int)*6.5+.9>(q[...,2]+13)),0x0F,-1)),box((9.5,0,13),(3,4.5,13),col,tex=lambda q,n,lv:np.where((np.floor((q[...,2]+13)/6.5).astype(int)*6.5+.9>(q[...,2]+13)),0x0F,-1)),
+                 box((0,0,28.5),(12.5,4.5,3.2),col),ell((0,3.4,28.5),(2.6,2.4,2.6),GOLD)]
+        dark=[box((0,-1.5,13),(7,1.5,13),K)]
+        one(f"door_{fc}",arch(STEEL)+dark,(64,64),(32,46),yaw=yw)
+        plank=lambda q,n,lv: np.where((np.floor(q[...,0]/3.4).astype(int)*3.4+.7>q[...,0]),0x0F,-1)
+        one(f"door_locked_{fc}",arch(STEEL)+[box((0,0,13),(7,1.5,13),[0x08,0x18,0x28],tex=plank),box((0,1.7,6),(7,.6,1.2),GREY),box((0,1.7,20),(7,.6,1.2),GREY),box((0,2.2,13),(3,1.4,3.6),GOLD),ell((0,3.6,13.6),(1.1,.9,1.1),K),box((0,3.6,12),(.6,.6,1.4),K)],(64,64),(32,46),yaw=yw)
+        one(f"door_secret_{fc}",arch([0x03,0x13,0x23,0x33])+dark,(64,64),(32,46),yaw=yw)
+        bars=[box((x,0,16),(1.1,1.1,16),STEEL) for x in(-12,-6,0,6,12)]+[box((0,0,u),(15.5,1.2,1.3),STEEL) for u in(6,18,30)]
+        one(f"gate_{fc}",bars,(64,64),(32,46),yaw=yw)
+        one(f"gate_frame_{fc}",[box((s*15,0,18),(1.6,2.2,18),[0x07,0x17,0x27]) for s in(-1,1)],(64,72),(32,54),yaw=yw)
+    # goal ring
+    for k in range(4):
+        for nm,c1,c2 in(("",GOLD,[0x12,0x21,0x31]),("_secret",[0x04,0x14,0x24,0x34],[0x16,0x27,0x38])):
+            a0=k*np.pi/8
+            one(f"goal{nm}_{k}",[torus((0,0,20),13,2.6,c1,rot=(90,0,0)),cyl((0,0,20),11,.5,c2,rot=(90,0,0),tex=lambda q,n,lv,a0=a0,c2=c2:np.where(np.sin(np.arctan2(q[...,0],q[...,1])*3+np.hypot(q[...,0],q[...,1])*.7-a0*4)>0.25,c2[2],c2[0])),cyl((0,0,2),7,2,GREY,r2=5)]+[ell((np.cos(a0+j*np.pi/2)*13,0,20+np.sin(a0+j*np.pi/2)*13),2.9,RED if nm=="" else [0x11,0x21,0x3C]) for j in range(4)],(64,72),(32,54))
+    # solid blocks: 1 cell = 32 ground px along the diagonal => 22.6 x 22.6 rotated 45 deg
+    S=16/np.sqrt(2)*1.0
+    def cube(name,h,ramp,tex=None,extra=[],size=(48,64),org=(24,44)): one(name,[box((0,0,h/2),(S-.6,S-.6,h/2),ramp,tex=tex)]+extra,size,org,yaw=1,bands=(-.2,.6),inner=0)
+    crack=lambda q,n,lv: np.where((np.abs(np.sin(q[...,0]*.55+q[...,2]*.4)+np.sin(q[...,1]*.6-q[...,2]*.3))<.13),0x0F,-1)
+    cube("block_cracked",15,[0x08,0x17,0x27],crack)
+    cube("block_ice",15,[0x11,0x21,0x31],lambda q,n,lv: np.where(np.abs(((q[...,0]+q[...,1]+q[...,2])%9)-2)<1,0x30,-1))
+    cube("block_item",13,[0x17,0x28,0x38],lambda q,n,lv: np.where((np.abs(np.abs(q[...,0])-7.5)<.9)&(np.abs(np.abs(q[...,2])-4)<.9),0x07,-1),[box((0,S-.4,7.5),(1.2,.8,1.2),K),box((0,S-.4,10),(2.4,.8,.8),K),box((2,S-.4,9),(.8,.8,1.6),K),box((0,S-.4,4),(1,.8,.8),K),box((S-.4,0,7.5),(.8,1.2,1.2),K),box((S-.4,0,10),(.8,2.4,.8),K),box((S-.4,0,4),(.8,1,.8),K)])
+    cube("block_used",13,[0x08,0x08,0x18])
+    one("bramble",[cap((np.cos(a)*7,np.sin(a)*7,1),(np.cos(a+2)*6,np.sin(a+2)*6,12+3*np.sin(a*3)),1.6,[0x0B,0x0A,0x1A]) for a in np.arange(0,6.2,.8)]+[cap((np.cos(a)*7,np.sin(a)*7,5+4*np.sin(a*2)),(np.cos(a)*11,np.sin(a)*11,6+5*np.sin(a*2)),1.0,[0x15,0x25,0x35],r2=.2) for a in np.arange(.3,6.4,.78)])
+    # moving platforms (2x2 cells=64px wide, and 1x1)
+    for n,rmp,tx in(("wood",WOOD,lambda q,n,lv:np.where((q[...,1]%5.65)<.9,0x0F,-1)),("stone",STEEL,lambda q,n,lv:np.where(((q[...,0]%11.3)<.9)|((q[...,1]%11.3)<.9),0x2D,-1)),("ice",[0x11,0x21,0x31],lambda q,n,lv:np.where((np.abs((q[...,0]+q[...,1])%14-3)<1),0x30,-1))):
+        for sz,k in((1,1),(2,2)):
+            one(f"plat_{n}_{sz}",[box((0,0,-3),(S*k-.7,S*k-.7,3),rmp,tex=tx,rd=.6),box((0,0,-7),(S*k*.6,S*k*.6,1.4),GREY)],(96,80),(48,40),yaw=1,bands=(-.2,.6),inner=0)
+    # minecart along x (yaw 1) and y (yaw 7)
+    for fc,yw in(("x",1),("y",7)):
+        cart=[box((0,0,8),(6.4,9.4,5),[0x07,0x17,0x27],rd=1,tex=lambda q,n,lv:np.where((np.abs(np.abs(q[...,1])-5)<.7),0x0F,-1)),box((0,0,12.6),(7.2,10.2,1.0),STEEL),box((0,0,13.3),(5.2,8.2,1.0),K)]
+        wh=[cyl((s*6,f,2.6),2.8,1.0,GREY,rot=(0,90,0)) for s in(-1,1) for f in(-5.4,5.4)]
+        one(f"cart_{fc}",cart+wh,(64,48),(32,30),yaw=yw)
+    # switch, button
+    for nm,h in(("up",5),("down",2)):
+        one(f"button_{nm}",[cyl((0,0,1.2),9,1.2,GREY),cyl((0,0,h),6.5,h*.5+.5,RED if nm=="up" else [0x0A,0x1A,0x2A])])
+    # hazards
+    for k in range(4):
+        one(f"boulder_{k}",[ell((0,0,0),(10,10,9.6),[0x08,0x17,0x27,0x37],tex=lambda q,n,lv,k=k: np.where(np.abs(np.sin(q[...,2]*.5+k*1.57+np.sin(q[...,0]*.6))+np.sin(q[...,0]*.55))<.16,0x07,-1))],(48,48),(24,26))
+    for k in range(2):
+        one(f"flame_{k}",[cap((0,0,2),((-1)**k*1.5,0,13+2*k),5,[0x16,0x27,0x38],r2=1.0),cap((0,2.5,1),(0,2.5,8-k),3,[0x28,0x38,0x30],r2=.8)],(32,40),(16,28),line=False)
+        add(f"fireball_{k}",render([ell((0,0,0),(4,4,3.8),[0x16,0x27,0x38,0x30]),cap((0,0,2),((-1)**k*2,0,6.5),2.2,[0x16,0x27,0x28],r2=.4)],(24,24),(12,14)),(12,14))
+        add(f"iceball_{k}",render([ell((0,0,0),(4.2,4.2,4),[0x11,0x21,0x30,0x30])]+[cap((0,0,0),(np.cos(a+k*.5)*6,0,np.sin(a+k*.5)*6),1.2,[0x21,0x31,0x30],r2=.4) for a in np.arange(0,6.2,1.05)],(24,24),(12,12)),(12,12))
+    one("jet",[cyl((0,0,1),6,1,GREY),cyl((0,0,2.4),3.6,.8,K)])
+    add("spit",render([ell((0,0,0),(3.8,3.8,3.8),[0x05,0x15,0x25,0x30])],(20,20),(10,10)),(10,10))
+    one("crusher",[box((0,0,11),(S-1.5,S-1.5,8),STEEL,tex=lambda q,n,lv:np.where((np.abs(np.abs(q[...,0])-6)<.8)&(np.abs(q[...,2])<5)|(np.abs(np.abs(q[...,1])-6)<.8)&(np.abs(q[...,2])<5),0x0F,-1),rd=.8)]+[cyl((x,y,1.6),.3,1.8,W,r2=2.6) for x in(-6,0,6) for y in(-6,0,6)]+[ell((s*3.4,S-.6,13),(2.2,1.2,1.7),[0x16,0x28,0x38]) for s in(-1,1)]+[ell((S-.6,s*3.4,13),(1.2,2.2,1.7),[0x16,0x28,0x38]) for s in(-1,1)],(48,64),(24,44),yaw=1,bands=(-.2,.6))
+    one("tspike_up",[box((0,0,.5),(S-1,S-1,.6),GREY,inner=0) if False else box((0,0,.5),(S-1,S-1,.6),GREY)]+[cyl((x,y,6),2.4,5,W,r2=.2) for x in(-5,5) for y in(-5,5)],yaw=1)
+    one("tspike_down",[box((0,0,.5),(S-1,S-1,.6),GREY)]+[cyl((x,y,1.2),1.8,.5,K) for x in(-5,5) for y in(-5,5)],yaw=1)
+    # homing lantern / balloon
+    one("lantern_0",[ell((0,0,0),(6.8,6.8,7.4),[0x15,0x25,0x35,0x30],tex=lambda q,n,lv:np.where((np.abs(np.arctan2(q[...,0],q[...,1])*2.4%1.5)<.22),0x05,-1)),cyl((0,0,7),3,.9,GOLD),cyl((0,0,-7),3,.9,GOLD),cap((0,0,-8),(0,0,-12),.7,GOLD)],(32,40),(16,20))
+    one("fan",[cyl((0,0,1.6),9.4,1.6,GREY),torus((0,0,3.2),8.4,1.0,STEEL)]+[ell((np.cos(a)*4.4,np.sin(a)*4.4,3),(3.6,1.8,.7),[0x11,0x21,0x31],rot=(0,0,-np.degrees(a))) for a in(0,2.09,4.19)])
+    one("sign",[cyl((0,0,6),1.3,6,WOOD),box((0,0,14),(9,1.3,5),WOOD,tex=lambda q,n,lv:np.where((np.abs(q[...,2]-1.8)<.6)&(np.abs(q[...,0])<6)|(np.abs(q[...,2]+1.6)<.6)&(np.abs(q[...,0])<4.4),0x0F,-1))])
+    # scenery
+    one("deco_tree",[cyl((0,0,8),3,8,WOOD,r2=2.2),ell((0,0,24),(12,12,9.5),[0x0B,0x0A,0x1A,0x2A]),ell((-6,4,19),(7,7,6),[0x0B,0x0A,0x1A]),ell((7,3,20),(7,7,6),[0x0B,0x0A,0x1A]),ell((0,-2,31),(8,8,7),[0x0A,0x1A,0x2A,0x29])]+[ell((x,y,z),1.7,RED) for x,y,z in((-5,9,21),(5,9,25),(0,11.4,20),(9,7,21))],(56,72),(28,54))
+    one("deco_palm",[cap((0,0,0),(2,0,12),2.2,WOOD,r2=1.9),cap((2,0,12),(1,0,24),1.9,WOOD,r2=1.6)]+[cap((1,0,25),(1+np.cos(a)*13,np.sin(a)*13,20),2.4,[0x0A,0x1A,0x2A],r2=.8) for a in np.arange(.3,6.5,.9)]+[ell((3,3,22.5),2.2,WOOD)],(64,72),(32,54))
+    one("deco_bush",[ell((-5,0,4),(6,6,5),[0x0B,0x0A,0x1A,0x2A]),ell((5,1,4),(6.4,6,5.4),[0x0B,0x0A,0x1A,0x2A]),ell((0,-1,7),(6,6,5.4),[0x0A,0x1A,0x2A,0x29])]+[ell((x,y,z),1.3,[0x25,0x35,0x30]) for x,y,z in((-4,6,5),(4,7,6),(0,5,9))])
+    one("deco_crystal",[cap((0,0,2),(1,0,20),4,[0x02,0x12,0x21,0x30],r2=1.2),cap((-5,2,1),(-8,3,12),3,[0x04,0x14,0x24,0x30],r2=.9),cap((5,2,1),(8,2,10),2.8,[0x1C,0x2C,0x3C,0x30],r2=.8)])
+    one("deco_barrel",[cyl((0,0,4),5.4,4,WOOD,r2=6.8),cyl((0,0,12),6.8,4,WOOD,r2=5.4),torus((0,0,3),5.9,.8,STEEL),torus((0,0,13),5.9,.8,STEEL)])
+    one("deco_lamp",[cyl((0,0,1),4,1,GREY),cyl((0,0,14),1.2,13,GREY),ell((0,0,30),(4,4,4.4),[0x27,0x38,0x30]),cyl((0,0,34.5),4.4,1,GREY,r2=2)])
+    one("deco_pine",[cyl((0,0,4),2.2,4,WOOD)]+[cyl((0,0,10+i*7),10-i*2.6,5,[0x0C,0x0A,0x1A],r2=1.5,tex=lambda q,n,lv:np.where((q[...,2]>1.2),0x30,-1)) for i in range(3)],(56,72),(28,54))
+    one("deco_snowman",[ell((0,0,5),(7,7,6),[0x21,0x31,0x30]),ell((0,0,14),(5.2,5.2,5),[0x21,0x31,0x30]),cyl((0,0,20),4.6,.8,K),cyl((0,0,23),3,2.8,[0x05,0x15,0x25]),cap((0,5,14),(0,9,13.4),1,[0x17,0x27,0x37],r2=.3)]+[ell((s*1.9,4.6,15.4),.9,K) for s in(-1,1)])
+    one("deco_statue",[box((0,0,3),(7,7,3),GREY),cyl((0,0,12),4.6,6,STEEL,r2=3.4),ell((0,0,22),(5.4,5.2,5),STEEL),cap((-3,0,25),(-5,-2,30),1.5,STEEL,r2=.5),cap((3,0,25),(5,-2,30),1.5,STEEL,r2=.5),ell((-2,4.6,23),(1.2,.8,1.5),K),ell((2,4.6,23),(1.2,.8,1.5),K)])
+    one("deco_torch",[cyl((0,0,8),1.5,8,WOOD),cyl((0,0,17),2,1.6,STEEL,r2=4)])
+    one("deco_banner",[cyl((0,0,18),1.1,18,STEEL),box((0,.6,28),(7,.7,1),GOLD),box((0,.9,19),(5.6,.7,8),RED,tex=lambda q,n,lv:np.where(np.hypot(q[...,0],q[...,2])<2.6,0x28,-1))],(48,72),(24,54))
+    one("deco_mushroom",[cyl((0,0,4),2.6,4,[0x27,0x37,0x30]),ell((0,0,9),(8.4,8.4,5),[0x05,0x15,0x25,0x35],tex=lambda q,n,lv:np.where((np.hypot((q[...,0]+20)%7-3.5,(q[...,1]+20)%7-3.5)<1.5),0x30,-1))])
+    one("deco_rock",[ell((-2,0,4),(8,7,6),STEEL if False else [0x08,0x17,0x27]),ell((6,3,2.5),(5,5,4),[0x08,0x17,0x27])])
+    one("deco_pillar",[box((0,0,2),(7.5,7.5,2),STEEL),cyl((0,0,20),5,16,STEEL,tex=lambda q,n,lv:np.where((np.arctan2(q[...,0],q[...,1])*3.2%1)<.22,0x2D,-1)),box((0,0,37.5),(7,7,2),GOLD)],(48,80),(24,62))
+
+def fx():
+    for k,r in enumerate((3,5,6.5,7.5)):
+        im=blank(20,20); y,x=np.mgrid[0:20,0:20]; d=np.hypot(x-9.5,y-9.5)
+        im[(d<r)&(d>r-2.2-(k<1)*3)]=rgba([0x30,0x38,0x27,0x17][k]); 
+        if k>1: im[((x+y)%2==0)]=0
+        add(f"burst_{k}",im,(10,10))
+    for k,r in enumerate((3.2,2.6,1.9,1.1)):
+        im=blank(10,10); y,x=np.mgrid[0:10,0:10]; d=np.hypot(x-4.5,y-4.5); im[d<r]=rgba(0x30); im[(d<r)&(x+y>9.8)]=rgba(0x10); add(f"puff_{k}",im,(5,5))
+    st=["...w...","...w...","..www..","wwwwwww","..www..","...w...","...w..."]
+    add("spark_0",from_rows(st,{'w':0x30}),(3,3)); add("spark_1",from_rows(["..w..","..w..","wwwww","..w..","..w.."],{'w':0x38}),(2,2)); add("spark_2",from_rows([".w.","www",".w."],{'w':0x28}),(1,1))
+    for k,c in enumerate((0x27,0x16,0x30,0x2A,0x21)): add(f"chip_{k}",from_rows([".cc.","cccc","cccc",".cc."],{'c':c}),(2,2))
+    im=blank(24,24)   # reticle corner frame
+    for k in range(6):
+        for (x,y) in((k,0),(0,k),(23-k,0),(23,k),(k,23),(0,23-k),(23-k,23),(23,23-k)): im[y,x]=rgba(0x16)
+        for (x,y) in((k+1,1),(1,k+1),(22-k,1),(22,k+1),(k+1,22),(1,22-k),(22-k,22),(22,22-k)): im[y,x]=rgba(0x38)
+    add("reticle",im,(12,12))
+    for w,h,n in((14,7,"shadow_m"),(10,5,"shadow_s"),(20,10,"shadow_l"),(38,19,"shadow_xl")):
+        y,x=np.mgrid[0:h,0:w]; m=((x+.5-w/2)/(w/2))**2+((y+.5-h/2)/(h/2))**2<=1; im=blank(w,h); im[m]=BLACK; add(n,im,(w//2,h//2))
+    add("star_3",from_rows(["....y....","....y....","...yyy...","yyyywyyyy",".yywwwyy.","..yywyy..","..yyyyy..",".yyy.yyy.",".y.....y."],{'y':0x28,'w':0x38}),(4,5))
+    bb=from_rows([".wwwwwwwww.","wwwwwwwwwww","wwwwoowwwww","wwwwoowwwww","wwwwoowwwww","wwwwwwwwwww","wwwwoowwwww",".wwwwwwwww.","...ww......","..w........"],{'w':0x30,'o':0x16}); add("alert",outline(np.pad(bb,((1,1),(1,1),(0,0)))),(7,12))
+    q=from_rows([".wwww.","ww..ww","....ww","...ww.","..ww..","......","..ww.."],{'w':0x28}); add("confused",outline(np.pad(q,((1,1),(1,1),(0,0)))),(4,9))
+    add("dizzy",from_rows([".y.","yyy",".y."],{'y':0x28}),(1,1))
+    add("bubble",from_rows([".www.","w...w","w.w.w","w...w",".www."],{'w':0x31}),(2,2))
+    add("ring",from_rows(["..wwwww..",".w.....w.","w.......w",".w.....w.","..wwwww.."],{'w':0x31}),(4,2))
+
+def pack():
+    items=sorted(SPR.items(),key=lambda k:(-k[1][0].shape[0],-k[1][0].shape[1],k[0])); W_=1024; x=y=1; rowh=0; pos={}; seen={}
+    for n,(im,ox,oy) in items:
+        key=im.tobytes()+bytes(im.shape[:2])
+        if key in seen: pos[n]=seen[key]; continue
+        h,w=im.shape[:2]
+        if x+w+1>W_: x=1; y+=rowh+1; rowh=0
+        pos[n]=(x,y); seen[key]=(x,y); x+=w+1; rowh=max(rowh,h)
+    Ht=int(np.ceil((y+rowh+1)/64)*64); A=blank(W_,Ht); js={}
+    for n,(im,ox,oy) in items:
+        px,py=pos[n]; blit(A,im,px,py); js[n]=[px,py,im.shape[1],im.shape[0],ox,oy]
+    save(A,f"{OUT}/sprites.png"); json.dump(js,open(f"{OUT}/sprites.json","w"),separators=(",",":")); print(len(js),"sprites",A.shape)
+
+def _job(j):
+    """One independent chunk of work; returns the sprites it drew."""
+    global FORMS
+    SPR.clear(); kind,arg=j
+    if kind=="helio": keep=FORMS; FORMS={arg:keep[arg]}; helio(); FORMS=keep
+    else: globals()[kind]()
+    return dict(SPR)
+
+if __name__=="__main__":
+    from concurrent.futures import ProcessPoolExecutor
+    jobs=[("props",0),("enemies",0),("anigi",0)]+[("helio",f) for f in FORMS]+[("fx",0)]
+    with ProcessPoolExecutor(max_workers=min(6,max(1,(__import__("os").cpu_count() or 2)-2))) as ex:
+        done=list(ex.map(_job,jobs))
+    SPR.clear()
+    for d in done: SPR.update(d)
+    pack()

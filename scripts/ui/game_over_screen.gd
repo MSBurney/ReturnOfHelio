@@ -1,55 +1,23 @@
 class_name GameOverScreen
-extends CanvasLayer
+extends Overlay
 
-@onready var menu: VBoxContainer = $Panel/Menu
+var _pose := HeroPose.new()
 
-var index: int = 0
+func build() -> void:
+	dim = 0.85
+	menu([
+		{"label": "Try Again", "act": GameState.replay_level},
+		{"label": "Leave Level", "act": GameState.leave_level},
+	], 130, Vector2(213, 160))
 
-func _ready() -> void:
-	visible = false
-	process_mode = Node.PROCESS_MODE_ALWAYS
-	_update_selection()
+func _process(delta: float) -> void:
+	super._process(delta)
+	_pose.time += delta
 
-func show_menu() -> void:
-	visible = true
-	get_tree().paused = true
-	index = 0
-	_update_selection()
-
-func hide_menu() -> void:
-	visible = false
-
-func _unhandled_input(event: InputEvent) -> void:
-	if not visible:
-		return
-	if event.is_action_pressed("ui_up"):
-		index = (index - 1 + menu.get_child_count()) % menu.get_child_count()
-		_play_ui_sfx("ui_move")
-		_update_selection()
-	elif event.is_action_pressed("ui_down"):
-		index = (index + 1) % menu.get_child_count()
-		_play_ui_sfx("ui_move")
-		_update_selection()
-	elif event.is_action_pressed("ui_accept"):
-		_play_ui_sfx("ui_accept")
-		_activate()
-
-func _update_selection() -> void:
-	for i in range(menu.get_child_count()):
-		var label := menu.get_child(i) as Label
-		if label:
-			label.modulate = Color(1, 1, 1, 1) if i == index else Color(0.7, 0.7, 0.7, 1)
-
-func _activate() -> void:
-	match index:
-		0:
-			get_tree().paused = false
-			GameState.restart_game()
-		1:
-			get_tree().paused = false
-			GameState.go_to_main_menu()
-
-func _play_ui_sfx(event_id: String) -> void:
-	var audio := get_node_or_null("/root/AudioManager")
-	if audio and audio.has_method("play_sfx"):
-		audio.play_sfx(event_id)
+func _draw() -> void:
+	shade()
+	for i in 8:
+		UI.center(self, "GAME OVER"[i if i < 4 else i + 1], Vector2(165 + i * 13 + (10 if i > 3 else 0), 50 + sin(clock * 3.0 + i * 0.6) * 3.0), UI.PINK)
+	draw_set_transform(Vector2(213, 130), 0.0, Vector2(2, 2))
+	_pose.draw(self, "hurt", int(clock * 1.2) % 8, Color.WHITE)
+	draw_set_transform(Vector2.ZERO)

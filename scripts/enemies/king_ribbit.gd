@@ -1,282 +1,271 @@
 class_name KingRibbit
-extends Boss
+extends Enemy
 
-## World 1 Boss: King Ribbit
-## Phase 1: Tongue lash (ranged linear attack)
-## Phase 2: Belly flop (jump + crash) + tongue
-## Phase 3: Spawn Hopper minions + combined attacks
+## Boss. Three phases, three hits each: belly flops with shockwaves, a tongue lash,
+## spit volleys and (from phase two) summoned hoppers.
 
-const HopperScene := preload("res://scenes/enemies/hopper.tscn")
+enum S { SLEEP, ROAR, THINK, CROUCH, LEAP, STUN, GAPE, LASH, SPIT, SUMMON, DYING }
+const MAX_HP := 9
+var s := S.SLEEP
+var _aim := Vector2.ZERO
+var _waves: Array[Dictionary] = []
+var _tongue := 0.0
+var _leaps := 0
+var _last := -1
+var _shots := 0
+var _guard := 0.0
 
-# Tongue attack
-@export var tongue_interval: float = 2.0
-@export var tongue_telegraph_time: float = 0.4
-@export var tongue_range: float = 4.0
-@export var tongue_damage: int = 1
-@export var tongue_width: float = 0.6
-var tongue_timer: float = 0.0
-var tongue_telegraph: float = 0.0
-var tongue_active: bool = false
-var tongue_dir: Vector2 = Vector2.ZERO
-var tongue_display_timer: float = 0.0
-var tongue_line: Node2D = null
+func setup(o: Dictionary) -> void:
+	super.setup(o)
+	hp = MAX_HP
+	points = 5000
+	radius = 1.7
+	aim_height = 24.0
+	body_height = 30.0
+	shadow = "shadow_xl"
+	always_tick = true
+	face = Vector2(1, 1).normalized()
 
-# Belly flop (uses crash system from Boss)
-var flop_enabled: bool = false
+func spawned() -> void:
+	if level.recall(key):
+		queue_free()
+		return
+	level.boss = self
 
-# Minion spawning
-@export var spawn_interval: float = 8.0
-@export var max_minions: int = 3
-var spawn_timer: float = 0.0
-var spawn_enabled: bool = false
-var spawned_minions: Array[Node2D] = []
+func phase() -> int:
+	return clampi((MAX_HP - hp) / 3, 0, 2)
 
-func _ready() -> void:
-	max_phases = 3
-	max_hp = 6
-	float_height = 0.0
-	bob_amplitude = 0.0
-	chase_speed = 1.2
-	chase_range = 8.0
-	crash_interval = 4.0
-	crash_telegraph_time = 0.5
-	crash_speed = 8.0
-	crash_damage = 2
-	crash_radius = 1.5
-	crash_height = 20.0
-	crash_start_radius = 6.0
-	score_value = 1000
-	contact_damage = 1
-	super._ready()
+func _go(n: S) -> void:
+	s = n
+	t = 0.0
 
-func _on_phase_change(phase: int) -> void:
-	if phase == 2:
-		flop_enabled = true
-		crash_interval = 3.5
-		tongue_interval = 1.5
-		# Flash to indicate phase change
-		if sprite:
-			sprite.modulate = Color(1.0, 0.6, 0.6, 1.0)
-			var tween := create_tween()
-			tween.tween_property(sprite, "modulate", Color(1, 1, 1, 1), 0.5)
-	elif phase == 3:
-		spawn_enabled = true
-		flop_enabled = true
-		crash_interval = 3.0
-		tongue_interval = 1.2
-		if sprite:
-			sprite.modulate = Color(1.0, 0.3, 0.3, 1.0)
-			var tween := create_tween()
-			tween.tween_property(sprite, "modulate", Color(1, 1, 1, 1), 0.5)
+func think(delta: float) -> void:
+	_guard = maxf(_guard - delta, 0.0)
+	contact = s != S.SLEEP and s != S.DYING
+	if world_pos.z < home.z - 40.0:      # never lose the boss to a pit
+		world_pos = home + Vector3(0, 0, 80)
+		vel = Vector3.ZERO
+	homing_target = s != S.DYING and s != S.SLEEP and _guard <= 0.0
+	_move_waves(delta)
+	var p := nearest_player(80.0)
+	if p and s in [S.THINK, S.CROUCH, S.SPIT]:
+		turn_to(to_player(p), 4.0 + phase(), delta)
+	match s:
+		S.SLEEP:
+			var q := nearest_player(15.0)
+			if q:
+				_go(S.ROAR)
+				AudioManager.play_music("boss")
+				AudioManager.play_sfx("boss_roar")
+				GameState.request_camera_shake(3.0, 0.8)
+				level.hud.show_boss(self, "KING RIBBIT")
+		S.ROAR:
+			if t > 1.1:
+				_go(S.THINK)
+		S.THINK:
+			if t > [0.75, 0.55, 0.38][phase()] and p:
+				_choose(p)
+		S.CROUCH:
+			squash = Vector2(1.2, 0.8)
+			if t > [0.45, 0.38, 0.28][phase()] and p:
+				var up := 190.0
+				var air := 2.0 * up / 350.0
+				_aim = _landing((to_player(p) + p.hvel * air * 0.35).limit_length(14.0)) / air
+				vel.z = up
+				_grounded = false
+				squash = Vector2(0.8, 1.25)
+				AudioManager.play_sfx("spring")
+				_go(S.LEAP)
+		S.LEAP:
+			slide(_aim.x * delta, _aim.y * delta, false)
+		S.STUN:
+			if t > [1.3, 1.1, 0.9][phase()]:
+				_go(S.THINK)
+		S.GAPE:
+			if t > [0.55, 0.45, 0.35][phase()]:
+				_aim = face
+				AudioManager.play_sfx("tongue")
+				_go(S.LASH)
+		S.LASH:
+			_tongue = sin(clampf(t / 0.7, 0.0, 1.0) * PI) * 11.0
+			for q in level.players:
+				var to := to_player(q)
+				var along := to.dot(_aim)
+				if along > 0.0 and along < _tongue + 1.8 and absf(to.cross(_aim)) < 1.0 and q.world_pos.z < world_pos.z + 13.0:
+					q.hurt_by(1, _aim)
+			if t > 0.7:
+				_tongue = 0.0
+				_go(S.STUN)
+		S.SPIT:
+			var every: float = [0.3, 0.24, 0.17][phase()]
+			if t > 0.35 + every * _shots and p:
+				_shots += 1
+				var spread := (_shots % 3 - 1) * 0.35
+				var to := to_player(p).rotated(spread)
+				var air := clampf(to.length() / 12.0, 0.5, 1.3)
+				level.shoot("spit", world_pos + Vector3(face.x, face.y, 0) * 2.0 + Vector3(0, 0, 16), to / air, self, (p.world_pos.z - world_pos.z - 12.0 + 110.0 * air * air) / air)
+				sfx("shoot")
+				squash = Vector2(1.1, 0.9)
+				if _shots >= [3, 6, 9][phase()]:
+					_go(S.THINK)
+		S.SUMMON:
+			if t > 0.6:
+				var n := 0
+				for e in level.active_entities():
+					n += 1 if e is Hopper else 0
+				for i in 2 - n:
+					var h := level.spawn({"t": "hopper", "x": props["x"], "y": props["y"]}) as Hopper
+					var a := face.angle() + (1.4 if i == 0 else -1.4)
+					h.world_pos = world_pos + Vector3(cos(a), sin(a), 0) * 3.0
+					h.home = h.world_pos
+					h.vel.z = 120.0
+					h._grounded = false
+				_go(S.THINK)
+		S.DYING:
+			if fmod(t, 0.16) < delta:
+				level.effects.burst(world_pos + Vector3(randf_range(-2, 2), randf_range(-2, 2), randf_range(4, 26)), "chip_3", 8)
+				AudioManager.play_sfx("boss_hit")
+				GameState.request_camera_shake(2.0, 0.2)
+			squash = Vector2(1.0 + sin(t * 40.0) * 0.1, 1.0)
+			if t > 2.2:
+				level.effects.puff(world_pos, 18, 9.0)
+				AudioManager.play_sfx("blast")
+				level.award(points, world_pos)
+				remember()
+				level.boss = null
+				level.hud.show_boss(null, "")
+				AudioManager.play_music(level._room_music(level.data.room(level.room.id)))
+				queue_free()
 
-func _process(delta: float) -> void:
-	_update_timers(delta)
-	_update_ai(delta)
+## Shorten a leap until all four feet come down on the arena floor.
+func _landing(to: Vector2) -> Vector2:
+	for k: float in [1.0, 0.8, 0.6, 0.4, 0.2]:
+		var ok := true
+		for o: Vector2 in [Vector2(2, 2), Vector2(-2, 2), Vector2(2, -2), Vector2(-2, -2)]:
+			var q := Vector2(world_pos.x, world_pos.y) + to * k + o
+			ok = ok and absf(level.terrain.height_at(q.x, q.y) - home.z) < 8.0
+		if ok:
+			return to * k
+	return Vector2(home.x - world_pos.x, home.y - world_pos.y)
 
-	var ground_height := _flying_ground_height_at(world_pos.x, world_pos.y)
-	base_z = ground_height + float_height
+func _choose(p: Player) -> void:
+	var picks := [0, 0, 1, 2]
+	if phase() >= 1:
+		picks.append(3)
+	picks = picks.filter(func(x: int) -> bool: return x != _last or x == 0)
+	if to_player(p).length() > 12.0:
+		picks = [0, 2]
+	_last = picks.pick_random()
+	match _last:
+		0:
+			_leaps = phase()
+			_go(S.CROUCH)
+		1: _go(S.GAPE)
+		2:
+			_shots = 0
+			_go(S.SPIT)
+		3:
+			AudioManager.play_sfx("boss_roar")
+			_go(S.SUMMON)
 
-	if crash_state == 2 or crash_state == 3:
-		pass
+func landed() -> void:
+	if s != S.LEAP:
+		return
+	squash = Vector2(1.35, 0.65)
+	AudioManager.play_sfx("thud")
+	GameState.request_camera_shake(3.5, 0.3)
+	level.effects.puff(world_pos, 14, 8.0)
+	_waves.append({"c": Vector2(world_pos.x, world_pos.y), "z": world_pos.z, "r": 1.5})
+	if _leaps > 0:
+		_leaps -= 1
+		_go(S.CROUCH)
 	else:
-		bob_time += delta * bob_speed
-		world_pos.z = base_z + sin(bob_time) * bob_amplitude
+		_go(S.STUN)
 
-	_update_screen_position()
-	_update_depth_sort()
-
-	# Tongue display
-	if tongue_display_timer > 0.0:
-		tongue_display_timer -= delta
-		if tongue_display_timer <= 0.0:
-			_clear_tongue_line()
-
-func _update_ai(delta: float) -> void:
-	if not active:
-		return
-
-	# Tongue attack
-	_update_tongue(delta)
-
-	# Belly flop (reuse crash system)
-	if flop_enabled:
-		_update_crash(delta)
-
-	# Minion spawning
-	if spawn_enabled:
-		_update_spawning(delta)
-
-	# Chase player (slower, ground-based)
-	var player := _find_chase_target()
-	if player:
-		if crash_state == 0 or crash_state == 1:
-			_chase_player(player, delta)
-
-func _update_tongue(delta: float) -> void:
-	if tongue_telegraph > 0.0:
-		tongue_telegraph -= delta
-		if tongue_telegraph <= 0.0:
-			_do_tongue_attack()
-		return
-
-	tongue_timer += delta
-	if tongue_timer >= tongue_interval:
-		tongue_timer = 0.0
-		var target := _find_chase_target()
-		if not target:
-			return
-		var t_pos: Vector3 = target.get_world_pos()
-		var dist := Vector2(t_pos.x - world_pos.x, t_pos.y - world_pos.y).length()
-		if dist <= tongue_range:
-			tongue_dir = Vector2(t_pos.x - world_pos.x, t_pos.y - world_pos.y).normalized()
-			tongue_telegraph = tongue_telegraph_time
-			# Telegraph: turn red-ish
-			if sprite:
-				sprite.modulate = Color(1.0, 0.7, 0.7, 1.0)
-
-func _do_tongue_attack() -> void:
-	if sprite:
-		sprite.modulate = Color(1, 1, 1, 1)
-	tongue_active = true
-	# Show tongue line
-	_spawn_tongue_line()
-	tongue_display_timer = 0.2
-	# Check damage along the tongue line
-	var players := get_tree().get_nodes_in_group("players")
-	for p in players:
-		if not is_instance_valid(p) or not p.has_method("get_world_pos"):
+func _move_waves(delta: float) -> void:
+	for i in range(_waves.size() - 1, -1, -1):
+		var w := _waves[i]
+		w["r"] += 11.0 * delta
+		if w["r"] > 11.0:
+			_waves.remove_at(i)
 			continue
-		var p_pos: Vector3 = p.get_world_pos()
-		var to_player := Vector2(p_pos.x - world_pos.x, p_pos.y - world_pos.y)
-		var proj := to_player.dot(tongue_dir)
-		if proj < 0.0 or proj > tongue_range:
-			continue
-		var perp := absf(to_player.cross(tongue_dir))
-		if perp <= tongue_width:
-			if p.has_method("take_damage"):
-				p.take_damage(tongue_damage, tongue_dir, self)
-	tongue_active = false
+		for p in level.players:
+			var d := (Vector2(p.world_pos.x, p.world_pos.y) - (w["c"] as Vector2))
+			if absf(d.length() - w["r"]) < 0.6 and p.world_pos.z < w["z"] + 7.0 and p.world_pos.z > w["z"] - 12.0:
+				p.hurt_by(1, d)
 
-func _spawn_tongue_line() -> void:
-	_clear_tongue_line()
-	tongue_line = Node2D.new()
-	tongue_line.z_index = 150
-	get_parent().add_child(tongue_line)
-	# Draw tongue as a series of small sprites along the line
-	var start_screen := IsoUtils.world_to_screen(world_pos)
-	var end_world := Vector3(world_pos.x + tongue_dir.x * tongue_range, world_pos.y + tongue_dir.y * tongue_range, world_pos.z)
-	var end_screen := IsoUtils.world_to_screen(end_world)
-	var steps := 8
-	for i in range(steps + 1):
-		var t := float(i) / float(steps)
-		var pos := start_screen.lerp(end_screen, t)
-		var dot := Sprite2D.new()
-		var img := Image.create(3, 3, false, Image.FORMAT_RGBA8)
-		img.fill(Color(0.9, 0.3, 0.4, 0.9))
-		dot.texture = ImageTexture.create_from_image(img)
-		dot.position = pos
-		tongue_line.add_child(dot)
+func hit(amount: int, dir: Vector2, kind: String, source: Entity = null) -> bool:
+	if s == S.SLEEP or s == S.DYING or _guard > 0.0:
+		return false
+	if kind == "ice":
+		kind = "punch"               # too big to freeze
+	var before := phase()
+	var ok := super.hit(1 if kind != "blast" else 2, dir, kind, source)
+	_knock = Vector2.ZERO
+	if ok:
+		_guard = 0.9
+		AudioManager.play_sfx("boss_hit")
+		if s != S.DYING and s != S.LEAP and phase() != before:
+			AudioManager.play_sfx("boss_roar")
+			_go(S.ROAR)
+			t = 0.4
+			var heart := level.spawn({"t": "heart", "x": props["x"], "y": props["y"]}) as Pickup
+			heart.key = ""
+			heart.world_pos = world_pos + Vector3(0, 0, 24)
+			heart.toss()
+	return ok
 
-func _clear_tongue_line() -> void:
-	if tongue_line:
-		tongue_line.queue_free()
-		tongue_line = null
+func defeat() -> void:
+	homing_target = false
+	contact = false
+	hp = 0
+	_waves.clear()
+	_tongue = 0.0
+	GameState.request_hit_stop(0.25, 0.05)
+	AudioManager.play_sfx("boss_roar")
+	_go(S.DYING)
+	for e in level.active_entities():
+		if e is Hopper:
+			e.hit(9, Vector2.ZERO, "blast")
 
-func _update_spawning(delta: float) -> void:
-	# Clean dead minions
-	spawned_minions = spawned_minions.filter(func(m): return is_instance_valid(m))
-	if spawned_minions.size() >= max_minions:
+func pose() -> void:
+	var up := 15.0
+	var air := s == S.LEAP
+	for i in 2:
+		var side := i * 2 - 1
+		puppet.add("ribbit_foot", Vector3(side * 14.0, -6.0 if air else 5.0, 2.0))
+		var hand := Vector3(side * 19.0, 8.0, 5.0)
+		if air:
+			hand = Vector3(side * 20.0, 4.0, 24.0)
+		elif s == S.STUN or s == S.DYING:
+			hand = Vector3(side * 20.0, 10.0, 2.0)
+		elif s == S.ROAR or s == S.SUMMON:
+			hand = Vector3(side * 20.0, 6.0, 26.0 + sin(clock * 20.0) * 2.0)
+		puppet.add("ribbit_hand", hand)
+	var open := s in [S.GAPE, S.LASH, S.ROAR, S.SUMMON, S.DYING] or s == S.SPIT and int(clock * 10.0) % 2 == 0
+	puppet.add("ribbit_open" if open else "ribbit", Vector3(0, 0, up + sin(clock * 3.0) * 1.0))
+	if _tongue > 0.0:
+		var n := int(_tongue * 1.6)
+		for i in n:
+			var k := float(i) / maxi(n - 1, 1)
+			puppet.add("tongue_tip" if i == n - 1 else "tongue", Vector3(0, 14.0 + k * _tongue * 11.3, 11.0 - k * 5.0), false, 8.0)
+
+func _draw() -> void:
+	for w in _waves:
+		var c := IsoUtils.world_to_screen(Vector3(w["c"].x, w["c"].y, w["z"])) - position
+		for i in 40:
+			var a := TAU * i / 40.0
+			var o := Vector2(cos(a), sin(a)) * float(w["r"])
+			var at := IsoUtils.world_to_screen(Vector3(o.x, o.y, 0)) + c
+			Sprites.draw(self, "puff_%d" % (0 if w["r"] < 7.0 else 2), at + Vector2(0, -3), Sprites.ctx(w["z"], w["c"].x + w["c"].y + o.x + o.y))
+	if s == S.SLEEP:
+		draw_shadow()
+		puppet.clear()
+		pose()
+		puppet.draw(self, Puppet.facing(face), ctx(), Vector2.ZERO, Vector2(1.05, 0.92 + sin(clock * 2.0) * 0.03))
 		return
-	spawn_timer += delta
-	if spawn_timer >= spawn_interval:
-		spawn_timer = 0.0
-		_spawn_hopper()
-
-func _spawn_hopper() -> void:
-	var hopper := HopperScene.instantiate()
-	# Spawn near boss with offset
-	var angle := randf() * TAU
-	var offset := Vector2(cos(angle), sin(angle)) * 2.0
-	var ground := _ground_height_at(world_pos.x + offset.x, world_pos.y + offset.y)
-	hopper.setup(int(world_pos.x + offset.x), int(world_pos.y + offset.y), ground)
-	get_parent().add_child(hopper)
-	spawned_minions.append(hopper)
-
-func _try_contact_damage(player: Node2D) -> void:
-	# King Ribbit does contact damage when on ground
-	if contact_timer > 0.0:
-		return
-	if not player or not player.has_method("get_world_pos"):
-		return
-	if player.has_method("get"):
-		var homing: bool = player.get("is_homing") == true
-		if homing:
-			return
-	var p_pos: Vector3 = player.get_world_pos()
-	var dist := Vector2(p_pos.x - world_pos.x, p_pos.y - world_pos.y).length()
-	var height_diff := absf(p_pos.z - world_pos.z)
-	if dist <= 1.2 and height_diff < 12.0:
-		var dir := Vector2(p_pos.x - world_pos.x, p_pos.y - world_pos.y)
-		if player.has_method("take_damage"):
-			player.take_damage(contact_damage, dir, self)
-		contact_timer = contact_cooldown
-
-func _setup_placeholder_sprites() -> void:
-	# Large green frog boss sprite (24x24)
-	if sprite and sprite.texture == null:
-		var size := 24
-		var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
-		var center := Vector2(size * 0.5, size * 0.5)
-		for y in range(size):
-			for x in range(size):
-				var pos := Vector2(x, y)
-				# Wide frog body (ellipse)
-				var ex := (pos.x - center.x) / 11.0
-				var ey := (pos.y - center.y) / 9.0
-				if ex * ex + ey * ey <= 1.0:
-					var shade := 1.0 - (pos.y - center.y) * 0.03
-					# Belly (lighter green on bottom half)
-					if pos.y > center.y + 2:
-						img.set_pixel(x, y, Color(0.3 * shade, 0.75 * shade, 0.2 * shade))
-					else:
-						img.set_pixel(x, y, Color(0.15 * shade, 0.6 * shade, 0.12 * shade))
-				# Crown (golden, on top)
-				if y >= 1 and y <= 4:
-					if (x >= 7 and x <= 16):
-						# Crown base
-						if y == 4:
-							img.set_pixel(x, y, Color(0.95, 0.8, 0.15))
-						# Crown spikes
-						elif y <= 3 and (x == 8 or x == 11 or x == 15):
-							img.set_pixel(x, y, Color(0.95, 0.8, 0.15))
-						elif y <= 2 and (x == 8 or x == 11 or x == 15):
-							img.set_pixel(x, y, Color(1.0, 0.85, 0.2))
-				# Eyes (big bulging frog eyes)
-				var eye_l := Vector2(7, 7)
-				var eye_r := Vector2(16, 7)
-				if pos.distance_to(eye_l) <= 2.5 or pos.distance_to(eye_r) <= 2.5:
-					img.set_pixel(x, y, Color(0.95, 0.95, 0.3))
-				if pos.distance_to(eye_l) <= 1.0 or pos.distance_to(eye_r) <= 1.0:
-					img.set_pixel(x, y, Color(0.1, 0.1, 0.1))
-				# Mouth line
-				if y == 15 and x >= 8 and x <= 15:
-					img.set_pixel(x, y, Color(0.6, 0.15, 0.15))
-		sprite.texture = ImageTexture.create_from_image(img)
-		sprite.offset = Vector2(0, -12)
-		# Flash overlay
-		flash_sprite = Sprite2D.new()
-		flash_sprite.texture = _create_flash_texture()
-		flash_sprite.offset = Vector2(0, -12)
-		flash_sprite.z_index = 1
-		flash_sprite.visible = false
-		add_child(flash_sprite)
-
-	if shadow and shadow.texture == null:
-		var img := Image.create(22, 10, false, Image.FORMAT_RGBA8)
-		for y in range(10):
-			for x in range(22):
-				var cx := x - 11
-				var cy := y - 5
-				if (cx * cx) / 121.0 + (cy * cy) / 25.0 <= 1.0:
-					img.set_pixel(x, y, Color(0, 0, 0, 0.6))
-		shadow.texture = ImageTexture.create_from_image(img)
+	super._draw()
+	if s == S.STUN:
+		for i in 4:
+			var a := clock * 5.0 + TAU * i / 4.0
+			spr("dizzy", Vector2(cos(a) * 18.0, -54.0 + sin(a) * 5.0))

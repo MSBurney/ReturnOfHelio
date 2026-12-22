@@ -1,157 +1,101 @@
 extends Node
 
-## Input rebinding manager.
-## Owns keyboard bindings for gameplay/menu actions and exposes runtime remap APIs.
+## Keyboard and gamepad mapping, with rebinding.
+## Solo play lets player one use either hand position; co-op splits them between two people.
 
-const CONTROL_ACTIONS: PackedStringArray = [
-	"ui_up",
-	"ui_down",
-	"ui_left",
-	"ui_right",
-	"ui_accept",
-	"ui_cancel",
-	"p1_move_up",
-	"p1_move_down",
-	"p1_move_left",
-	"p1_move_right",
-	"p1_jump",
-	"p1_attack",
-	"p2_move_up",
-	"p2_move_down",
-	"p2_move_left",
-	"p2_move_right",
-	"p2_jump",
-	"p2_attack",
-	"coop_toggle",
-]
-
-const DEFAULT_BINDINGS: Dictionary = {
-	"ui_up": [KEY_W, KEY_UP],
-	"ui_down": [KEY_S, KEY_DOWN],
-	"ui_left": [KEY_A, KEY_LEFT],
-	"ui_right": [KEY_D, KEY_RIGHT],
-	"ui_accept": [KEY_J, KEY_Z],
-	"ui_cancel": [KEY_ESCAPE, KEY_K, KEY_X],
-	"p1_move_up": [KEY_W],
-	"p1_move_down": [KEY_S],
-	"p1_move_left": [KEY_A],
-	"p1_move_right": [KEY_D],
-	"p1_jump": [KEY_J],
-	"p1_attack": [KEY_K],
-	"p2_move_up": [KEY_UP],
-	"p2_move_down": [KEY_DOWN],
-	"p2_move_left": [KEY_LEFT],
-	"p2_move_right": [KEY_RIGHT],
-	"p2_jump": [KEY_Z],
-	"p2_attack": [KEY_X],
-	"coop_toggle": [KEY_F2],
+const LEFT_KEYS := {"move_up": KEY_W, "move_down": KEY_S, "move_left": KEY_A, "move_right": KEY_D, "jump": KEY_J, "attack": KEY_K, "dash": KEY_L}
+const RIGHT_KEYS := {"move_up": KEY_UP, "move_down": KEY_DOWN, "move_left": KEY_LEFT, "move_right": KEY_RIGHT, "jump": KEY_Z, "attack": KEY_X, "dash": KEY_C}
+const PAD_BUTTONS := {"jump": [JOY_BUTTON_A], "attack": [JOY_BUTTON_X, JOY_BUTTON_B], "dash": [JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_Y],
+	"move_up": [JOY_BUTTON_DPAD_UP], "move_down": [JOY_BUTTON_DPAD_DOWN], "move_left": [JOY_BUTTON_DPAD_LEFT], "move_right": [JOY_BUTTON_DPAD_RIGHT]}
+const PAD_AXES := {"move_up": [JOY_AXIS_LEFT_Y, -1.0], "move_down": [JOY_AXIS_LEFT_Y, 1.0], "move_left": [JOY_AXIS_LEFT_X, -1.0], "move_right": [JOY_AXIS_LEFT_X, 1.0]}
+const MENU := {
+	"ui_up": [[KEY_UP, KEY_W], [JOY_BUTTON_DPAD_UP], [JOY_AXIS_LEFT_Y, -1.0]],
+	"ui_down": [[KEY_DOWN, KEY_S], [JOY_BUTTON_DPAD_DOWN], [JOY_AXIS_LEFT_Y, 1.0]],
+	"ui_left": [[KEY_LEFT, KEY_A], [JOY_BUTTON_DPAD_LEFT], [JOY_AXIS_LEFT_X, -1.0]],
+	"ui_right": [[KEY_RIGHT, KEY_D], [JOY_BUTTON_DPAD_RIGHT], [JOY_AXIS_LEFT_X, 1.0]],
+	"ui_accept": [[KEY_ENTER, KEY_SPACE, KEY_Z, KEY_J], [JOY_BUTTON_A], []],
+	"ui_cancel": [[KEY_ESCAPE, KEY_X, KEY_K, KEY_BACKSPACE], [JOY_BUTTON_B], []],
+	"pause": [[KEY_ESCAPE, KEY_P], [JOY_BUTTON_START], []],
+	"map": [[KEY_TAB, KEY_M], [JOY_BUTTON_BACK], []],
+	"coop_toggle": [[KEY_F2], [], []],
 }
+const GAME_ACTIONS: Array[String] = ["move_up", "move_down", "move_left", "move_right", "jump", "attack", "dash"]
+const LABELS := {"move_up": "Up", "move_down": "Down", "move_left": "Left", "move_right": "Right", "jump": "Jump / Homing", "attack": "Attack", "dash": "Dash"}
 
-var _player_device_owner: Dictionary = {1: -1, 2: -1}
+var custom: Dictionary = {}          ## "p1_jump" -> keycode
 
 func _ready() -> void:
-	_apply_default_bindings()
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	apply()
 
-func assign_device(player_id: int, device_id: int) -> void:
-	_player_device_owner[player_id] = device_id
+func key_for(player: int, action: String) -> int:
+	var fallback: int = (LEFT_KEYS if player == 1 else RIGHT_KEYS)[action]
+	return int(custom.get("p%d_%s" % [player, action], fallback))
 
-func get_device_for_player(player_id: int) -> int:
-	return int(_player_device_owner.get(player_id, -1))
+func apply() -> void:
+	var solo := GameState.player_count == 1 if is_instance_valid(GameState) else true
+	for a in GAME_ACTIONS:
+		_clear("p1_" + a)
+		_clear("p2_" + a)
+		_key("p1_" + a, key_for(1, a))
+		_key("p1_" + a if solo else "p2_" + a, key_for(2, a))
+		_pad("p1_" + a, a, 0)
+		if not solo:
+			_pad("p2_" + a, a, 1)
+	if solo:
+		_key("p1_jump", KEY_SPACE)
+		_key("p1_dash", KEY_SHIFT)
+	for a: String in MENU:
+		_clear(a)
+		for k: int in MENU[a][0]:
+			_key(a, k)
+		for b: int in MENU[a][1]:
+			_button(a, b, -1)
+		if not (MENU[a][2] as Array).is_empty():
+			_axis(a, MENU[a][2][0], MENU[a][2][1], -1)
 
-func get_bindable_actions() -> PackedStringArray:
-	return CONTROL_ACTIONS
+func rebind(player: int, action: String, keycode: int) -> void:
+	# Swap with whatever already uses that key so no action is ever left without one.
+	for p in [1, 2]:
+		for a in GAME_ACTIONS:
+			if key_for(p, a) == keycode:
+				custom["p%d_%s" % [p, a]] = key_for(player, action)
+	custom["p%d_%s" % [player, action]] = keycode
+	GameState.set_setting("bindings", custom)
 
-func get_bindings() -> Dictionary:
-	var out: Dictionary = {}
-	for action_name in CONTROL_ACTIONS:
-		var keycodes: Array[int] = []
-		for event in InputMap.action_get_events(action_name):
-			if event is InputEventKey:
-				var key_event := event as InputEventKey
-				var code: int = key_event.physical_keycode if key_event.physical_keycode != 0 else key_event.keycode
-				if code != 0:
-					keycodes.append(code)
-		out[action_name] = keycodes
-	return out
+func reset_bindings() -> void:
+	custom = {}
+	GameState.set_setting("bindings", custom)
 
-func apply_bindings(bindings: Dictionary) -> void:
-	for action_name in CONTROL_ACTIONS:
-		if not InputMap.has_action(action_name):
-			InputMap.add_action(action_name)
-		InputMap.action_erase_events(action_name)
-		var keycodes: Variant = bindings.get(action_name, DEFAULT_BINDINGS.get(action_name, []))
-		if keycodes is Array:
-			for code_variant in keycodes:
-				var code: int = int(code_variant)
-				if code != 0:
-					InputMap.action_add_event(action_name, _make_key_event(code))
-	# Mirror old aggregate movement actions used by some existing systems.
-	_sync_legacy_actions()
+func key_name(player: int, action: String) -> String:
+	return OS.get_keycode_string(key_for(player, action))
 
-func rebind_action(action_name: String, keycode: int) -> void:
-	if action_name == "" or keycode == 0:
-		return
-	if not CONTROL_ACTIONS.has(action_name):
-		return
-	# Remove duplicate mappings from other actions for deterministic keyboard ownership.
-	for other_action in CONTROL_ACTIONS:
-		var removed: bool = false
-		for event in InputMap.action_get_events(other_action):
-			if not (event is InputEventKey):
-				continue
-			var key_event := event as InputEventKey
-			var code: int = key_event.physical_keycode if key_event.physical_keycode != 0 else key_event.keycode
-			if code != keycode:
-				continue
-			InputMap.action_erase_event(other_action, event)
-			removed = true
-		if removed and InputMap.action_get_events(other_action).is_empty():
-			var defaults: Variant = DEFAULT_BINDINGS.get(other_action, [])
-			if defaults is Array and not defaults.is_empty():
-				InputMap.action_add_event(other_action, _make_key_event(int(defaults[0])))
-	InputMap.action_erase_events(action_name)
-	InputMap.action_add_event(action_name, _make_key_event(keycode))
-	_sync_legacy_actions()
-	_notify_binding_changed()
+func _clear(a: String) -> void:
+	if not InputMap.has_action(a):
+		InputMap.add_action(a, 0.35)
+	InputMap.action_erase_events(a)
+	InputMap.action_set_deadzone(a, 0.35)
 
-func get_binding_display(action_name: String) -> String:
-	var names: PackedStringArray = []
-	for event in InputMap.action_get_events(action_name):
-		if event is InputEventKey:
-			var key_event := event as InputEventKey
-			var code: int = key_event.physical_keycode if key_event.physical_keycode != 0 else key_event.keycode
-			if code != 0:
-				names.append(OS.get_keycode_string(code))
-	if names.is_empty():
-		return "-"
-	return "/".join(names)
+func _key(a: String, code: int) -> void:
+	var e := InputEventKey.new()
+	e.physical_keycode = code as Key
+	InputMap.action_add_event(a, e)
 
-func _apply_default_bindings() -> void:
-	apply_bindings(DEFAULT_BINDINGS)
+func _pad(a: String, base: String, device: int) -> void:
+	for b: int in PAD_BUTTONS[base]:
+		_button(a, b, device)
+	if PAD_AXES.has(base):
+		_axis(a, PAD_AXES[base][0], PAD_AXES[base][1], device)
 
-func _make_key_event(code: int) -> InputEventKey:
-	var event := InputEventKey.new()
-	event.physical_keycode = code
-	event.keycode = 0
-	return event
+func _button(a: String, b: int, device: int) -> void:
+	var e := InputEventJoypadButton.new()
+	e.button_index = b as JoyButton
+	e.device = device
+	InputMap.action_add_event(a, e)
 
-func _sync_legacy_actions() -> void:
-	_copy_actions("move_up", ["p1_move_up", "p2_move_up"])
-	_copy_actions("move_down", ["p1_move_down", "p2_move_down"])
-	_copy_actions("move_left", ["p1_move_left", "p2_move_left"])
-	_copy_actions("move_right", ["p1_move_right", "p2_move_right"])
-	_copy_actions("jump", ["p1_jump", "p2_jump"])
-	_copy_actions("attack", ["p1_attack", "p2_attack"])
-
-func _copy_actions(target_action: String, source_actions: Array[String]) -> void:
-	if not InputMap.has_action(target_action):
-		InputMap.add_action(target_action)
-	InputMap.action_erase_events(target_action)
-	for source_action in source_actions:
-		for event in InputMap.action_get_events(source_action):
-			InputMap.action_add_event(target_action, event)
-
-func _notify_binding_changed() -> void:
-	var game_state := get_node_or_null("/root/GameState")
-	if game_state and game_state.has_method("update_control_bindings"):
-		game_state.update_control_bindings(get_bindings())
+func _axis(a: String, axis: int, value: float, device: int) -> void:
+	var e := InputEventJoypadMotion.new()
+	e.axis = axis as JoyAxis
+	e.axis_value = value
+	e.device = device
+	InputMap.action_add_event(a, e)

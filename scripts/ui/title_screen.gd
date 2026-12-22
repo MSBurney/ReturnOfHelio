@@ -1,62 +1,181 @@
 class_name TitleScreen
 extends Control
 
-@onready var menu: VBoxContainer = $Menu
+## Title, main menu and the player's own levels.
 
-var index: int = 0
+var _t := 0.0
+var _world: Node2D
+var _terrain: Terrain
+var _front: Control
+var _menu: MenuList
+var _panel: OptionsPanel
+var _helio := HeroPose.new()
+var _anigi := HeroPose.new()
+var _logo: Texture2D = load("res://assets/gfx/logo.png")
+var _started := false
+var _note := ""
+var _note_t := 0.0
+var _path := Vector2.ZERO
 
 func _ready() -> void:
-	_play_music("title")
-	if not GameState.has_save_data():
-		index = 1
-	_update_selection()
+	_anigi.who = "anigi"
+	_anigi.time = 1.3
+	_world = Node2D.new()
+	add_child(_world)
+	_terrain = Terrain.new()
+	_world.add_child(_terrain)
+	if not GameState.campaign.is_empty():
+		var l := LevelData.load_file(GameState.campaign[0]["file"])
+		if l:
+			_terrain.show_room(l.first_room(), l.theme)
+	_front = Control.new()
+	_front.size = UI.SCREEN
+	_front.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_front.draw.connect(_draw_front)
+	add_child(_front)
+	AudioManager.play_music("title")
+
+func _process(delta: float) -> void:
+	_t += delta
+	_note_t = maxf(_note_t - delta, 0.0)
+	_helio.time += delta
+	_anigi.time += delta
+	if _terrain.room:
+		var r := _terrain.room
+		var c := Vector3(r.w * (1.0 + 0.55 * sin(_t * 0.09)), r.h * (1.0 + 0.4 * sin(_t * 0.063 + 1.0)), 24)
+		var at := IsoUtils.world_to_screen(c)
+		_world.position = (UI.SCREEN * 0.5 - at).round()
+		_terrain.set_camera(at.round())
+	_front.queue_redraw()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_up"):
-		index = (index - 1 + menu.get_child_count()) % menu.get_child_count()
-		_play_ui_sfx("ui_move")
-		_update_selection()
-	elif event.is_action_pressed("ui_down"):
-		index = (index + 1) % menu.get_child_count()
-		_play_ui_sfx("ui_move")
-		_update_selection()
-	elif event.is_action_pressed("ui_accept"):
-		_play_ui_sfx("ui_accept")
-		_activate()
-	elif event.is_action_pressed("ui_cancel"):
-		# Cancel is mapped (X/K/ESC), no-op on title screen.
-		pass
-
-func _update_selection() -> void:
-	for i in range(menu.get_child_count()):
-		var label := menu.get_child(i) as Label
-		if label:
-			var enabled: bool = i != 0 or GameState.has_save_data()
-			var selected := i == index
-			if not enabled:
-				label.modulate = Color(0.35, 0.35, 0.35, 1.0)
-			else:
-				label.modulate = Color(1, 1, 1, 1) if selected else Color(0.7, 0.7, 0.7, 1)
-
-func _activate() -> void:
-	match index:
-		0:
-			GameState.continue_game()
-		1:
-			GameState.start_game(1)
-		2:
-			GameState.start_game(2)
-		3:
-			get_tree().quit()
-
-func _play_ui_sfx(event_id: String) -> void:
-	var audio := get_node_or_null("/root/AudioManager")
-	if audio and audio.has_method("play_sfx"):
-		audio.play_sfx(event_id)
-
-func _play_music(track_id: String) -> void:
-	if DisplayServer.get_name() == "headless":
+	if _started or _t < 0.4:
 		return
-	var audio := get_node_or_null("/root/AudioManager")
-	if audio and audio.has_method("play_music"):
-		audio.play_music(track_id, 0.2)
+	if event.is_action_pressed("ui_accept") or event.is_action_pressed("pause") or (event is InputEventMouseButton and event.pressed):
+		get_viewport().set_input_as_handled()
+		_started = true
+		AudioManager.play_sfx("ui_accept")
+		_main_menu()
+
+func _swap(items: Array, width: float, y: float, title: String = "", rows: int = 7) -> MenuList:
+	if _menu:
+		_menu.queue_free()
+	_menu = MenuList.new()
+	_menu.setup(items, width, Vector2(213, y), title, rows)
+	add_child(_menu)
+	return _menu
+
+func _main_menu(at: String = "") -> void:
+	var items: Array = []
+	if GameState.has_progress():
+		items.append({"label": "Continue", "act": GameState.go.bind(GameState.WORLD_MAP)})
+		items.append({"label": "New Game", "act": _confirm_new})
+	else:
+		items.append({"label": "Start Game", "act": GameState.new_game})
+	items.append({"label": "Players", "get": func() -> int: return GameState.player_count, "set": GameState.set_player_count, "options": [1, 2]})
+	items.append({"label": "Level Editor", "act": func() -> void: GameState.open_editor("")})
+	items.append({"label": "My Levels", "act": _my_levels})
+	items.append({"label": "Options", "act": _options})
+	if not OS.has_feature("web"):
+		items.append({"label": "Quit", "act": get_tree().quit})
+	_swap(items, 150, 126).select(at)
+
+func _confirm_new() -> void:
+	_swap([{"label": "No", "act": _main_menu}, {"label": "Yes, start over", "act": GameState.new_game}], 220, 140, "Erase your saved progress?").cancelled.connect(_main_menu)
+
+func _options() -> void:
+	_menu.queue_free()
+	_menu = null
+	_panel = OptionsPanel.new()
+	_panel.closed.connect(func() -> void:
+		_panel.queue_free()
+		_panel = null
+		_main_menu("Options"))
+	add_child(_panel)
+
+# ------------------------------------------------------------------ custom levels
+static func user_levels() -> Array[String]:
+	var out: Array[String] = []
+	var d := DirAccess.open(LevelData.USER_DIR)
+	if d:
+		for f in d.get_files():
+			if f.ends_with(".json"):
+				out.append(LevelData.USER_DIR + "/" + f)
+	return out
+
+func _my_levels() -> void:
+	var items: Array = []
+	for p in user_levels():
+		var l := LevelData.load_file(p)
+		if l:
+			items.append({"label": l.title, "left": true, "act": _level_menu.bind(l)})
+	items.append({"label": "Paste Shared Code", "act": _paste})
+	items.append({"label": "Back", "act": _main_menu.bind("My Levels")})
+	_swap(items, 240, 120, "MY LEVELS", 6).cancelled.connect(_main_menu.bind("My Levels"))
+
+func _level_menu(l: LevelData) -> void:
+	_swap([
+		{"label": "Play", "act": _play.bind(l)},
+		{"label": "Edit", "act": GameState.open_editor.bind(l.path)},
+		{"label": "Copy Share Code", "act": func() -> void:
+			DisplayServer.clipboard_set(l.to_code())
+			_say("Code copied. Paste it to a friend!")},
+		{"label": "Delete", "act": _confirm_delete.bind(l)},
+		{"label": "Back", "act": _my_levels},
+	], 200, 126, l.title).cancelled.connect(_my_levels)
+
+func _play(l: LevelData) -> void:
+	var p := l.problems()
+	if p.is_empty():
+		GameState.play_custom(l)
+	else:
+		_say(p[0])
+		AudioManager.play_sfx("ui_error")
+
+func _confirm_delete(l: LevelData) -> void:
+	_swap([
+		{"label": "Keep It", "act": _level_menu.bind(l)},
+		{"label": "Delete Forever", "act": func() -> void:
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(l.path))
+			_my_levels()},
+	], 220, 140, "Delete \"%s\"?" % l.title).cancelled.connect(_level_menu.bind(l))
+
+func _paste() -> void:
+	var code := ""
+	if OS.has_feature("web"):       # browsers only hand over the clipboard through their own prompt
+		code = str(JavaScriptBridge.eval("window.prompt('Paste the level code here:') || ''"))
+	else:
+		code = DisplayServer.clipboard_get()
+	var l := LevelData.from_code(code)
+	if l == null:
+		_say("No level code on the clipboard. Copy one first.")
+		AudioManager.play_sfx("ui_error")
+		return
+	l.save_file("%s/shared_%d.json" % [LevelData.USER_DIR, int(Time.get_unix_time_from_system())])
+	_my_levels()
+	_say("Added \"%s\"" % l.title)
+
+func _say(s: String) -> void:
+	_note = s
+	_note_t = 3.5
+
+# ------------------------------------------------------------------ drawing
+func _draw_front() -> void:
+	var f := _front
+	if _panel:
+		f.draw_rect(Rect2(Vector2.ZERO, UI.SCREEN), Color(0, 0, 0, 0.6))
+		return
+	var drop := 1.0 - pow(1.0 - clampf(_t / 0.7, 0.0, 1.0), 3.0)
+	f.draw_texture(_logo, Vector2(88, lerpf(-110.0, 14.0 + sin(_t * 1.6) * 2.0, drop)).round())
+	for h: Array in [[_helio, Vector2(66, 214), 1], [_anigi, Vector2(360, 214), 7]]:
+		f.draw_set_transform(h[1], 0.0, Vector2(3, 3))
+		Sprites.draw(f, "shadow_m", Vector2.ZERO, Color(0, 0, 0, 0.5))
+		(h[0] as HeroPose).draw(f, "cheer" if not _started and fmod(_t, 6.0) > 4.8 else "idle", h[2], Color.WHITE)
+		f.draw_set_transform(Vector2.ZERO)
+	if not _started and int(_t * 2.0) % 2 == 0:
+		UI.center(f, "PRESS START", Vector2(213, 150), UI.WHITE)
+		UI.center(f, "ENTER, SPACE OR (A)", Vector2(213, 164), UI.SKY)
+	if _note_t > 0.0:
+		UI.center(f, _note, Vector2(213, 226), UI.GOLD)
+	elif not _started:
+		UI.center(f, "PROTOTYPE DEMO", Vector2(213, 226), UI.DIM)

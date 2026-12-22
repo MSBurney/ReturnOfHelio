@@ -1,0 +1,9 @@
+# Godot
+.godot/
+/android/
+
+# Exported games
+/build/
+
+# Python tools
+__pycache__/
