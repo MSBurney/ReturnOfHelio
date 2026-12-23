@@ -32,6 +32,8 @@ const TERRAIN := {
 	"r": {"name": "ROCK", "cost": 0, "cover": 0, "heal": 0},
 }
 const BEATS := {"fire": "ice", "ice": "wind", "wind": "fire"}
+## Enemy health multiplier and attack change for each choice under Options > Battles.
+const LEVELS := {"Easy": [0.7, -2], "Normal": [0.85, -1], "Hard": [1.0, 0]}
 const STRONG := 1.5
 const WEAK := 0.75
 
@@ -63,8 +65,10 @@ var h := 0
 var rows: Array = []
 var units: Array[Unit] = []
 var turn := 1
+var difficulty := "Hard"
 
-func _init(battle: Dictionary) -> void:
+func _init(battle: Dictionary, how_hard: String = "Hard") -> void:
+	difficulty = how_hard if LEVELS.has(how_hard) else "Normal"
 	rows = battle["map"]
 	h = rows.size()
 	w = str(rows[0]).length()
@@ -81,6 +85,10 @@ func add(d: Dictionary, side: int) -> Unit:
 	u.max_hp = c["hp"]
 	u.hp = u.max_hp
 	u.atk = c["atk"]
+	if side == FOE:
+		u.max_hp = maxi(roundi(u.max_hp * LEVELS[difficulty][0]), 1)
+		u.hp = u.max_hp
+		u.atk = maxi(u.atk + int(LEVELS[difficulty][1]), 1)
 	u.def = c["def"]
 	u.move = c["move"]
 	u.reach_min = c["range"][0]
@@ -275,6 +283,85 @@ func winner() -> int:
 		if side_units(side).is_empty() or (l and not l.alive()):
 			return 1 - side
 	return -1
+
+# ------------------------------------------------------------------ help for the player
+## Which enemies could strike each cell next turn if a unit stood there: cell -> [Unit, ...]
+func danger(u: Unit) -> Dictionary:
+	var out := {}
+	var keep := u.cell
+	u.cell = Vector2i(-99, -99)            # it will have moved, so it blocks nobody's way
+	for e in side_units(1 - u.side):
+		if e.frozen:
+			continue
+		for c: Vector2i in threat(e):
+			if not out.has(c):
+				out[c] = []
+			out[c].append(e)
+	u.cell = keep
+	return out
+
+## The most health a unit could lose on a cell if every enemy in reach went for it.
+func risk(u: Unit, c: Vector2i, dangers: Dictionary, spared: Unit = null) -> int:
+	var n := 0
+	for e: Unit in dangers.get(c, []):
+		if e != spared:
+			n += damage(e, u, c)
+	return n
+
+## A sensible next move for a side: {"unit", "to", "target" or null}. Empty if everyone has acted.
+func advise(side: int) -> Dictionary:
+	var best := {}
+	var best_score := -100000.0
+	var care := clampf(1.2 - turn * 0.2, 0.25, 1.0)          # let them come first, then press on
+	for u in side_units(side):
+		if u.acted:
+			continue
+		var dangers := danger(u)
+		var spots := destinations(u)
+		for c: Vector2i in spots:
+			var near := 99
+			for e in side_units(1 - side):
+				near = mini(near, distance(c, e.cell))
+			var options: Array = targets(u, c)
+			options.append(null)
+			for t: Unit in options:
+				var s: float = -near * (0.2 + turn * 0.1) - spots[c][0] * 0.01
+				var hp: int = u.hp
+				var spared: Unit = null
+				if t:
+					var f := forecast(u, c, t)
+					hp -= f["back"]
+					s += f["hit"] * 1.2 + (10.0 if f["kills"] else 0.0) + (4.0 if f["freezes"] else 0.0) - f["back"] * 0.6
+					if t.leader:
+						s += 200.0 if f["kills"] else 3.0
+					if f["kills"] or f["freezes"]:
+						spared = t
+				var r := risk(u, c, dangers, spared)
+				s -= r * care * (1.2 if u.leader else 0.9)
+				if hp <= 0 or r >= hp:
+					s -= 40.0 if u.leader else 7.0
+				if s > best_score:
+					best_score = s
+					best = {"unit": u, "to": c, "target": t}
+	return best
+
+# ------------------------------------------------------------------ taking moves back
+func snapshot() -> Dictionary:
+	var state: Array = []
+	for u in units:
+		state.append([u.hp, u.cell, u.acted, u.frozen, u.thawed])
+	return {"turn": turn, "units": state}
+
+func restore(s: Dictionary) -> void:
+	turn = s["turn"]
+	for i in units.size():
+		var u := units[i]
+		var x: Array = s["units"][i]
+		u.hp = x[0]
+		u.cell = x[1]
+		u.acted = x[2]
+		u.frozen = x[3]
+		u.thawed = x[4]
 
 # ------------------------------------------------------------------ the enemy's decisions
 ## Best thing a unit can do now: {"to": cell, "target": Unit or null}

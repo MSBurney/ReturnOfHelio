@@ -13,7 +13,8 @@ const ELEMENT_COLORS := {"fire": Color("f87858"), "ice": Color("3cbcfc"), "wind"
 const PRIZES := {"serpent": "Serpent", "bush": "Burning Bush", "phocid": "Phocid", "metal": "Metalsaur"}
 const HELP := [
 	["BEAT THE ENEMY LEADER, MARKED ★.", 1], ["DO NOT LOSE YOURS: ANIGI.", 1], ["", 0],
-	["MOVE EACH UNIT ONCE PER TURN, THEN ATTACK.", 0], ["ATTACKS NEVER MISS. SURVIVORS IN REACH", 0], ["STRIKE BACK AT HALF STRENGTH.", 0], ["", 0],
+	["MOVE EACH UNIT ONCE PER TURN, THEN ATTACK.", 0], ["SURVIVORS IN REACH HIT BACK AT HALF STRENGTH.", 0], ["", 0],
+	["NOT SURE? PRESS ATTACK FOR A HINT, OR TO UNDO.", 1], ["", 0],
 	["FIRE BEATS ICE, ICE BEATS WIND,", 2], ["WIND BEATS FIRE.", 2], ["", 0],
 	["FORESTS AND FORTS PROTECT. FORTS HEAL.", 0], ["FLIES: CROSSES ANYTHING, GETS NO COVER.", 0], ["RALLY: LETS A FRIEND ACT AGAIN.", 0], ["FREEZE: THE TARGET MISSES A TURN.", 0],
 ]
@@ -40,6 +41,10 @@ var _moves: Dictionary = {}              ## highlighted cells
 var _strikes: Dictionary = {}
 var _targets: Array[TacticsBoard.Unit] = []
 var _aim := 0
+var _dangers: Dictionary = {}            ## cell -> enemies that could strike the picked unit there
+var _hint: Dictionary = {}               ## the move being suggested, see TacticsBoard.advise()
+var _history: Array[Dictionary] = []     ## the field before each move, for undo
+var _before: Dictionary = {}
 var _banner := ""
 var _banner_note := ""
 var _repeat := 0.0
@@ -48,7 +53,7 @@ var _t := 0.0
 
 func _ready() -> void:
 	info = GameState.battle_info(GameState.battle)
-	board = TacticsBoard.new(info)
+	board = TacticsBoard.new(info, GameState.settings["battles"])
 	_build_field()
 	for u in board.units:
 		var v := TacticsUnit.new()
@@ -180,6 +185,7 @@ func _browse() -> void:
 ## After a unit has done something.
 func _acted() -> void:
 	picked = null
+	_hint = {}
 	if board.winner() >= 0:
 		_finish()
 	elif board.all_done(TacticsBoard.HERO):
@@ -290,10 +296,16 @@ func _finish() -> void:
 			items.append({"label": PRIZES[f], "left": true, "act": _take.bind(f)})
 		_open(items, 170, Vector2(213, 92), "TAKE A POWER-UP")
 	else:
-		_open([
-			{"label": "Try Again", "act": GameState.start_battle.bind(GameState.battle, GameState.battle_to)},
+		var again: Array = []
+		if not _history.is_empty():
+			again.append({"label": "Redo This Turn", "act": _redo_turn})
+		if board.difficulty != TacticsBoard.LEVELS.keys()[0]:
+			again.append({"label": "Restart, Easier", "act": _try_easier})
+		again.append_array([
+			{"label": "Restart", "act": GameState.start_battle.bind(GameState.battle, GameState.battle_to)},
 			{"label": "Back to Map", "act": GameState.leave_battle},
-		], 130, Vector2(213, 100), "TRY AGAIN?")
+		])
+		_open(again, 170, Vector2(213, 92), "TRY AGAIN?")
 
 func _take(form: String) -> void:
 	AudioManager.play_sfx("powerup")
@@ -389,10 +401,7 @@ func _accept() -> void:
 			var u := board.unit_at(cursor)
 			if u and u.side == TacticsBoard.HERO and not u.acted:
 				AudioManager.play_sfx("ui_accept")
-				picked = u
-				_from = u.cell
-				state = S.MOVE
-				_refresh()
+				_pick(u)
 			elif u and u.side == TacticsBoard.HERO:
 				AudioManager.play_sfx("ui_error")
 			else:
@@ -409,6 +418,7 @@ func _accept() -> void:
 		S.TARGET:
 			AudioManager.play_sfx("ui_accept")
 			state = S.BUSY
+			_history.append(_before)
 			var d := _targets[_aim]
 			_refresh()
 			await _fight(picked, d)
@@ -416,6 +426,7 @@ func _accept() -> void:
 		S.RALLY:
 			var friend := _targets[_aim]
 			state = S.BUSY
+			_history.append(_before)
 			_refresh()
 			board.rally(picked, friend)
 			var v: TacticsUnit = _views[friend]
@@ -431,11 +442,20 @@ func _cancel() -> void:
 			_field_menu()
 		S.MOVE:
 			AudioManager.play_sfx("ui_cancel")
+			_hint = {}
 			cursor = picked.cell
 			_browse()
 		S.TARGET, S.RALLY:
 			AudioManager.play_sfx("ui_cancel")
 			_action_menu()
+
+func _pick(u: TacticsBoard.Unit) -> void:
+	picked = u
+	_from = u.cell
+	_before = board.snapshot()
+	_dangers = board.danger(u)
+	state = S.MOVE
+	_refresh()
 
 func _choose_target(i: int) -> void:
 	_aim = posmod(i, _targets.size())
@@ -467,6 +487,7 @@ func _action_menu() -> void:
 		items.append({"label": "Rally", "act": _pick_target.bind(S.RALLY)})
 	items.append({"label": "Wait", "act": func() -> void:
 		_close()
+		_history.append(_before)
 		picked.acted = true
 		_acted()})
 	var at := _on_screen(picked.cell)
@@ -476,7 +497,7 @@ func _pick_target(next: S) -> void:
 	_close()
 	_targets = board.targets(picked, picked.cell) if next == S.TARGET else board.rally_targets(picked, picked.cell)
 	state = next
-	_choose_target(0)
+	_choose_target(maxi(_targets.find(_hint.get("target")), 0))
 
 ## Changed your mind: the unit returns to where it started.
 func _take_back() -> void:
@@ -491,8 +512,11 @@ func _field_menu() -> void:
 	state = S.MENU
 	AudioManager.play_sfx("ui_accept")
 	_open([
+		{"label": "Hint", "act": _give_hint},
+		{"label": "Undo", "off": _history.is_empty(), "act": _undo},
 		{"label": "End Turn", "act": func() -> void:
 			_close()
+			_history.append(board.snapshot())
 			_end_turn()},
 		{"label": "How to Play", "act": func() -> void:
 			_close()
@@ -500,7 +524,49 @@ func _field_menu() -> void:
 			_help = true},
 		{"label": "Retreat", "act": _ask_retreat},
 		{"label": "Resume", "act": _resume},
-	], 130, Vector2(213, 80), str(info["title"]).to_upper()).cancelled.connect(_resume)
+	], 130, Vector2(213, 70), str(info["title"]).to_upper()).cancelled.connect(_resume)
+
+## Picks a unit and points at a good move. The player still decides.
+func _give_hint() -> void:
+	_close()
+	var h := board.advise(TacticsBoard.HERO)
+	if h.is_empty():
+		_browse()
+		return
+	_pick(h["unit"])
+	_hint = h
+	cursor = h["to"]
+
+func _undo() -> void:
+	_close()
+	_rewind(_history.pop_back())
+
+## After a defeat: back to the start of the turn that went wrong.
+func _redo_turn() -> void:
+	_close()
+	var s: Dictionary = _history.pop_back()
+	while not _history.is_empty() and _history.back()["turn"] == s["turn"]:
+		s = _history.pop_back()
+	_rewind(s)
+
+func _rewind(s: Dictionary) -> void:
+	board.restore(s)
+	for u: TacticsBoard.Unit in _views:
+		var v: TacticsUnit = _views[u]
+		v.visible = u.alive()
+		v.anim = "idle"
+		v.strike_pose(false)
+		v.place(u.cell, GROUND * Tiles.BLOCK)
+	_hint = {}
+	AudioManager.play_music(str(info.get("music", "boss")))
+	AudioManager.play_sfx("respawn")
+	cursor = board.leader(TacticsBoard.HERO).cell
+	_browse()
+
+func _try_easier() -> void:
+	var names := TacticsBoard.LEVELS.keys()
+	GameState.set_setting("battles", names[maxi(names.find(board.difficulty) - 1, 0)])
+	GameState.start_battle(GameState.battle, GameState.battle_to)
 
 func _ask_retreat() -> void:
 	_open([
@@ -578,7 +644,12 @@ func _draw_marks() -> void:
 		if not _moves.has(c):
 			_diamond(_marks, c, 1.0, Color(0.97, 0.22, 0.0, 0.6))
 	for c: Vector2i in _moves:
-		_diamond(_marks, c, 1.0, Color(0.97, 0.6, 0.0, 0.65) if foe else Color(0.1, 0.4, 1.0, 0.75))
+		var color := Color(0.97, 0.6, 0.0, 0.65) if foe else Color(0.1, 0.4, 1.0, 0.75)
+		if state == S.MOVE and _dangers.has(c):
+			color = Color(0.72, 0.15, 0.85, 0.75)
+		_diamond(_marks, c, 1.0, color)
+	if state == S.MOVE and not _hint.is_empty() and int(_t * 4.0) % 2 == 0:
+		_diamond(_marks, _hint["to"], 1.0, Color(0.97, 0.85, 0.2, 0.9))
 	if state == S.TARGET or state == S.RALLY:
 		for u in _targets:
 			_diamond(_marks, u.cell, 1.0, Color(0.97, 0.22, 0.0, 0.6) if state == S.TARGET else Color(0.35, 0.85, 0.33, 0.6))
@@ -616,7 +687,10 @@ func _draw_front() -> void:
 		if state == S.TARGET:
 			_draw_forecast(f, Rect2(270, 178, 152, 58))
 		elif not (state == S.BUSY):
-			_draw_ground(f, Rect2(310, 200, 112, 36))
+			_draw_ground(f)
+		var tip := _prompt()
+		if tip != "" and _menu == null and not _help:
+			UI.center(f, tip, Vector2(213, 24), UI.GOLD if not _hint.is_empty() and state != S.BROWSE else UI.WHITE)
 	if _banner != "":
 		UI.window(f, Rect2(113, 23, 200, 40 if _banner_note != "" else 28), 2)
 		UI.center(f, _banner, Vector2(213, 33), UI.GOLD)
@@ -630,7 +704,7 @@ func _draw_front() -> void:
 		UI.window(f, Rect2(33, 24, 360, 206), 0)
 		UI.center(f, "HOW TO PLAY", Vector2(213, 34), UI.GOLD)
 		for i in HELP.size():
-			UI.center(f, HELP[i][0], Vector2(213, 50 + i * 11), [UI.WHITE, UI.SKY, UI.GREEN][HELP[i][1]])
+			UI.center(f, HELP[i][0], Vector2(213, 50 + i * 10.6), [UI.WHITE, UI.SKY, UI.GREEN][HELP[i][1]])
 		if int(_t * 2.0) % 3 != 0:
 			UI.center(f, "PRESS JUMP", Vector2(213, 212), UI.GOLD)
 
@@ -647,12 +721,41 @@ func _draw_unit(f: CanvasItem, u: TacticsBoard.Unit, r: Rect2) -> void:
 	UI.text(f, "MOVE %d" % u.move, p + Vector2(0, 33), UI.WHITE)
 	UI.right(f, "RANGE %s" % ("%d" % u.reach_max if u.reach_min == u.reach_max else "%d-%d" % [u.reach_min, u.reach_max]), Vector2(r.end.x - 9, p.y + 33), UI.WHITE)
 
-func _draw_ground(f: CanvasItem, r: Rect2) -> void:
+## One line that says what the game is waiting for.
+func _prompt() -> String:
+	match state:
+		S.BROWSE:
+			var u := board.unit_at(cursor)
+			if u and u.side == TacticsBoard.FOE:
+				return "FROZEN: IT MISSES ITS NEXT TURN" if u.frozen else "ORANGE: WHERE IT CAN GO. RED: WHAT IT CAN HIT"
+			var left := board.side_units(TacticsBoard.HERO).filter(func(x: TacticsBoard.Unit) -> bool: return not x.acted).size()
+			return "PICK A UNIT, %d LEFT. ATTACK BUTTON: HINT, UNDO" % left
+		S.MOVE:
+			if not _hint.is_empty():
+				var t: TacticsBoard.Unit = _hint["target"]
+				if _hint["to"] == picked.cell:
+					return "HINT: STAY HERE" + (", ATTACK THE " + t.name.to_upper() if t else " AND WAIT")
+				return "HINT: GO TO YELLOW, " + ("ATTACK THE " + t.name.to_upper() if t else "THEN WAIT")
+			return "BLUE IS SAFE. PURPLE CAN BE ATTACKED"
+		S.TARGET:
+			return "CHOOSE WHO TO ATTACK"
+		S.RALLY:
+			return "CHOOSE WHO GOES AGAIN"
+	return ""
+
+func _draw_ground(f: CanvasItem) -> void:
 	var t := board.terrain(cursor)
+	var r := Rect2(310, 200, 112, 36)
+	if picked and (state == S.MENU or state == S.MOVE and _moves.has(cursor)):      # what standing here could cost
+		r = Rect2(294, 189, 128, 47)
 	UI.window(f, r, 1)
 	UI.text(f, t["name"], r.position + Vector2(9, 8), UI.WHITE)
 	var note := "FLYERS ONLY" if t["cost"] == 0 else ("DEF +%d" % t["cover"] if t["cover"] > 0 else "NO COVER")
 	UI.text(f, note, r.position + Vector2(9, 19), UI.SKY)
+	if r.size.y > 40.0:
+		var n := board.risk(picked, cursor, _dangers)
+		var words := "SAFE HERE" if n == 0 else ("RISK: %d HP" % n if n < picked.hp else "COULD FALL!")
+		UI.text(f, words, r.position + Vector2(9, 30), UI.GREEN if n == 0 else (UI.GOLD if n < picked.hp else UI.PINK))
 
 func _draw_forecast(f: CanvasItem, r: Rect2) -> void:
 	var d := _targets[_aim]

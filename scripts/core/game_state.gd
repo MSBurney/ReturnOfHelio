@@ -19,6 +19,7 @@ const DEFAULT_SETTINGS := {
 	"master": 8, "music": 7, "sfx": 8,
 	"fullscreen": false, "pixel_perfect": false,
 	"shake": true, "hit_stop": true, "reduced_flashes": false, "show_timer": true,
+	"battles": "Normal",             ## TacticsBoard.LEVELS
 	"bindings": {},
 }
 

@@ -32,6 +32,9 @@ Once a path opens on the world map, a Shield Knight patrols it. Jump over it, tu
 
 - Move with the arrow keys, D-pad or mouse. **Jump** selects, **Attack** or right-click goes back. Hold **Jump** to speed up the enemy's turn.
 - Defeat the enemy leader (★) and keep Anigi alive. Attacks never miss, and the forecast shows the exact result.
+- **Attack** opens a menu with *Hint* (suggests a unit, a place and a target) and *Undo* (as many moves as you like, even past an enemy turn). After a defeat you can redo the last turn.
+- While moving, blue cells are safe and purple ones can be attacked. The panel at the bottom right shows the most health you could lose there.
+- *Options > Battles* sets Easy, Normal or Hard. Hard uses the unit stats as written; the others weaken the enemies (`LEVELS` in `scripts/tactics/tactics_board.gd`).
 - In co-op the players take turns commanding, one turn each.
 - **Try it straight away:** open `scenes/battle.tscn` in Godot and press **F6**.
 - **Change or add battles:** `data/battles.json` holds the map, both teams and the patrolled paths. Map letters: `.` plain, `f` forest, `h` fort, `b` bridge, `w` water, `r` rock.
