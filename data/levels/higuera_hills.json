@@ -91,6 +91,7 @@
 "objects": [
 {"t":"start","x":4,"y":18},
 {"t":"sign","x":8,"y":15,"text":"WELCOME BACK, HELIO! JUMP, THEN JUMP AGAIN IN THE AIR FOR EXTRA HEIGHT."},
+{"t":"sign","x":5,"y":13,"text":"WHITE SALT SHOWS HOW HIGH THE WATER ONCE STOOD. YOU CAN JUMP THERE! PURPLE NIGHTWEED ONLY GROWS OUT OF REACH."},
 {"t":"sign","x":14,"y":15,"text":"DEEP WATER! YOU CAN SWIM, BUT NOT FOR LONG."},
 {"t":"sign","x":22,"y":20,"text":"JUMP NEAR AN ENEMY, THEN JUMP AGAIN TO HOME IN ON IT!"},
 {"t":"sign","x":48,"y":20,"text":"SOMETHING HUMS BEHIND THIS DOOR. IT NEEDS A KEY. BURROWS HIDE ALL SORTS OF THINGS..."},

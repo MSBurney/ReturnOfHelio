@@ -66,6 +66,7 @@ func _ready() -> void:
 	world = Node2D.new()
 	add_child(world)
 	terrain = Terrain.new()
+	terrain.ledges = true
 	world.add_child(terrain)
 	effects = Effects.new()
 	world.add_child(effects)
@@ -151,6 +152,8 @@ func _load_room(r: RoomData) -> void:
 		if is_instance_valid(e) and not (e is Player):
 			e.queue_free()
 	entities.clear()
+	_eye = NAN
+	_stood.clear()
 	_crumbles.clear()
 	effects.clear()
 	pops.clear()
@@ -258,6 +261,7 @@ func _physics_process(delta: float) -> void:
 	_explore()
 	_floor_marks.update(self)
 	_move_camera(delta)
+	_shade_ground(delta)
 	if _dead_time > 0.0:
 		_dead_time -= delta
 		if _dead_time <= 0.0:
@@ -602,6 +606,29 @@ func _move_camera(delta: float, snap: bool = false) -> void:
 		var on: bool = i < players.size() and not players[i].is_dead
 		Sprites.material().set_shader_parameter("hero_a" if i == 0 else "hero_b", players[i].position if on else Vector2(-9999, -9999))
 
+var _eye := NAN                         ## the height the ground is shaded around, in blocks
+
+## Lower ground lies in the shade and higher ground in the light, compared with where the heroes stand.
+## It follows landings, not jumps.
+func _shade_ground(delta: float) -> void:
+	var sum := 0.0
+	var n := 0
+	var climb := Terrain.REACH
+	for p in players:
+		if p.is_dead:
+			continue
+		if p.form == "serpent":
+			climb = Terrain.REACH_SERPENT
+		if p.on_ground or is_nan(_eye):
+			_stood[p] = p.world_pos.z / Tiles.BLOCK
+		sum += _stood.get(p, _eye)
+		n += 1
+	if n > 0:
+		_eye = sum / n if is_nan(_eye) else lerpf(_eye, sum / n, clampf(delta * 5.0, 0.0, 1.0))
+		terrain.set_climb(climb)
+	terrain.set_eye_level(_eye, 1.0 if GameState.settings["height_shading"] else 0.0)
+
+var _stood: Dictionary = {}             ## player -> height of the last ground, in blocks
 var _explored_from: Dictionary = {}     ## player -> last cell, so nothing is redone while standing still
 
 func _explore() -> void:

@@ -105,7 +105,7 @@ def problems(kind, out):
 def suite(work, shots, quick, screens):
     routes = work / 'routes'
     out = [('locks', 'python', ['locks.py'], 60)]
-    out += [(f'checks {g}', 'checks', [g], 90) for g in 'moves combat things edit flow fresh spots modes magnet fists flight'.split()]
+    out += [(f'checks {g}', 'checks', [g], 90) for g in 'moves combat things edit flow fresh spots modes magnet fists ledges flight'.split()]
     out += [(f'routes {r}', 'route_bot', [str(routes / f'{r}.json'), 'enemies'], 120) for r in ROUTES]
     frames, seeds = (6000, (1,)) if quick else (14000, (1, 2, 3))
     for i in seeds:

@@ -31,6 +31,7 @@ func _ready() -> void:
 	_world = Node2D.new()
 	add_child(_world)
 	_terrain = Terrain.new()
+	_terrain.ledges = true
 	_world.add_child(_terrain)
 	if not GameState.campaign.is_empty():
 		var l := LevelData.load_file(GameState.campaign[0]["file"])
@@ -115,7 +116,6 @@ func _main_menu(at: String = "") -> void:
 	if GameState.secret_hero:
 		items.append({"label": "Hero", "get": func() -> String: return GameState.HEROES[GameState.hero], "set": _pick_hero, "options": [GameState.HEROES["helio"], GameState.HEROES["vixen"]]})
 	items.append({"label": "Players", "get": func() -> int: return GameState.player_count, "set": GameState.set_player_count, "options": [1, 2]})
-	items.append({"label": "Omoa Skies (Test)", "act": GameState.play_flight.bind("omoa_skies")})
 	items.append({"label": "Level Editor", "act": func() -> void: GameState.open_editor("")})
 	items.append({"label": "My Levels", "act": _my_levels})
 	items.append({"label": "Options", "act": _options})
@@ -242,4 +242,4 @@ func _draw_front() -> void:
 	elif _note_t > 0.0:
 		UI.center(f, _note, Vector2(213, 226), UI.GOLD)
 	elif not _started:
-		UI.center(f, "PROTOTYPE DEMO", Vector2(213, 226), UI.DIM)
+		UI.center(f, "DEMO %s" % ProjectSettings.get_setting("application/config/version"), Vector2(213, 226), UI.DIM)

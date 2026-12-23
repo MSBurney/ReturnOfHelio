@@ -22,7 +22,7 @@
     [-11, 394, 4, 6, 6]
    ],
    "events": [
-    {"at": 14, "talk": [["lien", "The other Godai won't help. Fine! Then I'll stop Tempura on my own!"]], "if": "solo"},
+    {"at": 14, "talk": [["lien", "Tempura, here I come! All on my own!"]], "if": "solo"},
     {
      "at": 14,
      "talk": [
@@ -43,8 +43,8 @@
     {"at": 150, "coins": 8, "u": -6, "sway": 3},
     {"at": 160, "foe": "imp", "n": 5, "path": "cross", "u": 22, "gap": 0.32},
     {"at": 178, "foe": "imp", "n": 5, "path": "cross", "u": -22, "gap": 0.32, "drop": "orb_water"},
-    {"at": 190, "talk": [["lien", "Rocks ahead! The dotted line shows if my way is free."]], "if": "solo"},
-    {"at": 190, "talk": [["happyday", "Mind the rocks! Your dotted line shows if the way is free."]], "if": "duo"},
+    {"at": 190, "talk": [["lien", "Nightweed! It only grows up high. I can't fly over those rocks!"], ["lien", "The dotted line shows if my way is free."]], "if": "solo"},
+    {"at": 190, "talk": [["happyday", "See the purple nightweed? Those rocks are too tall to fly over!"], ["happyday", "The dotted line shows if your way is free, pal."]], "if": "duo"},
     {"at": 214, "coins": 6, "u": 3, "sway": 0},
     {"at": 222, "foe": "fly", "n": 2, "path": "dive", "u": 0, "spread": 10, "hold": 15},
     {"at": 246, "item": "heart", "u": -7},

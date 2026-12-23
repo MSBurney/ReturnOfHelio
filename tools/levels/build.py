@@ -15,6 +15,7 @@ def higuera():
     r.fill(50,15,2,7,4); r.tile(36,17,13,2,PATH)
     r.put('start',4,18)
     r.put('sign',8,15,text="WELCOME BACK, HELIO! JUMP, THEN JUMP AGAIN IN THE AIR FOR EXTRA HEIGHT.")
+    r.put('sign',5,13,text="WHITE SALT SHOWS HOW HIGH THE WATER ONCE STOOD. YOU CAN JUMP THERE! PURPLE NIGHTWEED ONLY GROWS OUT OF REACH.")
     r.put('sign',14,15,text="DEEP WATER! YOU CAN SWIM, BUT NOT FOR LONG.")
     r.put('sign',22,20,text="JUMP NEAR AN ENEMY, THEN JUMP AGAIN TO HOME IN ON IT!")
     r.put('sign',48,20,text="SOMETHING HUMS BEHIND THIS DOOR. IT NEEDS A KEY. BURROWS HIDE ALL SORTS OF THINGS...")
@@ -171,9 +172,10 @@ def world():
     m.fill(20,18,10,9,1).fill(22,15,8,3,3).fill(24,14,5,3,4)                                   # copper hills
     m.fill(14,4,14,8,2,ICE).fill(16,2,10,3,4,ICE).fill(18,1,5,2,6,ICE)                          # frost ridge
     m.fill(32,8,9,10,2).fill(33,7,7,2,4).fill(34,6,5,2,6)                                       # the keep
+    m.fill(6,29,9,4,2,PATH).fill(6,29,3,2,4,PATH).fill(13,29,2,1,3,PATH)                          # Fort Omoa, in the sea
     m.many('tree',(7,13),(9,12),(15,13),(5,18),(17,26),(5,26)); m.many('bush',(12,26),(16,17),(8,25)); m.many('palm',(18,27),(27,26)); m.put('mushroom',14,25)
     m.many('rock',(22,25),(28,24)); m.many('crystal',(23,16),(28,16)); m.put('barrel',21,19); m.put('lamp',26,18)
-    m.many('pine',(15,5),(17,10),(26,5),(25,10)); m.many('snowman',(16,8),(22,5)); m.many('torch',(34,9),(39,9)); m.many('statue',(33,16),(40,16)); m.put('banner',36,8)
+    m.many('pine',(15,5),(17,10),(26,5),(25,10)); m.many('snowman',(16,8),(22,5)); m.many('torch',(34,9),(39,9)); m.many('statue',(33,16),(40,16)); m.put('banner',36,8); m.put('banner',7,30); m.many('torch',(9,30),(13,30))
     return Level('world_map','The Isles','grass',[m],music='map')
 
 CAMPAIGN=[
@@ -182,6 +184,8 @@ CAMPAIGN=[
  dict(id='frostbell_peaks',title='Frostbell Peaks',blurb='SLIPPERY ALL THE WAY UP',node=[20,8],next='tempura_keep',secret_next='',path=[(20,8),(30,8),(30,13),(36,13)],secret_path=[]),
  dict(id='tempura_keep',title='Tempura Keep',blurb='SOMETHING CROAKS ON THE THRONE',node=[36,13],next='',secret_next='',path=[],secret_path=[]),
 ]
+# Flying levels: always open, always to be flown again. The path leads to the level they come before.
+FLIGHTS=[dict(id='omoa_skies',title='Omoa Skies',blurb='HOW LIEN FLEW INTO A TRAP',node=[10,31],next='higuera_hills',path=[(10,31),(10,22)])]
 def cells(p):
     out=[]
     for (a,b),(c,d) in zip(p,p[1:]):
@@ -200,5 +204,5 @@ if __name__=="__main__":
     out=[]
     for e in CAMPAIGN:
         e=dict(e); e['file']=f"res://data/levels/{e['id']}.json"; e['path']=cells(e['path']); e['secret_path']=cells(e['secret_path']); out.append(e)
-    json.dump({'levels':out},open("data/campaign.json","w",newline="\n"),indent=1)
+    json.dump({'levels':out,'flights':[dict(f,path=cells(f['path'])) for f in FLIGHTS]},open("data/campaign.json","w",newline="\n"),indent=1)
     sys.exit(1 if bad else 0)

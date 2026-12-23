@@ -29,7 +29,7 @@ const DIFFICULTY := {
 const DEFAULT_SETTINGS := {
 	"master": 8, "music": 7, "sfx": 8,
 	"fullscreen": false, "pixel_perfect": false,
-	"shake": true, "hit_stop": true, "reduced_flashes": false, "see_through": true, "show_timer": true,
+	"shake": true, "hit_stop": true, "reduced_flashes": false, "see_through": true, "height_shading": true, "show_timer": true,
 	"levels": "Normal",              ## DIFFICULTY
 	"no_damage": false,              ## for exploring: nothing hurts in the levels
 	"battles": "Normal",             ## TacticsBoard.LEVELS
@@ -40,8 +40,9 @@ signal camera_shake_requested(intensity: float, duration: float)
 signal settings_changed
 
 var campaign: Array = []
+var flights: Array = []             ## stops of the world map that are flying levels, also in campaign.json
 var settings: Dictionary = DEFAULT_SETTINGS.duplicate(true)
-var records: Dictionary = {}        ## level id -> {normal, secret, time, relics[3], coins, coins_total, score}
+var records: Dictionary = {}        ## level id -> {normal, secret, time, relics[3], coins, coins_total, score}; flying levels {time, coins, score, hits}
 var unlocked: Array = []
 var map_at := ""                    ## node the hero stands on
 var fresh_path := ""                ## "a>b" when a path was just opened and still has to appear
@@ -59,7 +60,7 @@ var stash := ""                     ## power-up waiting for the next campaign le
 var battle_help_seen := false
 var flight := "omoa_skies"          ## the flying level being played, see data/flights
 var story := ""                     ## the scene being shown, see data/story.json
-var story_seen: Array = []          ## "rescue" in here means that Lien has joined
+var story_seen: Array = []          ## "opening" in here: the prologue with its flight is over; "rescue": Lien has joined
 var army: Dictionary = {}           ## unit kind -> experience, see TacticsBoard.XP_LEVEL
 
 var custom := false                 ## playing a user level, not the campaign
@@ -68,7 +69,6 @@ var _pending: LevelData = null
 var _current: LevelData = null
 var _hit_stop_until := 0
 var _hit_stop := false
-var _story_then := ""
 var _finale := false
 var _return_to := WORLD_MAP
 
@@ -76,6 +76,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CAMPAIGN_PATH))
 	campaign = parsed["levels"] if parsed is Dictionary else []
+	flights = parsed.get("flights", []) if parsed is Dictionary else []
 	parsed = JSON.parse_string(FileAccess.get_file_as_string(BATTLES_PATH))
 	battles = parsed["battles"] if parsed is Dictionary else []
 	_reset()
@@ -95,6 +96,7 @@ func _reset() -> void:
 	records = {}
 	unlocked = [campaign[0]["id"]] if not campaign.is_empty() else []
 	map_at = unlocked[0] if not unlocked.is_empty() else ""
+	unlocked.append_array(flights.map(func(e: Dictionary) -> String: return e["id"]))
 	lives = START_LIVES
 	purse = 0
 	story_seen = []
@@ -103,7 +105,7 @@ func _reset() -> void:
 	army = {}
 
 func has_progress() -> bool:
-	return not records.is_empty()
+	return not records.is_empty() or "opening" in story_seen
 
 ## One choice for levels and battles; Options can set them apart later.
 func new_game(difficulty: String = "") -> void:
@@ -113,26 +115,32 @@ func new_game(difficulty: String = "") -> void:
 		settings["battles"] = difficulty
 		settings_changed.emit()
 	save_progress()
-	play_story("opening")
+	play_story("prologue")
 
 # ------------------------------------------------------------------ story
-## then: the scene that follows. Only stories without one are part of the campaign and get remembered.
-func play_story(id: String, then: String = "") -> void:
+## A new game: prologue, flight to Fort Omoa, Lien's capture ("omoa_..."), opening, then the world map.
+func play_story(id: String) -> void:
 	story = id
-	_story_then = then
 	go(STORY)
 
 func end_story() -> void:
-	if _story_then != "":
-		story = ""
-		go(_story_then)
-		return
-	if story not in story_seen:
-		story_seen.append(story)
-	var next := DEMO_COMPLETE if story == "finale" else WORLD_MAP
+	var was := story
 	story = ""
+	if was not in story_seen:
+		story_seen.append(was)
 	save_progress()
-	go(next)
+	if was == "prologue":
+		play_flight(flights[0]["id"])
+	elif was == "finale":
+		go(DEMO_COMPLETE)
+	elif was.begins_with("omoa") and in_prologue():
+		play_story("opening")
+	else:
+		go(WORLD_MAP)
+
+## Before Helio's own adventure begins.
+func in_prologue() -> bool:
+	return "opening" not in story_seen and record(campaign[0]["id"]).is_empty()
 
 func has_lien() -> bool:
 	return "rescue" in story_seen
@@ -141,14 +149,19 @@ func has_lien() -> bool:
 func to_map() -> void:
 	if not has_lien() and not record(campaign[0]["id"]).is_empty():
 		play_story("rescue")
+	elif in_prologue() and has_progress():       # stopped right after the flight
+		play_story("omoa_solo")
 	else:
 		go(WORLD_MAP)
 
 func entry(id: String) -> Dictionary:
-	for e: Dictionary in campaign:
+	for e: Dictionary in campaign + flights:
 		if e["id"] == id:
 			return e
 	return {}
+
+func is_flight(id: String) -> bool:
+	return flights.any(func(e: Dictionary) -> bool: return e["id"] == id)
 
 func is_unlocked(id: String) -> bool:
 	return id in unlocked
@@ -263,12 +276,43 @@ func go(scene: String) -> void:
 	Engine.time_scale = 1.0
 	TransitionManager.change_scene(scene)
 
-## A flying level. Nothing in it touches the campaign: no lives, no records.
+## A flying level. It costs no lives.
 func play_flight(id: String) -> void:
 	flight = id
 	go(FLIGHT)
 
+## Keeps the best of every number. Its coins count towards extra lives like all others.
+## Returns true when they earned one.
+func record_flight(result: Dictionary) -> bool:
+	var r := record(flight)
+	if r.is_empty():
+		r = {"time": result["time"], "coins": 0, "score": 0, "hits": result["hits"]}
+	r["time"] = minf(r["time"], result["time"])
+	r["hits"] = mini(r["hits"], result["hits"])
+	for k: String in ["coins", "score"]:
+		r[k] = maxi(r[k], result[k])
+	records[flight] = r
+	var extra := false
+	for i in int(result["coins"]):
+		extra = add_to_purse(1) or extra
+	save_progress()
+	return extra
+
+## On from a flight, finished or skipped: the scene at its end the first time, then the world map.
+func after_flight(scene: String) -> void:
+	if scene in story_seen:
+		to_map()
+	else:
+		play_story(scene)
+
+func leave_flight() -> void:
+	go(TITLE if in_prologue() else WORLD_MAP)
+
 func play_campaign(id: String) -> void:
+	if is_flight(id):
+		map_at = id
+		play_flight(id)
+		return
 	var e := entry(id)
 	var l := LevelData.load_file(str(e.get("file", "")))
 	if l == null:

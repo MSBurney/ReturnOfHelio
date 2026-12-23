@@ -7,6 +7,9 @@ extends Node2D
 const CHUNK := 8
 const SLOT := 32
 const SHEET_COLS := 16
+const REACH := 2                 ## a double jump, in blocks
+const REACH_SERPENT := 4
+const GAP := 3                   ## cells, a gap everybody can cross while jumping up, see the test "ledges"
 
 # Slot numbers in terrain_<theme>.png (see tools/art/gen_terrain.py).
 enum Slot {
@@ -14,11 +17,17 @@ enum Slot {
 	CAP = 16, MID = 18, FADE = 21, FOAM = 24, PATH_CAP = 25, PATH_MID = 26, ICE_CAP = 27, ICE_MID = 28,
 	WATER = 32, LAVA = 36, WATERFALL = 40, LAVAFALL = 44, BELT = 48, RAMP = 64,
 	EDGE_W = 80, EDGE_N = 81, EDGE_S = 82, EDGE_E = 83, SHADE_W = 84, SHADE_N = 85, RAIL = 86, TUFT = 96, DASH = 100,
+	SALT_FACE = 112, WEED_FACE = 114, SALT = 116, WEED = 120, WEED_BAND = 124,
 }
 
 var room: RoomData
 var theme := "grass"
 var show_empty := false          ## editor: outline empty cells
+## What grows on ledges tells how high they are, seen from the ground right below: white salt where a
+## double jump gets up, purple nightweed where it does not. For places people jump around in.
+var ledges := false
+var climb := REACH               ## blocks the heroes can jump just now, see set_climb()
+var band := -99                  ## flying levels: nightweed grows around the walls at this block level
 var heightmap: ImageTexture
 var _img: Image
 var _tex: Texture2D
@@ -26,6 +35,7 @@ var _chunks: Dictionary = {}
 var _backdrop: Node2D
 var _bg_mat: ShaderMaterial
 var _sea := true
+var _tall: Dictionary = {}       ## chunks with ledges that only the Serpent can jump onto
 
 class Chunk extends Node2D:
 	var owner_terrain: Terrain
@@ -59,12 +69,15 @@ func show_room(r: RoomData, room_theme: String) -> void:
 	(_backdrop as Backdrop).tex = load("res://assets/gfx/bg_%s.png" % info["bg"])
 	_backdrop.queue_redraw()
 	_bg_mat.set_shader_parameter("parallax", info["parallax"])
+	for k: String in ["shade", "light"]:
+		(material as ShaderMaterial).set_shader_parameter(k, info[k])
 	rebuild()
 
 func rebuild() -> void:
 	for c: Node in _chunks.values():
 		c.queue_free()
 	_chunks.clear()
+	_tall.clear()
 	_img = Image.create(room.w, room.h, false, Image.FORMAT_RGBA8)
 	for y in room.h:
 		for x in room.w:
@@ -92,6 +105,20 @@ func show_only_near(cell: Vector2i, reach: int) -> void:
 		var near := absi(o.y * CHUNK + CHUNK / 2 - cell.y) <= reach + CHUNK / 2
 		if (_chunks[o] as Node2D).visible != near:
 			(_chunks[o] as Node2D).visible = near
+
+## Ground below this height (in blocks) lies in the shade, ground above it in the light. strength 0: off.
+func set_eye_level(blocks: float, strength: float = 1.0) -> void:
+	var m := material as ShaderMaterial
+	m.set_shader_parameter("eye", blocks)
+	m.set_shader_parameter("depth", strength)
+
+## The Serpent jumps higher, so for it the salt line lies higher too.
+func set_climb(blocks: int) -> void:
+	if blocks == climb:
+		return
+	climb = blocks
+	for o: Vector2i in _tall:
+		(_chunks[o] as Node2D).queue_redraw()
 
 ## Change one cell during play or while editing.
 func set_cell(x: int, y: int, h: int, t: int) -> void:
@@ -152,7 +179,7 @@ func tile_at(x: float, y: float) -> int:
 static func _hash(x: int, y: int) -> int:
 	return absi((x * 374761393 + y * 668265263) ^ ((x * 31 + y * 17) << 7)) % 1009
 
-func _slot(ci: CanvasItem, slot: int, at: Vector2, half: int = -1, animated: bool = false) -> void:
+func _slot(ci: CanvasItem, slot: int, at: Vector2, half: int = -1, animated: bool = false, level: int = 0) -> void:
 	var src := Rect2((slot % SHEET_COLS) * SLOT, (slot / SHEET_COLS) * SLOT, SLOT, SLOT)
 	var dst := Rect2(at, Vector2(SLOT, SLOT))
 	if half >= 0:
@@ -160,7 +187,7 @@ func _slot(ci: CanvasItem, slot: int, at: Vector2, half: int = -1, animated: boo
 		dst.size.x = 16
 		src.position.x += half * 16
 		dst.position.x += half * 16
-	ci.draw_texture_rect_region(_tex, dst, src, Color(0.5, 1, 1) if animated else Color.WHITE)
+	ci.draw_texture_rect_region(_tex, dst, src, Color(0.5 if animated else 1.0, (level + 4) / 64.0, 1))
 
 func _draw_chunk(ci: CanvasItem, origin: Vector2i) -> void:
 	var x0 := origin.x * CHUNK
@@ -197,49 +224,88 @@ func _draw_cell(ci: CanvasItem, x: int, y: int) -> void:
 		if Tiles.is_liquid(t):
 			if base < h - 1:
 				for k in range(h - base):
-					_slot(ci, Slot.WATERFALL if t == Tiles.WATER else Slot.LAVAFALL, top + Vector2(0, 13 + k * 16), side, true)
+					_slot(ci, Slot.WATERFALL if t == Tiles.WATER else Slot.LAVAFALL, top + Vector2(0, 13 + k * 16), side, true, h - k)
 			continue
 		for k in range(h - base):
-			_slot(ci, _face_slot(t, h - 1 - k, k, v + k * 7, x + y), top + Vector2(0, 8 + k * 16), side)
+			_slot(ci, _face_slot(t, h - 1 - k, k, v + k * 7, x + y), top + Vector2(0, 8 + k * 16), side, false, h - k)
+			if h - 1 - k == band:
+				_slot(ci, Slot.WEED_BAND + ((x + y) & 1), top + Vector2(0, 8 + k * 16), side, false, LIT)
+		if ledges:
+			var g := _growth(x, y, nx, ny)
+			if g != Growth.NONE:
+				_slot(ci, (Slot.SALT_FACE if g == Growth.SALT else Slot.WEED_FACE) + ((x + y) & 1), top + Vector2(0, 8), side, false, LIT)
 	# --- top
 	top.y -= 16
 	var ck := (x + y) & 1
 	if Tiles.is_ramp(t):
-		_slot(ci, Slot.RAMP + (t - Tiles.RAMP_N_LO) * 2 + ck, top)
+		_slot(ci, Slot.RAMP + (t - Tiles.RAMP_N_LO) * 2 + ck, top, -1, false, h)
 		return
 	if Tiles.is_liquid(t):
-		_slot(ci, Slot.WATER if t == Tiles.WATER else Slot.LAVA, top + Vector2(0, Tiles.LIQUID_DROP), -1, true)
+		_slot(ci, Slot.WATER if t == Tiles.WATER else Slot.LAVA, top + Vector2(0, Tiles.LIQUID_DROP), -1, true, h)
 		return
 	if Tiles.is_belt(t):
-		_slot(ci, Slot.BELT + (t - Tiles.BELT_N) * 4, top, -1, true)
+		_slot(ci, Slot.BELT + (t - Tiles.BELT_N) * 4, top, -1, true, h)
 	elif Tiles.is_dash(t):
-		_slot(ci, Slot.DASH + t - Tiles.DASH_N, top)
+		_slot(ci, Slot.DASH + t - Tiles.DASH_N, top, -1, false, h)
 	else:
 		match t:
-			Tiles.PATH: _slot(ci, Slot.PATH + ck, top)
-			Tiles.ICE: _slot(ci, Slot.ICE + ck, top)
-			Tiles.MUD: _slot(ci, Slot.MUD + ck, top)
-			Tiles.CRUMBLE: _slot(ci, Slot.CRUMBLE + ck, top)
-			Tiles.SPIKES: _slot(ci, Slot.SPIKES, top)
+			Tiles.PATH: _slot(ci, Slot.PATH + ck, top, -1, false, h)
+			Tiles.ICE: _slot(ci, Slot.ICE + ck, top, -1, false, h)
+			Tiles.MUD: _slot(ci, Slot.MUD + ck, top, -1, false, h)
+			Tiles.CRUMBLE: _slot(ci, Slot.CRUMBLE + ck, top, -1, false, h)
+			Tiles.SPIKES: _slot(ci, Slot.SPIKES, top, -1, false, h)
 			_:
-				_slot(ci, (Slot.TOP_A if ck == 0 else Slot.TOP_B) + v % 3, top)
+				_slot(ci, (Slot.TOP_A if ck == 0 else Slot.TOP_B) + v % 3, top, -1, false, h)
 				if t == Tiles.RAIL:
-					_slot(ci, Slot.RAIL + _rail_shape(x, y), top)
+					_slot(ci, Slot.RAIL + _rail_shape(x, y), top, -1, false, h)
 				elif v % 23 == 0:
-					_slot(ci, Slot.TUFT + v % 4, top)
+					_slot(ci, Slot.TUFT + v % 4, top, -1, false, h)
 	# --- edges and contact shadows make height differences readable
 	if _solid_above(x - 1, y, h):
-		_slot(ci, Slot.SHADE_W, top)
+		_slot(ci, Slot.SHADE_W, top, -1, false, h)
 	elif _below(x - 1, y, h):
-		_slot(ci, Slot.EDGE_W, top)
+		_slot(ci, Slot.EDGE_W, top, -1, false, h)
 	if _solid_above(x, y - 1, h):
-		_slot(ci, Slot.SHADE_N, top)
+		_slot(ci, Slot.SHADE_N, top, -1, false, h)
 	elif _below(x, y - 1, h):
-		_slot(ci, Slot.EDGE_N, top)
+		_slot(ci, Slot.EDGE_N, top, -1, false, h)
 	if _below(x, y + 1, h):
-		_slot(ci, Slot.EDGE_S, top)
+		_slot(ci, Slot.EDGE_S, top, -1, false, h)
 	if _below(x + 1, y, h):
-		_slot(ci, Slot.EDGE_E, top)
+		_slot(ci, Slot.EDGE_E, top, -1, false, h)
+	if ledges:
+		for i in 4:
+			var d: Vector2i = SIDES[i]
+			var g := _growth(x, y, x + d.x, y + d.y)
+			if g != Growth.NONE:
+				_slot(ci, (Slot.SALT if g == Growth.SALT else Slot.WEED) + i, top, -1, false, LIT)
+
+const SIDES: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(0, 1), Vector2i(1, 0)]     # W, N, S, E like the slots
+const LIT := 59                  ## a level so high that nothing shades it: salt and weed look the same everywhere
+enum Growth { NONE, SALT, WEED }
+
+## What grows on the rim of a cell on one side. It depends on the first ground out there that somebody
+## can jump from, also across a gap.
+func _growth(x: int, y: int, nx: int, ny: int) -> Growth:
+	var t := room.tile(x, y)
+	if t in [Tiles.VOID, Tiles.SPIKES] or Tiles.is_liquid(t) or Tiles.is_ramp(t):
+		return Growth.NONE
+	var n := Tiles.VOID
+	for i in GAP + 1:
+		n = room.tile(nx + (nx - x) * i, ny + (ny - y) * i)
+		if n not in [Tiles.VOID, Tiles.LAVA, Tiles.SPIKES]:
+			nx += (nx - x) * i
+			ny += (ny - y) * i
+			break
+	if n in [Tiles.VOID, Tiles.LAVA, Tiles.SPIKES] or Tiles.is_ramp(n):
+		return Growth.NONE
+	var up := room.height(x, y) - room.height(nx, ny)
+	if up <= 0:
+		return Growth.NONE
+	if up > REACH and up <= REACH_SERPENT:
+		_tall[Vector2i(x / CHUNK, y / CHUNK)] = true
+	var limit := mini(climb, REACH_SERPENT - 1) if n == Tiles.WATER else climb      # swimmers start lower
+	return Growth.SALT if up <= limit else Growth.WEED
 
 func _face_slot(t: int, level: int, from_top: int, v: int, parity: int) -> int:
 	if level < 0:

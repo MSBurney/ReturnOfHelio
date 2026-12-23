@@ -2,7 +2,7 @@
 
 A fast isometric platformer in the spirit of *Snake Rattle 'n' Roll*, *Sonic 3D Blast*, *SegaSonic the Hedgehog* and *Sonic Labyrinth*. Built with Godot 4.8 (Compatibility renderer).
 
-The demo has four levels, a boss, two secret exits, a walkable world map, three turn-based battles, two-player co-op and a built-in level editor.
+The demo has four levels, a flying level, two bosses, two secret exits, a walkable world map, three turn-based battles, two-player co-op and a built-in level editor.
 
 **Working on this project, or helping someone who is? Read [documents/PROJECT_STATE.md](documents/PROJECT_STATE.md) first.** It explains the goals, the decisions so far, and what is outdated in the older design documents.
 
@@ -41,14 +41,21 @@ New Game asks for Easy, Normal or Hard. It sets the levels and the battles, and 
 
 Coins, hearts, keys and other pickups fly to a hero who comes within about three cells. The hero never turns when punching, but the fists are bigger than they look and lean a little toward an enemy the hero is already facing.
 
-## Omoa Skies: a flying level to try out
+## Telling heights apart
 
-Title screen > *Omoa Skies (Test)*. Lien flies to Fort Omoa in dragon form. It is an experiment and does not touch your saved progress.
+- **White salt on a ledge:** you can jump up there. **Purple nightweed:** too high, find another way. As the Serpent you jump higher, so more ledges turn white.
+- Ground below the heroes lies in the shade, higher ground in the light. Turn that off with *Options > Shade by Height*.
+- In the flying level, nightweed grows around everything that is too tall to fly over.
+
+## Omoa Skies: the flying level
+
+A new game begins with it: Lien flies to Fort Omoa in dragon form. Afterwards it is a stop on the world map, south-west of Higuera Hills, and can be flown again for a better score.
 
 - **Hold Attack** to shoot. **Dash** dodges, even through shots. **Jump** lets a big wave go when the blue bar is full.
 - The dotted line shows where shots go. A red cross marks a wall in the way.
 - With two players, or after **F2**, player 2 flies as Happyday.
-- **Change the level:** `data/flights/omoa_skies.json`. The top of `scripts/flight/flight.gd` explains the format.
+- Falling costs no lives. The first time, *Skip Flight* in the pause menu goes on with the story.
+- **Change the level:** `data/flights/omoa_skies.json`. The top of `scripts/flight/flight.gd` explains the format. Its place on the map is under `flights` in `data/campaign.json`.
 
 ## Secret character
 
@@ -60,7 +67,7 @@ On the title screen, before pressing start, enter **↑ ↑ ↓ ↓ ← → ← 
 
 ## Story scenes
 
-New Game starts with a short opening, a second scene follows the first level, when Lien joins, and the ending plays after King Ribbit. Jump continues, Esc or Start skips.
+New Game starts with a prologue, the flight to Fort Omoa and what happens there, then Helio and Anigi enter. Another scene follows the first level, when Lien joins, and the ending plays after King Ribbit. Jump continues, Esc or Start skips.
 
 **Change or add scenes:** `data/story.json`. A scene is a list of shots, each with a small map, actors and steps (`say`, `move`, `face`, `show`, `hide`, `sfx`, `music`, `shake`, `flood`, `wait`). `play_story()` in `scripts/core/game_state.gd` starts one.
 
@@ -124,6 +131,13 @@ Your levels are saved in `user://levels`. When the game is started from the Godo
     python tests/run.py --screens      also menus, stories and battles, in real windows
 
 They need Python and Godot. On Windows, write `py` instead of `python` if the latter is not found. They work on a temporary copy, so your save is safe. [tests/README.md](tests/README.md) explains them.
+
+## Making a version to hand out
+
+    python tools/release.py            Windows: a folder and a .zip in build/
+    python tools/release.py --web      the browser version as well
+
+It needs the export templates (in Godot: Editor > Manage Export Templates). It builds from a temporary copy, starts the result once to see that it runs, and adds a short READ ME for players. Raise `config/version` in `project.godot` first; the title screen shows it.
 
 ## Export for itch.io
 

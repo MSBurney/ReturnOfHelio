@@ -2,7 +2,9 @@
 
 Written 2026-12-23 to help the owners decide.
 
-> **Update, 2026-12-23:** the owners chose the isometric version as an experiment, with the behind-the-camera view as the fallback. It is built: title screen > *Omoa Skies (Test)*. What it contains is described in section 4 of [PROJECT_STATE.md](PROJECT_STATE.md). The rest of this document is the analysis from before.
+> **Decided, 2026-12-23:** the isometric view stays. *Omoa Skies* now opens the game and is a stop on the world map. The notes below are history.
+>
+> **Update, 2026-12-23:** the owners chose the isometric version as an experiment, with the behind-the-camera view as the fallback. It is built. What it contains is described in section 4 of [PROJECT_STATE.md](PROJECT_STATE.md). The rest of this document is the analysis from before.
 >
 > **How to judge it:** play it once alone and once together, then answer three questions. Did you always know what would hit you? Did it feel like flying? Would you play it again?
 >

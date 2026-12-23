@@ -46,8 +46,8 @@ func _ready() -> void:
 func title() -> void:
 	GameState._reset()
 	get_tree().change_scene_to_file(GameState.TITLE)
-	await wait(1.4); await shot("title1")
-	await act("ui_accept"); await wait(0.3); await shot("menu")
+	await until(func() -> bool: return get_tree().current_scene is TitleScreen and (get_tree().current_scene as TitleScreen)._t > 0.8); await shot("title1")
+	await act("ui_accept"); await wait(0.3); ck("menu opens", (get_tree().current_scene as TitleScreen)._menu != null); await shot("menu")
 	for i in 4: await act("ui_down")
 	await act("ui_accept"); await wait(0.2); await shot("options")
 	for i in 9: await act("ui_down")
@@ -178,7 +178,7 @@ func credits() -> void:
 		if found: d._t = 17.0; await wait(0.1); await shot("cast")
 func fox() -> void:
 	GameState._reset(); GameState.secret_hero = true; GameState.hero = "vixen"
-	GameState.play_campaign("higuera_hills"); await wait(1.2)
+	GameState.play_campaign("higuera_hills"); await until(func() -> bool: return get_tree().current_scene is Level); await wait(0.6)
 	var lv: Level = get_tree().current_scene
 	var p := lv.players[0]
 	p.respawn_at(Tiles.cell_center(8, 16, 16)); await wait(3.2)
@@ -541,15 +541,25 @@ func swap() -> void:
 	ck("really moved", party[0].cell == spots[0]); await key(KEY_E); ck("swap from the menu steps back", b.state == b.S.MOVE and b.picked == party[1] and party[0].cell == from and b._menu == null, [b.state, party[0].cell, from])
 	await key(KEY_Q); party[1].acted = true; party[2].acted = true; await key(KEY_E); ck("leaves out who has acted", b.picked == party[3]); party[0].acted = true; await key(KEY_E); ck("nobody else left", b.picked == party[3])
 	await act("ui_cancel"); ck("back to browsing", b.state == b.S.BROWSE); await key(KEY_ESCAPE); ck("field menu", b.state == b.S.MENU and b.picked == null); await key(KEY_E); ck("no swap in the field menu", b.state == b.S.MENU and b.picked == null)
-func story() -> void:
-	GameState._reset(); GameState.new_game(); await until(func() -> bool: return get_tree().current_scene is StoryScene); var s := get_tree().current_scene as StoryScene; ck("new game opens the story", s != null); var i := 0; var lines := 0
-	while get_tree().current_scene is StoryScene and i < 600:
-		s = get_tree().current_scene
+func listen(name: String) -> int:           ## reads a story to its end and counts its lines
+	var i := 0; var said := {}; var id := GameState.story
+	while get_tree().current_scene is StoryScene and GameState.story == id and i < 900:
+		var s := get_tree().current_scene as StoryScene
 		if s._speaker != "":
 			if s._shown < s._line.length(): await act("ui_accept")
-			await wait(0.03); await shot("st_%02d" % lines); lines += 1; await act("ui_accept")
+			await wait(0.03); said[s._line] = true; await shot("%s_%02d" % [name, said.size()]); await act("ui_accept")
 		await wait(0.1); i += 1
-	ck("nine lines", lines == 9, lines); await wait(0.5); ck("on to the map", get_tree().current_scene is WorldMap and GameState.story_seen == ["opening"]); ck("no Lien yet", (get_tree().current_scene as WorldMap)._lien == null)
+	return said.size()
+func story() -> void:
+	GameState._reset(); GameState.new_game(); await until(func() -> bool: return get_tree().current_scene is StoryScene); ck("new game opens the prologue", GameState.story == "prologue")
+	ck("four lines", await listen("st_a") == 4); await until(func() -> bool: return sky() != null); ck("then the flight", sky() != null); await wait(1.0)
+	await key(KEY_ESCAPE); await wait(0.2); await shot("st_pause"); sky().hud._panel._menu.select("Skip Flight"); await act("ui_accept"); await until(func() -> bool: return GameState.story == "omoa_solo"); await wait(1.0); ck("it can be skipped", get_tree().current_scene is StoryScene)
+	await key(KEY_ESCAPE); await until(func() -> bool: return GameState.story == "opening"); await wait(1.0); ck("no record for that", GameState.records.is_empty())
+	ck("four more", await listen("st_b") == 4); await wait(0.8); ck("on to the map", get_tree().current_scene is WorldMap and GameState.story_seen == ["prologue", "omoa_solo", "opening"], GameState.story_seen); ck("no Lien yet", (get_tree().current_scene as WorldMap)._lien == null)
+	ck("can be continued", GameState.has_progress() and not GameState.in_prologue()); await wait(0.6); await shot("st_map")
+	Input.action_press("ui_left"); Input.action_press("ui_down"); await wait(0.25); Input.action_release("ui_left"); Input.action_release("ui_down"); await wait(2.6); ck("walks to the fort", GameState.map_at == "omoa_skies", GameState.map_at); await shot("st_fort")
+	await act("ui_accept"); await until(func() -> bool: return sky() != null); ck("flies from the map", sky() != null); await wait(1.0); await key(KEY_ESCAPE); await wait(0.2); ck("nothing to skip now", sky().hud._panel._menu.items.all(func(o: Dictionary) -> bool: return o.get("label") != "Skip Flight"))
+	sky().hud._panel._menu.select("Leave"); await act("ui_accept"); await until(func() -> bool: return get_tree().current_scene is WorldMap); ck("back on the map", GameState.map_at == "omoa_skies")
 func story2() -> void:
 	GameState._reset(); GameState.story_seen = ["opening"]; GameState.record_clear({"level": "higuera_hills", "exit": "normal", "time": 61.2, "relics": [true, false, true], "coins": 40, "coins_total": 89, "score": 4000})
 	GameState._return_to = GameState.WORLD_MAP; GameState.leave_level(); await until(func() -> bool: return get_tree().current_scene is StoryScene); ck("rescue after the first clear", get_tree().current_scene is StoryScene and GameState.story == "rescue"); var lines := 0; var i := 0
@@ -597,21 +607,16 @@ func newspots() -> void:
 	await tour("higuera_hills", [["meadow", 9, 21], ["meadow", 9, 33], ["meadow", 41, 20]]); await tour("copperline_mine", [["deep", 30, 30], ["yard", 7, 22]]); await tour("frostbell_peaks", [["icehouse", 9, 8], ["icehouse", 16, 9], ["slopes", 13, 31], ["grotto", 7, 25]]); await tour("tempura_keep", [["gate", 27, 29], ["gate", 42, 27]])
 func sky() -> Flight: return get_tree().current_scene as Flight
 func flight() -> void:
-	GameState._reset(); var t := await title_fresh(); await key(KEY_ENTER); await wait(0.3); t._menu.select("Omoa Skies (Test)"); await wait(0.1); await shot("fl_menu"); await act("ui_accept"); await until(func() -> bool: return sky() != null); await wait(0.6); ck("opens from the title", sky() != null); await wait(1.5); await shot("fl_start")
+	GameState._reset(); var t := await title_fresh(); await key(KEY_ENTER); await wait(0.3); ck("no test entries", t._menu.items.all(func(o: Dictionary) -> bool: return "Test" not in str(o.get("label")))); await shot("fl_menu"); GameState.play_flight("omoa_skies"); await until(func() -> bool: return sky() != null); await wait(0.6); await wait(1.5); await shot("fl_start")
 	await key(KEY_ESCAPE); await wait(0.2); await shot("fl_pause"); ck("pause", get_tree().paused); var d := sky().dist; await wait(0.4); ck("nothing moves", sky().dist == d); await act("ui_down"); await act("ui_accept"); await wait(0.2); await shot("fl_options"); await act("ui_cancel"); await wait(0.2); await key(KEY_ESCAPE); await wait(0.2); ck("goes on", not get_tree().paused and sky().dist > d)
 	await key(KEY_F2); await wait(0.5); await shot("fl_duo"); ck("F2 joins", sky().heroes.size() == 2); await key(KEY_F2); await wait(0.2); ck("F2 leaves", sky().heroes.size() == 1)
 	sky().heroes[0].hp = 1; sky().heroes[0].safe = 0.0; sky().heroes[0].hurt(); await wait(2.4); await shot("fl_failed"); await act("ui_accept"); await wait(0.4); ck("try again", not get_tree().paused and sky().heroes[0].hp > 1)
 	sky().heroes[0].safe = 999.0; sky().dist = 469.0; sky()._next = 9999; await wait(0.7); await shot("fl_cloud1"); await wait(0.35); await shot("fl_cloud2"); await wait(1.5); await shot("fl_fort"); ck("second section", sky().section == 1)
 	sky().begin(1, true); await wait(3.5); sky().boss.hit(99, sky().heroes[0]); await wait(0.7); await shot("fl_flee"); await until(func() -> bool: return sky().finished, 8.0); await wait(3.0); await shot("fl_results"); sky().hud._panel._menu.select("Continue"); await act("ui_accept"); await until(func() -> bool: return get_tree().current_scene is StoryScene); ck("ending", GameState.story == "omoa_solo")
-	var seen := GameState.story_seen.duplicate(); await key(KEY_ESCAPE); await until(func() -> bool: return get_tree().current_scene is TitleScreen); ck("back at the title, campaign untouched", get_tree().current_scene is TitleScreen and GameState.story_seen == seen and GameState.story == "")
+	await key(KEY_ESCAPE); await until(func() -> bool: return GameState.story == "opening"); await wait(0.8); await key(KEY_ESCAPE); await until(func() -> bool: return get_tree().current_scene is WorldMap); ck("then the map", get_tree().current_scene is WorldMap)
+	GameState.map_at = "omoa_skies"; get_tree().change_scene_to_file(GameState.WORLD_MAP); await wait(1.6); await shot("fl_map"); GameState.after_flight("omoa_solo"); await wait(1.2); ck("the scene comes once", get_tree().current_scene is WorldMap); GameState.after_flight("omoa_duo"); await until(func() -> bool: return get_tree().current_scene is StoryScene); ck("another one for two", GameState.story == "omoa_duo")
 func omoa(which: String) -> void:
-	GameState.play_story(which, GameState.TITLE); await until(func() -> bool: return get_tree().current_scene is StoryScene); var i := 0; var lines := 0; var last := ""
-	while get_tree().current_scene is StoryScene and i < 900:
-		var s := get_tree().current_scene as StoryScene
-		if s._speaker != "":
-			if s._shown < s._line.length(): await act("ui_accept")
-			await wait(0.03); await shot("%s_%02d" % [which, lines]); lines += int(s._line != last); last = s._line; await act("ui_accept")
-		await wait(0.1); i += 1
-	ck("all lines", lines == (9 if which == "omoa_solo" else 11), lines); await wait(0.5); ck("title", get_tree().current_scene is TitleScreen)
+	GameState._reset(); GameState.story_seen = ["opening"]; GameState.play_story(which); await until(func() -> bool: return get_tree().current_scene is StoryScene); var lines := await listen(which)
+	ck("all lines", lines == (9 if which == "omoa_solo" else 11), lines); await wait(0.8); ck("map", get_tree().current_scene is WorldMap)
 func omoa1() -> void: await omoa("omoa_solo")
 func omoa2() -> void: await omoa("omoa_duo")

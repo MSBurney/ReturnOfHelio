@@ -1,12 +1,14 @@
-"""Generates assets/gfx/terrain_<theme>.png : one 512x224 atlas of 32x32 slots per theme.
+"""Generates assets/gfx/terrain_<theme>.png : one 512x256 atlas of 32x32 slots per theme.
 Slot numbers are mirrored in scripts/level/terrain.gd."""
 import sys, os
 import numpy as np
 from nes import *
 
 OUT=sys.argv[1] if len(sys.argv)>1 else "assets/gfx"
-COLS,ROWS=16,7
+COLS,ROWS=16,8
 YY,XX=np.mgrid[0:32,0:32]
+_nes=rgba
+def rgba(c): return c+(255,) if isinstance(c,tuple) else _nes(c)            # a palette number, or a color of our own
 def world(sx,sy,z=0.0):
     s=(sy+.5+z)/4; d=(sx+.5)/8
     return (s+d)/2,(s-d)/2
@@ -299,6 +301,51 @@ def dash(d):
     lv[(ac>.85)]=2
     im=lerp_pal(lv,[0x05,0x28,0x30]); im[~DIA]=0; return im
 
+# ------------------------------------------------------------------ what grows on ledges
+# Salt: left where the water of Yaqar used to stand, on every ledge that can be jumped onto.
+# Nightweed: Tempura's creeper, on cliffs that are too high for that.
+SALT=[0x0F,0x10,0x30,0x3C]; WEED=[(18,0,34),(74,16,120),(122,48,184),(216,184,248)]      # darker than any purple of the palette
+def ledge_face(kind,var):
+    """Hangs over the upper rim of a wall; transparent below."""
+    drip=([4,5,6,5,4,4,5,7,6,5,4,5,4,5,6,5],[5,4,4,5,7,6,5,4,5,6,5,4,4,5,5,4])[var] if kind=="salt" else ([7,9,8,6,8,11,9,7,6,8,10,13,10,7,6,8],[6,8,12,9,7,6,9,10,8,6,7,9,11,8,6,7])[var]
+    lv=np.full((16,16),-1)
+    for i in range(16):
+        for j in range(drip[i]+1):
+            if kind=="salt": c=0 if j==drip[i] else 1 if j>=drip[i]-1 else 3 if (i*5+j*3+var)%11==0 else 2
+            else:
+                k=(i*2+j*3+var*5)%7                                     # small overlapping leaves
+                c=0 if j==drip[i] or k==0 else 2 if k in(3,) or j==0 else 1
+                if (i*7+j*5+var*3)%29==0 and 1<j<drip[i]: c=3           # a pale flower here and there
+            lv[j,i]=c
+    pal=SALT if kind=="salt" else WEED
+    right=lv.copy()
+    if kind=="salt": right[lv==2]=1; right[lv==3]=2
+    else: right[(lv==2)&(np.mgrid[0:16,0:16][0]>0)]=1
+    return face_pair(lv,right,pal,pal)
+def ledge_edge(kind,which):
+    """The same seen from above, along one side of a tile (W, N, S, E)."""
+    im=blank(32,32); v={0:GX,1:GY,2:2-GY,3:2-GX}[which]; a=GY if which in(0,3) else GX
+    w=.30+.13*np.sin(a*np.pi*3)+(.1 if kind=="weed" else 0)
+    line=.13 if which<2 else 0                                              # the far sides keep their black outline
+    m=DIA&(v<w); pal=SALT if kind=="salt" else WEED
+    r=H(XX,YY,which+3)
+    im[m]=rgba(pal[1])
+    im[m&((r%5<3) if kind=="salt" else (r%5==0))]=rgba(pal[2])
+    if kind=="salt": im[DIA&(v>=w)&(v<w+.45)&(r%9==0)]=rgba(pal[2])         # crumbs
+    else:
+        im[DIA&(v>=w)&(v<w+.14)]=BLACK; im[DIA&(v>=w)&(v<w+.4)&(r%8==0)]=rgba(pal[1])
+        im[m&(r%23==0)]=rgba(pal[3])
+    im[DIA&(v<line)]=BLACK
+    return im
+def flight_band(var):
+    """Nightweed all around a tower, at the height at which Lien flies. Bright rims make it stand out on any wall."""
+    y,x=np.mgrid[0:16,0:16]; k=(x*2+y*3+var*5)%7
+    lv=np.where(k==0,0,np.where(k==3,2,1)); up=2+(np.sin((x+var*8)*np.pi/8*2)*1.4).round().astype(int); lo=13+(np.sin((x+var*8)*np.pi/8*3)*1.4).round().astype(int)
+    lv=np.where((x*7+y*5+var*3)%23==0,3,lv)
+    lv=np.where((y==up)|(y==lo),3,np.where((y<up)|(y>lo),0,lv)); lv=np.where((y<up-1)|(y>lo+1),-1,lv)
+    right=np.where(lv==2,1,np.where((lv==3)&(y!=up)&(y!=lo),2,lv))
+    return face_pair(lv,right,WEED,[WEED[0],(56,8,96),WEED[1],(168,128,224)])
+
 def build(name):
     t=T[name]; A=blank(COLS*32,ROWS*32)
     def put(slot,im): A[(slot//COLS)*32:(slot//COLS)*32+32,(slot%COLS)*32:(slot%COLS)*32+32]=im
@@ -337,6 +384,8 @@ def build(name):
     put(84,shade(0)); put(85,shade(1))
     for k in range(6): put(86+k,rail(k))
     for k in range(4): put(96+k,tuft(t,k)); put(100+k,dash(k))
+    for k in(0,1): put(112+k,ledge_face("salt",k)); put(114+k,ledge_face("weed",k)); put(124+k,flight_band(k))
+    for k in range(4): put(116+k,ledge_edge("salt",k)); put(120+k,ledge_edge("weed",k))
     save(A,f"{OUT}/terrain_{name}.png"); return A
 
 if __name__=="__main__":

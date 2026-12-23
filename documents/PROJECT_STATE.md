@@ -67,6 +67,7 @@ Between levels you walk around a small world map. Enemies patrol its paths, and 
 | 2026-12-23 | Gave the new moves a place in the levels, wrote an ending that matches the opening, added difficulty for the platforming, gave the battle dragons their own look, and moved the automated tests into the project. |
 | 2026-12-23 | Pickups now fly to the hero and punches reach farther and aim. First flying level, *Omoa Skies*, built as an experiment. |
 | 2026-12-23 | Punches reworked after playing: the hero no longer turns toward the enemy, instead the fists grow and lean toward it. |
+| 2026-12-23 | Version 0.3.0. Salt, nightweed and shading show heights. *Omoa Skies* became the beginning of the game and a stop on the world map. The storm scene is gone. A script builds a Windows version to hand out. |
 
 ---
 
@@ -106,6 +107,20 @@ New Game asks for Easy, Normal or Hard, for levels and battles alike. Both can b
 | Hard | 2 | 5 | Costs a heart | 0.8 s | 1.5 s |
 
 There is also *No Damage in Levels*, and "Try Again on Easy" after a game over. The levels themselves are the same on every setting.
+
+### Showing how high things are
+
+Heights are hard to judge in this view, so the world itself shows them. The idea behind it: the water of Yaqar is disappearing.
+
+![Purple nightweed on a cliff that is too high, white salt on a ledge that can be reached](images/heights.png)
+
+- **White salt** lies on ledges a double jump can reach. The water left it when it sank.
+- **Dark purple nightweed**, Tempura's creeper, grows on cliffs that are too high.
+- Both compare a ledge with the ground in front of it, also across a gap of up to 3 cells. Nobody has to place them: `scripts/level/terrain.gd` works them out, in the level editor too. For the Serpent, which jumps 4 blocks, higher ledges turn white.
+- **Light and shade:** ground below the heroes gets darker, ground above them lighter, in colors that fit each theme (`shade` and `light` in `scripts/level/themes.gd`). It follows landings, not jumps, and can be turned off under *Options > Shade by Height*.
+- **Flying levels:** nightweed rings everything that is too tall to fly over, and low land lies in the shade.
+
+The test `checks ledges` really jumps at ledges of every height, with every kind of jump, from ground, from water and across gaps, and compares the result with the color. Run it after changing jumps.
 
 ### Collecting and hitting are generous on purpose
 
@@ -148,7 +163,8 @@ What shows, and in which color, is the `REVEAL` table in `scripts/level/object_d
 
 ### Story scenes
 
-- **Opening** (New Game): Lien is caught by three crooks in a storm, and Helio and Anigi hear the call for help.
+- **Prologue** (New Game): Lien finds another dry river, with only salt left where the water was, and sets off for Fort Omoa. The flight follows, then Lien's capture (`omoa_solo` or `omoa_duo`).
+- **Opening:** Helio and Anigi hear the call for help and give chase.
 - **Rescue** (after the first level): Lien is freed and joins as a small ball of light that follows the players and flies ahead to a form orb that is near. Lien is a companion only and cannot fight.
 - **Ending** (after King Ribbit): he gives back the water he drank. Lord Tempura appears and demands Lien, who drives him off. He says he already has the other four Godai, and the rivers flow again. Tempura is not defeated, so he stays the villain for later worlds.
 
@@ -191,9 +207,9 @@ In Tempura Keep's first room, Burning Gate, a ledge with a hidden door (cell 31,
 
 ---
 
-### Omoa Skies: the first Lien level, an experiment
+### Omoa Skies: the first Lien level
 
-Title screen > *Omoa Skies (Test)*. It is not part of the campaign yet and saves nothing.
+A new game begins with it, and afterwards it is a stop on the world map, south-west of Higuera Hills, where it can be flown again for a better score. Best time, score, coins and fewest hits are saved, and its coins count toward extra lives.
 
 ![Omoa Skies](images/omoa_skies.png)
 
@@ -202,7 +218,7 @@ Title screen > *Omoa Skies (Test)*. It is not part of the campaign yet and saves
 - **Players:** Lien, and in co-op Happyday, who turns out to be a traitor. A fallen partner returns after four seconds. Alone, Happyday appears only at the end. Pitlio is not in it.
 - **Difficulty** follows *Options > Difficulty > Levels*. Falling means starting again from the section or the boss, and costs no lives.
 - **Where it is:** `scripts/flight`, `data/flights/omoa_skies.json`, and the scenes `omoa_solo` and `omoa_duo` in `data/story.json`.
-- **State:** automated pilots finish it on every setting. **No person has judged yet whether it is fun.** If it is not, the fallback is the behind-the-camera view.
+- **State:** the owner played it and decided to keep the isometric view. Automated pilots finish it on every setting. The first time it can be skipped from the pause menu or after a fall, so nobody gets stuck at the very beginning.
 
 ---
 
@@ -279,13 +295,17 @@ By simulated players of different skill, not by people. Tunnel Brawl and Frozen 
 | Four full levels rather than 13 short ones | Decided | Long, connected levels suit the exploration idea |
 | Free movement in all directions | Decided | Feels better than diagonal-only movement |
 | **Lien levels are shoot-em-ups between worlds.** You fly Lien's dragon form like a spaceship and survive to the end. There are only a few, and they can be replayed from the world map | Decided | They are the transitions between worlds |
-| **Isometric view for them, as an experiment.** If it does not work out, they become behind-the-camera levels like *Space Harrier* or *Star Fox* | Decided | See *Omoa Skies* in section 4 and [LIEN_LEVELS_ANALYSIS.md](LIEN_LEVELS_ANALYSIS.md) |
+| **Isometric view for them.** It began as an experiment; after playing it the owner decided to keep it | Decided | See *Omoa Skies* in section 4 and [LIEN_LEVELS_ANALYSIS.md](LIEN_LEVELS_ANALYSIS.md) |
+| Omoa Skies is part of the game, on the world map | Decided | The flying works well |
+| A new game begins with Omoa Skies, and its first flight can be skipped | Working choice | It follows the story draft and replaces a second version of Lien's capture. Skipping keeps people who dislike shooters from getting stuck |
+| Heights are shown by white edges (reachable) and dark purple ones (not), as part of the scenery | Decided | The owner found heights hard to read. Salt and nightweed as the explanation are a working choice |
+| The demo contains everything built so far. Tiera Vulpes stays a secret | Decided | No "test" entries on the title screen; nothing given to players mentions her, except the hint in the end credits |
 | All pickups are magnetic, and punches are generous: big fists that lean toward an enemy the hero already faces | Decided | Precision is hard in an isometric view. A first version turned the hero toward the enemy; the owner rejected that, so the hero must never turn by itself |
 | Form orbs are not magnetic | Working choice | Changing form by accident can be a nuisance |
 | Buzzlebub is the boss of Omoa Skies and flees | Working choice | The story draft has him later on, so he had to get away |
 | **Happyday and Pitlio are player 2 characters, in co-op only.** They fool Lien, betray her and lead her to capture. They exist in a few levels and then never again | Decided | Part of the story. The GDD gives this role to Happyday alone; this decision replaces it |
 | Some characters can be played only in certain levels | Decided | As in *Shrek 2* on GameCube and PS2 |
-| No web page or release work yet | Decided | The prototype is not at that stage |
+| Work toward a version that can be handed out; nothing is published yet | Decided | Replaces "no release work yet" |
 | Special stages are parked | Decided | Not now; may return later |
 | Battles are turn-based, a full tactical RPG mode | Decided | Chosen over short action fights |
 | Story is not a priority for the vertical slice | Decided | Gameplay comes first. A short opening and a matching ending were added on 2026-12-23 at the owner's request |
@@ -324,6 +344,7 @@ Godot 4.8, typed GDScript, Compatibility renderer, 426 x 240 pixels scaled up.
 | `assets` | Images and sound |
 | `tools` | Python scripts that generate art, audio and the four levels |
 | `tests` | Automated tests; `tests/README.md` explains them |
+| `build` | Finished versions made by `tools/release.py`. Not in Git |
 | `references` | Concept art and sprites from an earlier game, for looking at. Not used by the game and not exported |
 
 Always loaded: `GameState` (progress, settings, changing scenes), `AudioManager`, `InputManager`, `TransitionManager`.
@@ -343,7 +364,8 @@ Always loaded: `GameState` (progress, settings, changing scenes), `AudioManager`
 | To change | Go to |
 |---|---|
 | Jump, speed, homing, dash | Constants at the top of `scripts/player/player.gd` |
-| Level order, secret exits, map paths | `data/campaign.json` |
+| Level order, secret exits, map paths, flying levels on the map | `data/campaign.json`, written by `tools/levels/build.py` |
+| How salt and nightweed look, where they grow | `ledge_face()` and `ledge_edge()` in `tools/art/gen_terrain.py`; `_growth()` in `scripts/level/terrain.gd` |
 | A battle's map, units, place or goal | `data/battles.json` |
 | Story scenes and their text | `data/story.json`, shown by `scripts/ui/story_scene.gd` |
 | Difficulty of the levels | `DIFFICULTY` in `scripts/core/game_state.gd` |
@@ -415,7 +437,7 @@ The world of Yaqar is losing its water. The demon Lord Tempura wants to control 
 
 | Story draft | Game today |
 |---|---|
-| Starts with *Omoa Skies*, where Lien is captured at Fort Omoa | Starts with a scene in which three crooks catch Lien in a storm. *Omoa Skies* exists as a test only, so there are two versions of the capture |
+| Starts with *Omoa Skies*, where Lien is captured at Fort Omoa | The same |
 | Helio's first level is Fort Omoa, where Lien is rescued | The first level is Higuera Hills, and Lien is rescued after it |
 | Lien also has a human form | Lien is a dragon or a small ball of light |
 | Regions can be played in any order, with Space Gates between them guarded by Witches | One path with secret exits |
@@ -427,7 +449,7 @@ The world of Yaqar is losing its water. The demon Lord Tempura wants to control 
 
 | Area | Missing |
 |---|---|
-| **Lien levels** | One exists as an experiment. Missing: a place for it in the campaign and on the world map, Pitlio, the levels between later worlds |
+| **Lien levels** | One exists. Missing: Pitlio, the levels between later worlds |
 | Playable characters | Characters who belong to certain levels, beyond Omoa Skies |
 | Moves and co-op | Camera zoom in co-op; fire and ice bursts when dashing as Burning Bush or Phocid |
 | Pickups | Silver coins, gems and anything to spend them on. |
@@ -455,7 +477,9 @@ The world of Yaqar is losing its water. The demon Lord Tempura wants to control 
 - [x] Battle dragons with a look of their own
 - [x] Automated tests in the project
 - [x] Magnetic pickups and aimed punches
-- [x] A first flying level to judge the idea by
+- [x] A flying level that opens the game and can be replayed from the world map
+- [x] Heights shown by the scenery
+- [x] A Windows version to hand out (`python tools/release.py`)
 - [x] Co-op with a visible band and a slingshot
 - [x] A short opening, and Lien joining after the first level
 - [x] First angels and demons in battles
@@ -470,8 +494,8 @@ The world of Yaqar is losing its water. The demon Lord Tempura wants to control 
 - [ ] **Played from start to finish by people who did not make it.** This matters most: difficulty and fun have hardly been judged by humans.
 - [ ] Tunnel Brawl, Frozen Stand and leveling played by a person
 - [ ] The additions of 2026-12-23 tried by people: air dash, slingshot (two players), ice blocks, story scenes, seeing through walls, Easy and Hard, the new spots in the levels
-- [ ] **Omoa Skies played by both of you, alone and together:** does it feel like flying, and does the isometric view stay?
-- [ ] If it stays: make it the start of the game in place of the present opening, and put it on the world map
+- [ ] Omoa Skies as the very first thing a new player sees: does it work as a beginning? Also played by two people
+- [ ] Salt, nightweed and shading judged by someone who does not know what they mean
 - [ ] A physical gamepad tried in menus, levels and battles
 - [ ] Music and sound judged by ear
 - [ ] Web version tried in Firefox, Safari and Chrome, and on a slower computer
@@ -481,7 +505,7 @@ The world of Yaqar is losing its water. The demon Lord Tempura wants to control 
 
 1. Both of you play the whole thing once and write down what annoys you.
 2. Fix those things.
-3. Decide whether *Omoa Skies* stays isometric. If so, make it the beginning of the game.
+3. Give the Windows version to a few people who have never seen the game, and watch them play the first ten minutes.
 4. Upload to itch.io as a private page and let a few people try it.
 5. Then decide whether to deepen the battles or add levels.
 
@@ -493,7 +517,5 @@ Special stages, the remaining angels and demons, more worlds and bosses, lore co
 
 - Is the definition above the right finish line?
 - Are the battles a side activity, or should they become half the game?
-- How should the game show how high platforms and walls are? The owner finds heights hard to read, on foot and in the flying level. Options are being compared; nothing is decided or built.
-- Does the isometric Lien level work, and is it part of the slice?
 - Should the first Helio level become Fort Omoa, as in the story draft, or does the draft adapt to Higuera Hills?
 - Will campaign levels be maintained in the editor or in `build.py` from now on?

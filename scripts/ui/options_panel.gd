@@ -36,7 +36,7 @@ func _main() -> void:
 		{"heading": "SCREEN"},
 		_row("Fullscreen", "fullscreen"), _row("Sharp Pixels", "pixel_perfect"), _row("Level Timer", "show_timer"),
 		{"heading": "COMFORT"},
-		_row("Screen Shake", "shake"), _row("Hit Pause", "hit_stop"), _row("Fewer Flashes", "reduced_flashes"), _row("See Through Walls", "see_through"),
+		_row("Screen Shake", "shake"), _row("Hit Pause", "hit_stop"), _row("Fewer Flashes", "reduced_flashes"), _row("See Through Walls", "see_through"), _row("Shade by Height", "height_shading"),
 		{"heading": "DIFFICULTY"},
 		_row("Levels", "levels", {"options": GameState.DIFFICULTY.keys()}),
 		_row("No Damage in Levels", "no_damage"),

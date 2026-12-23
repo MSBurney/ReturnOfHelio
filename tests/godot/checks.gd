@@ -1,7 +1,7 @@
 extends Node
 
-## Movement, combat, objects, the level editor, new moves, level spots, difficulty, the magnet, aimed punches and the flying level, checked in small test rooms.
-## argument: name of a group below (moves, combat, things, edit, flow, fresh, spots, modes, magnet, fists, flight)
+## Movement, combat, objects, the level editor, new moves, level spots, difficulty, the magnet, aimed punches, ledges and the flying level, checked in small test rooms.
+## argument: name of a group below (moves, combat, things, edit, flow, fresh, spots, modes, magnet, fists, ledges, flight)
 
 var lv: Level
 var ok := 0
@@ -103,15 +103,20 @@ func moves() -> void:
 func flow() -> void:
 	GameState._reset(); var ids: Array = GameState.campaign.map(func(e: Dictionary) -> String: return e["id"])
 	var res := func(id: String, x: String) -> void: GameState.record_clear({"level": id, "exit": x, "time": 50.0, "relics": [false, true, false], "coins": 3, "coins_total": 9, "score": 100})
-	check("only level 1 open", GameState.unlocked == [ids[0]])
-	res.call(ids[0], "secret"); check("secret opens level 3", GameState.unlocked == [ids[0], ids[2]] and GameState.fresh_path != "")
+	check("only level 1 and the flight open", GameState.unlocked == [ids[0], "omoa_skies"])
+	res.call(ids[0], "secret"); check("secret opens level 3", GameState.unlocked == [ids[0], "omoa_skies", ids[2]] and GameState.fresh_path != "")
 	res.call(ids[0], "normal"); check("normal opens level 2", ids[1] in GameState.unlocked)
 	res.call(ids[2], "normal"); check("level 4", ids[3] in GameState.unlocked); check("no finale yet", not GameState._finale)
 	res.call(ids[3], "normal"); check("finale", GameState._finale)
 	GameState.set_setting("music", 3); InputManager.rebind(1, "jump", KEY_Q); GameState.save_progress(); GameState._reset(); GameState.settings = GameState.DEFAULT_SETTINGS.duplicate(true); GameState.load_progress()
-	check("save and load", GameState.unlocked.size() == 4 and GameState.settings["music"] == 3)
+	check("save and load", GameState.unlocked.size() == 5 and GameState.settings["music"] == 3)
 	GameState.apply_settings(); check("rebinding survives", InputManager.key_for(1, "jump") == KEY_Q, InputManager.custom)
 	InputManager.rebind(1, "jump", KEY_K); check("swap keys", InputManager.key_for(1, "attack") == KEY_Q)
+	GameState._reset(); GameState.flight = "omoa_skies"; check("nothing to continue yet", not GameState.has_progress() and GameState.in_prologue())
+	GameState.purse = 60; check("coins of a flight count", GameState.record_flight({"time": 90.0, "coins": 50, "score": 900, "hits": 4}) and GameState.purse == 10 and GameState.lives == GameState.START_LIVES + 1)
+	GameState.record_flight({"time": 120.0, "coins": 5, "score": 1000, "hits": 0}); check("best of each", GameState.record("omoa_skies") == {"time": 90.0, "coins": 50, "score": 1000, "hits": 0}, GameState.record("omoa_skies"))
+	GameState.save_progress(); GameState._reset(); GameState.load_progress(); check("flight is saved", int(GameState.record("omoa_skies").get("score", 0)) == 1000 and GameState.is_unlocked("omoa_skies") and GameState.has_progress())
+	check("no relics in the sky", GameState.total_relics() == 0)
 	InputManager.reset_bindings(); GameState._reset(); GameState.settings = GameState.DEFAULT_SETTINGS.duplicate(true); GameState.save_progress()
 
 func combat() -> void:
@@ -409,6 +414,40 @@ func magnet() -> void:
 	if c: at(p, 20, 20); await fr(60); check("goes home when left", ent("coin") != null and c.world_pos == c.home, c.world_pos)
 	# boxes: everything they throw out ends up with the hero
 	p = await start(room([{"t": "itembox", "x": 8, "y": 12, "holds": "coin"}])); at(p, 6, 12); var had := lv.coins; ent("itembox").hit(1, Vector2(1, 0), "punch", p); await fr(150); check("box coins come along", lv.coins == had + 5, lv.coins - had)
+## White salt has to mean "you get up there" and purple weed "you do not", for every form, from ground and from water.
+func ledges() -> void:
+	for c: Array in [["default", 1], ["default", 2], ["default", 3], ["metal", 2], ["metal", 3], ["phocid", 2], ["phocid", 3], ["serpent", 3], ["serpent", 4], ["serpent", 5], ["default", 1, "w"], ["default", 2, "w"], ["default", 3, "w"], ["phocid", 2, "w"], ["phocid", 3, "w"], ["serpent", 3, "w"], ["serpent", 4, "w"], ["default", 2, "g"], ["default", 3, "g"], ["metal", 2, "g"], ["metal", 1, "g"], ["phocid", 2, "g"], ["serpent", 4, "g"], ["serpent", 5, "g"]]:
+		var wet: bool = c.back() is String and c.back() == "w"; var gap: bool = c.back() is String and c.back() == "g"; var n: int = c[1]; var up := false; var says := Terrain.Growth.NONE
+		for late: int in [6, 12, 18, 24]:
+			if up: break
+			var p := await start(room([], func(_l: LevelData, r: RoomData) -> void:
+				for y in 24:
+					for x in range(12, 24): r.put(x, y, 1 + n, Tiles.GROUND)
+					if wet:
+						for x in range(8, 12): r.put(x, y, 1, Tiles.WATER)
+					if gap:
+						for x in range(12 - Terrain.GAP, 12): r.put(x, y, 0, Tiles.VOID)))
+			p.set_form(c[0]); at(p, 5 if gap else 10, 12, 10.0 if wet else -1.0); await fr(8)
+			says = lv.terrain._growth(12, 12, 11, 12)
+			Input.action_press("p1_move_right"); Input.action_press("p1_move_down")
+			while gap and p.world_pos.x < (12 - Terrain.GAP) * 2.0 - 0.5: await fr(1)
+			Input.action_press("p1_jump"); await fr(late); Input.action_release("p1_jump"); await fr(2); Input.action_press("p1_jump")
+			for i in 70:
+				await fr(1); up = up or (p.on_ground and p.world_pos.z > n * 16.0 + 14.0)
+			for a: String in ["move_right", "move_down", "jump"]: Input.action_release("p1_" + a)
+		check("%s, %d blocks%s: the ledge tells the truth" % [c[0], n, " from water" if wet else " over a gap" if gap else ""], says == (Terrain.Growth.SALT if up else Terrain.Growth.WEED), [up, says])
+	# only next to ground somebody can stand on
+	await start(room([], func(_l: LevelData, r: RoomData) -> void:
+		r.put(12, 12, 3, Tiles.GROUND)
+		for x in range(13, 24): r.put(x, 12, 0, Tiles.VOID)
+		for x in 12: r.put(x, 12, 1, Tiles.LAVA)
+		r.put(12, 11, 1, Tiles.SPIKES)))
+	var t := lv.terrain; check("nothing grows over a pit", [t._growth(12, 12, 13, 12), t._growth(12, 12, 11, 12), t._growth(12, 12, 13, 12)] == [0, 0, 0]); check("spikes are looked across", t._growth(12, 12, 12, 11) == Terrain.Growth.SALT); check("but beside it", t._growth(12, 12, 12, 13) == Terrain.Growth.SALT)
+	# the shade follows landings, not jumps
+	var p := lv.players[0]; at(p, 4, 4); await fr(120); var eye := lv._eye; check("eye on the ground", absf(eye - 1.0) < 0.05, eye); await press("jump", 2); await fr(8); check("not in the air", absf(lv._eye - eye) < 0.05); at(p, 12, 12); await fr(120); check("follows upstairs", absf(lv._eye - 3.0) < 0.1, lv._eye)
+	# in the sky: weed around exactly what is in the way
+	var f := await sky(); check("weed at flying height", f.terrain.band == 3 and Flight.WALL > 3 * 16 and Flight.WALL <= 4 * 16)
+	f.queue_free(); fl = null; await fr(2)
 func fists() -> void:
 	# distance: hits at 3.5 cells, not at 5
 	for q: Array in [[7.4, true], [9.6, false]]:

@@ -26,18 +26,23 @@ func build() -> void:
 				{"label": "Resume", "act": flight.hud.close},
 				{"label": "Options", "act": _options},
 				{"label": "Restart Section", "act": flight.retry},
-				{"label": "Leave", "act": GameState.go.bind(GameState.TITLE)},
-			], 150, Vector2(213, 90), "PAUSE")
+			] + _ways_out(), 150, Vector2(213, 90), "PAUSE")
 			_menu.cancelled.connect(flight.hud.close)
 		Kind.FAILED:
 			dim = 0.8
 			var items: Array = [{"label": "Try Again", "act": flight.retry}]
 			if GameState.settings["levels"] != "Easy":
 				items.append({"label": "Try Again on Easy", "act": _easier})
-			items.append({"label": "Leave", "act": GameState.go.bind(GameState.TITLE)})
-			_menu = menu(items, 160, Vector2(213, 150))
+			_menu = menu(items + _ways_out(), 160, Vector2(213, 144))
 		Kind.RESULTS:
 			dim = 0.75
+
+## Nobody has to be good at flying to see the rest of the game.
+func _ways_out() -> Array:
+	var out: Array = [{"label": "Leave", "act": GameState.leave_flight}]
+	if GameState.in_prologue():
+		out.push_front({"label": "Skip Flight", "act": GameState.after_flight.bind(flight.end_scene())})
+	return out
 
 func _easier() -> void:
 	GameState.set_setting("levels", "Easy")
@@ -56,8 +61,10 @@ func _process(delta: float) -> void:
 		_shown = n
 		AudioManager.play_sfx("tally")
 	if _shown >= 5 and _menu == null:
+		if result.get("extra", false):
+			AudioManager.play_sfx("oneup")
 		_menu = menu([
-			{"label": "Continue", "act": func() -> void: GameState.play_story(flight.end_scene(), GameState.TITLE)},
+			{"label": "Continue", "act": func() -> void: GameState.after_flight(flight.end_scene())},
 			{"label": "Fly Again", "act": GameState.play_flight.bind(GameState.flight)},
 		], 120, Vector2(213, 184))
 
@@ -81,7 +88,7 @@ func _draw() -> void:
 	match kind:
 		Kind.PAUSE:
 			UI.center(self, str(flight.info["title"]).to_upper(), Vector2(213, 52), UI.GOLD)
-			UI.center(self, "COINS %d   SCORE %d" % [flight.coins, flight.score], Vector2(213, 186))
+			UI.center(self, "COINS %d   SCORE %d" % [flight.coins, flight.score], Vector2(213, 66))
 		Kind.FAILED:
 			UI.center(self, "SPLASHDOWN!", Vector2(213, 60), UI.PINK)
 			UI.center(self, "YOU START AGAIN FROM %s" % ("THE BOSS" if flight.boss else "THIS SECTION"), Vector2(213, 76), UI.SKY)

@@ -2,7 +2,7 @@ class_name Flight
 extends Node2D
 
 ## A flying level: the view glides over the land by itself while the heroes move, shoot and dodge in it.
-## An experiment for the Lien levels, see documents/LIEN_LEVELS_ANALYSIS.md. GameState.play_flight() starts one.
+## These are the levels between the worlds, see documents/LIEN_LEVELS_ANALYSIS.md. GameState.play_flight() starts one.
 ##
 ## data/flights/<id>.json holds the sections. Places are given as u (right of the way, -12 to 12 can be
 ## reached) and "at" (how far along the way), both in world units, two per cell. A section has
@@ -121,6 +121,7 @@ func _ready() -> void:
 	_world = Node2D.new()
 	add_child(_world)
 	terrain = Terrain.new()
+	terrain.band = int(FLY / Tiles.BLOCK)          # purple weed around everything that is in the way
 	_world.add_child(terrain)
 	effects = Effects.new()
 	_world.add_child(effects)
@@ -182,6 +183,7 @@ func begin(n: int, at_boss: bool = false) -> void:
 	dist = float(s["length"]) if at_boss else 0.0
 	pace = float(info["speed"])
 	terrain.show_room(_land(s, cells), str(s["theme"]))
+	terrain.set_eye_level(FLY / Tiles.BLOCK, 0.8)      # land to fly over lies in the shade
 	for e: Dictionary in s["events"]:
 		if (e.get("if", "") == "solo" and heroes.size() > 1) or (e.get("if", "") == "duo" and heroes.size() < 2):
 			continue
@@ -474,7 +476,9 @@ func _onward(delta: float) -> void:
 
 func _finish() -> void:
 	finished = true
-	hud.open_results({"title": info["title"], "time": time, "coins": coins, "downed": downed, "hits": hits_taken, "score": score})
+	var result := {"title": info["title"], "time": time, "coins": coins, "downed": downed, "hits": hits_taken, "score": score}
+	result["extra"] = GameState.record_flight(result)
+	hud.open_results(result)
 
 ## What follows the results: the scene at the fort.
 func end_scene() -> String:

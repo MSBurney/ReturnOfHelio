@@ -4,9 +4,9 @@ extends Control
 ## Shown once every level has been finished: totals, a curtain call, then credits.
 
 const CREDITS := [
-	["RETURN OF HELIO", 1], ["PROTOTYPE DEMO", 2], ["", 0],
-	["CAST", 1], ["HELIO", 0], ["ANIGI", 0], ["NIBBLER   HOPPER   BUZZFLY", 0], ["SPITTER   SPIKEBACK", 0], ["SHIELD KNIGHT", 0], ["KING RIBBIT", 0], ["LORD TEMPURA", 0], ["LIEN", 0], ["GAUNT, GRAPPLE AND HAPPYDAY", 0], ["DRAGONS, ANGELS AND DEMONS", 0], ["", 0],
-	["LEVELS", 1], ["HIGUERA HILLS", 0], ["COPPERLINE MINE", 0], ["FROSTBELL PEAKS", 0], ["TEMPURA KEEP", 0], ["", 0],
+	["RETURN OF HELIO", 1], ["DEMO", 2], ["", 0],
+	["CAST", 1], ["HELIO", 0], ["ANIGI", 0], ["NIBBLER   HOPPER   BUZZFLY", 0], ["SPITTER   SPIKEBACK", 0], ["SHIELD KNIGHT", 0], ["BUZZLEBUB", 0], ["KING RIBBIT", 0], ["LORD TEMPURA", 0], ["LIEN", 0], ["GAUNT, GRAPPLE AND HAPPYDAY", 0], ["DRAGONS, ANGELS AND DEMONS", 0], ["", 0],
+	["LEVELS", 1], ["OMOA SKIES", 0], ["HIGUERA HILLS", 0], ["COPPERLINE MINE", 0], ["FROSTBELL PEAKS", 0], ["TEMPURA KEEP", 0], ["", 0],
 	["MADE WITH GODOT ENGINE", 2], ["", 0], ["", 0],
 	["THE LEVEL EDITOR IS ON THE TITLE SCREEN.", 0], ["BUILD SOMETHING!", 0], ["", 0], ["", 0], ["THANK YOU FOR PLAYING!", 1],
 ]
