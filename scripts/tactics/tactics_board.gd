@@ -1,0 +1,308 @@
+class_name TacticsBoard
+extends RefCounted
+
+## The rules of a tactical battle: units, terrain, movement, damage and the enemy's decisions.
+## Nothing here draws or waits, so whole battles can be played out instantly in a test.
+## There is no luck involved: what the forecast shows is exactly what happens.
+
+const HERO := 0
+const FOE := 1
+
+## Everyone who can take part. "look": [HeroPose name, form] for heroes, or an enemy from ObjectDB.
+## The hero's name and look are replaced by whoever player one plays as.
+const CLASSES := {
+	"hero": {"name": "Helio", "hp": 16, "atk": 7, "def": 2, "move": 5, "range": [1, 1], "flies": true, "skill": "FLIES", "look": ["helio", "default"]},
+	"anigi": {"name": "Anigi", "hp": 14, "atk": 6, "def": 1, "move": 4, "range": [1, 2], "leader": true, "skill": "RALLY", "look": ["anigi", "default"]},
+	"fire_dragon": {"name": "Fire Dragon", "hp": 13, "atk": 8, "def": 1, "move": 4, "range": [1, 2], "element": "fire", "look": ["helio", "bush"]},
+	"ice_dragon": {"name": "Ice Dragon", "hp": 16, "atk": 7, "def": 2, "move": 4, "range": [1, 1], "element": "ice", "skill": "FREEZE", "look": ["helio", "phocid"]},
+	"knight": {"name": "Shield Knight", "hp": 18, "atk": 7, "def": 3, "move": 3, "range": [1, 1], "look": "knight"},
+	"buzzfly": {"name": "Buzzfly", "hp": 10, "atk": 6, "def": 1, "move": 5, "range": [1, 1], "element": "wind", "flies": true, "skill": "FLIES", "look": "buzzfly"},
+	"spitter": {"name": "Spitter", "hp": 10, "atk": 6, "def": 0, "move": 3, "range": [1, 2], "element": "fire", "look": "spitter"},
+	"hopper": {"name": "Hopper", "hp": 13, "atk": 6, "def": 1, "move": 4, "range": [1, 1], "element": "ice", "look": "hopper"},
+	"nibbler": {"name": "Nibbler", "hp": 10, "atk": 5, "def": 1, "move": 4, "range": [1, 1], "look": "nibbler"},
+}
+
+## One character per cell in data/battles.json. cost 0 = only flying units can enter.
+const TERRAIN := {
+	".": {"name": "PLAIN", "cost": 1, "cover": 0, "heal": 0},
+	"f": {"name": "FOREST", "cost": 2, "cover": 1, "heal": 0},
+	"h": {"name": "FORT", "cost": 1, "cover": 2, "heal": 3},
+	"b": {"name": "BRIDGE", "cost": 1, "cover": 0, "heal": 0},
+	"w": {"name": "WATER", "cost": 0, "cover": 0, "heal": 0},
+	"r": {"name": "ROCK", "cost": 0, "cover": 0, "heal": 0},
+}
+const BEATS := {"fire": "ice", "ice": "wind", "wind": "fire"}
+const STRONG := 1.5
+const WEAK := 0.75
+
+class Unit:
+	var kind := ""
+	var name := ""
+	var side := 0
+	var hp := 1
+	var max_hp := 1
+	var atk := 1
+	var def := 0
+	var move := 1
+	var reach_min := 1
+	var reach_max := 1
+	var element := ""
+	var skill := ""
+	var flies := false
+	var leader := false
+	var holds := false            ## stays put until someone comes within reach
+	var cell := Vector2i.ZERO
+	var acted := false
+	var frozen := false           ## loses its next turn and cannot strike back
+	var thawed := false           ## cannot be frozen again right away
+	func alive() -> bool:
+		return hp > 0
+
+var w := 0
+var h := 0
+var rows: Array = []
+var units: Array[Unit] = []
+var turn := 1
+
+func _init(battle: Dictionary) -> void:
+	rows = battle["map"]
+	h = rows.size()
+	w = str(rows[0]).length()
+	for side in 2:
+		for d: Dictionary in battle["party" if side == HERO else "foes"]:
+			add(d, side)
+
+func add(d: Dictionary, side: int) -> Unit:
+	var c: Dictionary = CLASSES[d["unit"]]
+	var u := Unit.new()
+	u.kind = d["unit"]
+	u.side = side
+	u.name = c["name"]
+	u.max_hp = c["hp"]
+	u.hp = u.max_hp
+	u.atk = c["atk"]
+	u.def = c["def"]
+	u.move = c["move"]
+	u.reach_min = c["range"][0]
+	u.reach_max = c["range"][1]
+	u.element = c.get("element", "")
+	u.skill = c.get("skill", "")
+	u.flies = c.get("flies", false)
+	u.leader = d.get("leader", c.get("leader", false))
+	u.holds = d.get("holds", false)
+	u.cell = Vector2i(int(d["at"][0]), int(d["at"][1]))
+	units.append(u)
+	return u
+
+# ------------------------------------------------------------------ looking things up
+func inside(c: Vector2i) -> bool:
+	return c.x >= 0 and c.y >= 0 and c.x < w and c.y < h
+
+func terrain(c: Vector2i) -> Dictionary:
+	return TERRAIN.get(str(rows[c.y])[c.x], TERRAIN["."])
+
+func unit_at(c: Vector2i) -> Unit:
+	for u in units:
+		if u.alive() and u.cell == c:
+			return u
+	return null
+
+func side_units(side: int) -> Array[Unit]:
+	var out: Array[Unit] = []
+	for u in units:
+		if u.side == side and u.alive():
+			out.append(u)
+	return out
+
+static func distance(a: Vector2i, b: Vector2i) -> int:
+	return absi(a.x - b.x) + absi(a.y - b.y)
+
+## Flying units ignore the ground: every cell costs 1, but they get no cover either.
+func cover(u: Unit, c: Vector2i) -> int:
+	return 0 if u.flies else int(terrain(c)["cover"])
+
+func leader(side: int) -> Unit:
+	for u in units:
+		if u.side == side and u.leader:
+			return u
+	return null
+
+# ------------------------------------------------------------------ moving
+## Every cell a unit can get to: cell -> [cost, previous cell]. Allies can be passed, enemies cannot.
+func flood(u: Unit, limit: int) -> Dictionary:
+	var out := {u.cell: [0, u.cell]}
+	var open: Array[Vector2i] = [u.cell]
+	while not open.is_empty():
+		var best := 0
+		for i in open.size():
+			if out[open[i]][0] < out[open[best]][0]:
+				best = i
+		var c: Vector2i = open.pop_at(best)
+		for d in Tiles.DIRS:
+			var n := c + d
+			if not inside(n):
+				continue
+			var cost := 1 if u.flies else int(terrain(n)["cost"])
+			if cost == 0:
+				continue
+			var there := unit_at(n)
+			if there and there.side != u.side:
+				continue
+			var total: int = out[c][0] + cost
+			if total <= limit and (not out.has(n) or total < out[n][0]):
+				out[n] = [total, c]
+				if n not in open:
+					open.append(n)
+	return out
+
+## The cells a unit may end its move on, its own included.
+func destinations(u: Unit) -> Dictionary:
+	var out := flood(u, u.move)
+	for c: Vector2i in out.keys():
+		if c != u.cell and unit_at(c):
+			out.erase(c)
+	return out
+
+func path(u: Unit, to: Vector2i) -> Array[Vector2i]:
+	var f := flood(u, u.move)
+	var out: Array[Vector2i] = []
+	if not f.has(to):
+		return out
+	while to != u.cell:
+		out.push_front(to)
+		to = f[to][1]
+	return out
+
+# ------------------------------------------------------------------ fighting
+func in_reach(u: Unit, from: Vector2i, c: Vector2i) -> bool:
+	var d := distance(from, c)
+	return d >= u.reach_min and d <= u.reach_max
+
+func targets(u: Unit, from: Vector2i) -> Array[Unit]:
+	var out: Array[Unit] = []
+	for o in units:
+		if o.alive() and o.side != u.side and in_reach(u, from, o.cell):
+			out.append(o)
+	return out
+
+## Every cell a unit could strike this turn, wherever it walks.
+func threat(u: Unit) -> Dictionary:
+	var out := {}
+	for c: Vector2i in destinations(u):
+		for dy in range(-u.reach_max, u.reach_max + 1):
+			for dx in range(-u.reach_max, u.reach_max + 1):
+				var t := c + Vector2i(dx, dy)
+				if inside(t) and in_reach(u, c, t):
+					out[t] = true
+	return out
+
+static func advantage(a: Unit, d: Unit) -> float:
+	if a.element == "" or d.element == "":
+		return 1.0
+	if BEATS[a.element] == d.element:
+		return STRONG
+	return WEAK if BEATS[d.element] == a.element else 1.0
+
+func damage(a: Unit, d: Unit, d_cell: Vector2i) -> int:
+	return maxi(roundi(maxi(a.atk - d.def - cover(d, d_cell), 1) * advantage(a, d)), 1)
+
+## What will happen if a attacks d from a cell. Attacks always land.
+func forecast(a: Unit, from: Vector2i, d: Unit) -> Dictionary:
+	var hit := mini(damage(a, d, d.cell), d.hp)
+	var kills := hit >= d.hp
+	var back := 0
+	if not kills and not d.frozen and in_reach(d, d.cell, from):
+		back = mini(ceili(damage(d, a, from) * 0.5), a.hp)
+	return {"hit": hit, "kills": kills, "back": back, "dies": back >= a.hp, "edge": advantage(a, d),
+		"freezes": a.skill == "FREEZE" and not kills and back < a.hp and not d.thawed and not d.frozen}
+
+func attack(a: Unit, d: Unit) -> Dictionary:
+	var f := forecast(a, a.cell, d)
+	d.hp -= f["hit"]
+	a.hp -= f["back"]
+	settle(a, d, f)
+	return f
+
+## What an attack leaves behind, once the damage has been dealt.
+func settle(a: Unit, d: Unit, f: Dictionary) -> void:
+	if f["freezes"]:
+		d.frozen = true
+	a.acted = true
+
+## Allies next to a cell that have already acted and could be sent out again.
+func rally_targets(u: Unit, from: Vector2i) -> Array[Unit]:
+	var out: Array[Unit] = []
+	if u.skill == "RALLY":
+		for o in side_units(u.side):
+			if o != u and o.acted and not o.frozen and distance(from, o.cell) == 1:
+				out.append(o)
+	return out
+
+func rally(u: Unit, friend: Unit) -> void:
+	friend.acted = false
+	u.acted = true
+
+# ------------------------------------------------------------------ turns
+## Gets a side ready to move. Returns [unit, health gained] for everyone resting in a fort.
+func begin_phase(side: int) -> Array:
+	var healed: Array = []
+	for u in side_units(side):
+		u.acted = u.frozen
+		var n := 0 if u.flies else mini(int(terrain(u.cell)["heal"]), u.max_hp - u.hp)
+		if n > 0:
+			u.hp += n
+			healed.append([u, n])
+	return healed
+
+func end_phase(side: int) -> void:
+	for u in side_units(side):
+		u.thawed = u.frozen
+		u.frozen = false
+		u.acted = false
+	if side == FOE:
+		turn += 1
+
+func all_done(side: int) -> bool:
+	for u in side_units(side):
+		if not u.acted:
+			return false
+	return true
+
+## Which side has won, or -1. A side loses when its leader falls or nobody is left.
+func winner() -> int:
+	for side: int in [HERO, FOE]:
+		var l := leader(side)
+		if side_units(side).is_empty() or (l and not l.alive()):
+			return 1 - side
+	return -1
+
+# ------------------------------------------------------------------ the enemy's decisions
+## Best thing a unit can do now: {"to": cell, "target": Unit or null}
+func plan(u: Unit) -> Dictionary:
+	var spots := destinations(u)
+	var best := {"to": u.cell, "target": null}
+	var best_score := -1000.0
+	for c: Vector2i in spots:
+		for t in targets(u, c):
+			var f := forecast(u, c, t)
+			var s: float = f["hit"] + (12.0 if f["kills"] else 0.0) + (3.0 if t.leader else 0.0) - f["back"] * 0.6 - (8.0 if f["dies"] else 0.0)
+			s += cover(u, c) * 0.5 - t.hp * 0.1 - spots[c][0] * 0.01
+			if s > best_score:
+				best_score = s
+				best = {"to": c, "target": t}
+	if best["target"] or u.holds:
+		return best
+	# Nobody in reach: walk toward whoever is closest on foot.
+	var far := flood(u, 99)
+	var goal := u.cell
+	var goal_cost := 9999
+	for o in side_units(1 - u.side):
+		for d in Tiles.DIRS:
+			var c := o.cell + d
+			if far.has(c) and (c == u.cell or unit_at(c) == null) and far[c][0] < goal_cost:
+				goal_cost = far[c][0]
+				goal = c
+	while goal != u.cell and not spots.has(goal):
+		goal = far[goal][1]
+	best["to"] = goal
+	return best

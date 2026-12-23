@@ -1,0 +1,35 @@
+{
+ "battles": [
+  {
+   "id": "bridge_ambush",
+   "title": "Bridge Ambush",
+   "paths": [["higuera_hills", "copperline_mine"], ["higuera_hills", "frostbell_peaks"]],
+   "look": "knight",
+   "theme": "grass",
+   "music": "boss",
+   "goal": "Defeat the Shield Knight",
+   "map": [
+    "ww..f...",
+    ".ww..h..",
+    "..bb...f",
+    ".f.ww...",
+    "...fw.r.",
+    ".h..bb..",
+    ".r...ww.",
+    "...f..ww"
+   ],
+   "party": [
+    {"unit": "hero", "at": [1, 4]},
+    {"unit": "anigi", "at": [0, 6]},
+    {"unit": "fire_dragon", "at": [2, 6]},
+    {"unit": "ice_dragon", "at": [0, 4]}
+   ],
+   "foes": [
+    {"unit": "knight", "at": [5, 1], "leader": true, "holds": true},
+    {"unit": "buzzfly", "at": [7, 2]},
+    {"unit": "spitter", "at": [6, 0]},
+    {"unit": "hopper", "at": [6, 3]}
+   ]
+  }
+ ]
+}

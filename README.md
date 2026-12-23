@@ -20,11 +20,22 @@ Alone, you can use either set. In co-op, player 1 has the left set and player 2 
 
 ## Secret character
 
-On the title screen, before pressing start, enter **↑ ↑ ↓ ↓ ← → ← → B A** (arrow keys and letters, or a gamepad). Vixen joins, and *Hero* appears in the main menu to switch between her and Helio. She plays exactly like Helio. Once found she stays unlocked, even after New Game. Until then, the end credits give the code away.
+On the title screen, before pressing start, enter **↑ ↑ ↓ ↓ ← → ← → B A** (arrow keys and letters, or a gamepad). Tiera Vulpes joins, and *Hero* appears in the main menu to switch between her and Helio. She plays exactly like Helio. Once found she stays unlocked, even after New Game. Until then, the end credits give the code away.
 
-- **Rename her:** `HEROES` in `scripts/core/game_state.gd`.
+- **Change her name:** `HEROES` (short, for menus) and `SECRET_HERO_NAME` (full) in `scripts/core/game_state.gd`. Files and saves still call her `vixen`.
 - **Change the code:** `SECRET_CODE` in `scripts/ui/title_screen.gd`, and the hint in `scripts/ui/demo_complete.gd`.
 - **Change her look:** `VIXEN` (colors) and `vixen()` (shapes) in `tools/art/gen_sprites.py`.
+
+## Tactical battles (prototype)
+
+Once a path opens on the world map, a Shield Knight patrols it. Jump over it, turn back, or touch it to start a turn-based battle. Winning gives a power-up of your choice for the next campaign level, and the enemy stays away until you finish a level. Losing or retreating costs nothing.
+
+- Move with the arrow keys, D-pad or mouse. **Jump** selects, **Attack** or right-click goes back. Hold **Jump** to speed up the enemy's turn.
+- Defeat the enemy leader (★) and keep Anigi alive. Attacks never miss, and the forecast shows the exact result.
+- In co-op the players take turns commanding, one turn each.
+- **Try it straight away:** open `scenes/battle.tscn` in Godot and press **F6**.
+- **Change or add battles:** `data/battles.json` holds the map, both teams and the patrolled paths. Map letters: `.` plain, `f` forest, `h` fort, `b` bridge, `w` water, `r` rock.
+- **Change unit stats:** `CLASSES` in `scripts/tactics/tactics_board.gd`.
 
 ## Level editor
 
@@ -48,8 +59,9 @@ Your levels are saved in `user://levels`. When the game is started from the Godo
 | `scripts/core` | Game state and saving, audio, input, transitions, base `Entity`, character puppets |
 | `scripts/player`, `enemies`, `objects` | Everything that lives in a level |
 | `scripts/level` | Level runtime, terrain drawing, file format, themes, object catalogue |
+| `scripts/tactics` | Tactical battles: rules (`tactics_board.gd`), units and the battle screen |
 | `scripts/editor`, `scripts/ui` | Level editor, menus, HUD, world map |
-| `data` | Levels, world map, `campaign.json` (level order and secret exits) |
+| `data` | Levels, world map, `campaign.json` (level order and secret exits), `battles.json` (tactical battles) |
 | `tools` | Python scripts that generate the art, audio and the four levels |
 
 **Add an object or enemy:** write a script that extends `Entity` or `Enemy` and add one entry to `scripts/level/object_db.gd`. It then appears in the editor and in levels. Enemy scripts also need their name in `ENEMY_SCRIPTS`.

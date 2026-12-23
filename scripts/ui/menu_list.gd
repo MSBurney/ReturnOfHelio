@@ -64,7 +64,7 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _input(event: InputEvent) -> void:
-	if not active or not is_visible_in_tree() or items.is_empty() or TransitionManager.busy():
+	if not active or is_queued_for_deletion() or not is_visible_in_tree() or items.is_empty() or TransitionManager.busy():
 		return
 	if event is InputEventMouse:
 		_mouse(event)

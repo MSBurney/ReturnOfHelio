@@ -6,6 +6,9 @@ extends Node2D
 
 const MAP_FILE := "res://data/world_map.json"
 const SPEED := 9.0
+const HOP_TIME := 0.65
+const HOP_HEIGHT := 24.0
+const PATROL_SPEED := 2.6
 
 var _room: RoomData
 var _terrain: Terrain
@@ -16,6 +19,10 @@ var _menu: Control
 var _edges: Array[Dictionary] = []     ## {"a", "b", "cells"}
 var _walk: Array = []
 var _arrive := ""
+var _origin := ""
+var _behind: Array = []                ## cells already walked, for turning back
+var _hop := 0.0                         ## seconds left in the air
+var _patrols: Array[Patrol] = []
 var _t := 0.0
 var _busy := false
 
@@ -25,7 +32,44 @@ class Walker extends Entity:
 	var moving := false
 	func _draw() -> void:
 		Sprites.draw(self, "shadow_m", Vector2.ZERO, Sprites.ctx(world_pos.z, depth(), Sprites.Fx.SHADOW))
-		pose.draw(self, "walk" if moving else "idle", Puppet.facing(face), ctx(Sprites.HERO), 1.0)
+		var up := hop_height()
+		pose.draw(self, "jump" if up > 0.0 else ("walk" if moving else "idle"), Puppet.facing(face), ctx(Sprites.HERO), 1.0, Vector2(0, -up).round())
+	var hop := 0.0
+	func hop_height() -> float:
+		return sin(clampf(hop / HOP_TIME, 0.0, 1.0) * PI) * HOP_HEIGHT
+
+## An enemy pacing up and down an open path. Touching it starts a battle.
+class Patrol extends Entity:
+	var info: Dictionary
+	var view: Enemy
+	var cells: Array = []
+	var at := 0.0                       ## position along the path, in cells
+	var way := 1.0
+	var angry := false
+	func _draw() -> void:
+		Sprites.draw(self, "shadow_m", Vector2.ZERO, Sprites.ctx(world_pos.z, depth(), Sprites.Fx.SHADOW))
+		view.puppet.clear()
+		view.pose()
+		view.puppet.draw(self, Puppet.facing(view.face), ctx(), Vector2.ZERO)
+		if angry:
+			spr("alert", Vector2(0, -34))
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_PREDELETE and is_instance_valid(view):
+			view.free()
+	func march(delta: float) -> void:
+		at += way * delta * PATROL_SPEED / Tiles.CELL
+		if at <= 0.0 or at >= cells.size() - 1:
+			at = clampf(at, 0.0, cells.size() - 1.0)
+			way = -way
+		view.clock += delta
+		view.stride += delta * 8.0
+		var i := mini(int(at), cells.size() - 2)
+		var a := Tiles.cell_center(cells[i][0], cells[i][1])
+		var b := Tiles.cell_center(cells[i + 1][0], cells[i + 1][1])
+		var p := a.lerp(b, at - i)
+		world_pos.x = p.x
+		world_pos.y = p.y
+		view.face = Vector2(b.x - a.x, b.y - a.y) * way
 
 class Stop extends Entity:
 	var id := ""
@@ -104,20 +148,80 @@ func _show_paths() -> void:
 			GameState.fresh_path = ""
 			AudioManager.play_sfx("relic")
 			_busy = false
+	for b: Dictionary in GameState.battles:
+		if b["id"] not in GameState.beaten:
+			_add_patrol(b)
+
+## Enemies walk the first of their paths that is open, and keep away from the stops at both ends.
+func _add_patrol(b: Dictionary) -> void:
+	for want: Array in b["paths"]:
+		for e in _edges:
+			if e["a"] == want[0] and e["b"] == want[1]:
+				var p := Patrol.new()
+				p.info = b
+				p.cells = (e["cells"] as Array).slice(2, -2)
+				if GameState.map_at == e["a"]:        # begin at the far end
+					p.at = p.cells.size() - 1.0
+					p.way = -1.0
+				p.view = ObjectDB.create(str(b["look"])) as Enemy
+				p.view.setup({})
+				p.march(0.0)
+				_put(p, Vector3(p.world_pos.x, p.world_pos.y, 0))
+				_patrols.append(p)
+				return
+
+func _patrol(delta: float) -> void:
+	for p in _patrols:
+		p.march(delta)
+		p.world_pos.z = move_toward(p.world_pos.z, _terrain.height_at(p.world_pos.x, p.world_pos.y), 120.0 * delta)
+		p.sync()
+		if _walk.is_empty() or _hero.hop_height() > 6.0:
+			continue
+		if Vector2(p.world_pos.x - _hero.world_pos.x, p.world_pos.y - _hero.world_pos.y).length() < 1.4:
+			_meet(p)
+			return
+
+func _meet(p: Patrol) -> void:
+	_busy = true
+	p.angry = true
+	p.view.face = Vector2(_hero.world_pos.x - p.world_pos.x, _hero.world_pos.y - p.world_pos.y)
+	p.queue_redraw()
+	AudioManager.stop_music()
+	AudioManager.play_sfx("alert")
+	await get_tree().create_timer(0.7).timeout
+	GameState.start_battle(p.info["id"], _arrive)
+
+## Turn around on the path.
+func _turn_back() -> void:
+	var back := _behind.duplicate()
+	back.reverse()
+	_behind = _walk.duplicate()
+	_behind.reverse()
+	_walk = back
+	var from := _arrive
+	_arrive = _origin
+	_origin = from
+	AudioManager.play_sfx("ui_move")
 
 func _process(delta: float) -> void:
 	_t += delta
 	_hero.pose.time += delta
 	_hero.pose.stride += delta * 16.0
-	_hero.moving = not _walk.is_empty()
-	if not _walk.is_empty():
+	_hero.moving = not _walk.is_empty() and not _busy
+	if not _busy and _menu == null and not TransitionManager.busy():
+		_hero.hop = maxf(_hero.hop - delta, 0.0)
+		_patrol(delta)
+	if _busy or _menu:
+		pass
+	elif not _walk.is_empty():
+		_steer()
 		var goal := Tiles.cell_center(_walk[0][0], _walk[0][1])
 		var to := Vector2(goal.x - _hero.world_pos.x, goal.y - _hero.world_pos.y)
 		var step := SPEED * delta
 		if to.length() <= step:
 			_hero.world_pos.x = goal.x
 			_hero.world_pos.y = goal.y
-			_walk.pop_front()
+			_behind.append(_walk.pop_front())
 			if _walk.is_empty():
 				GameState.map_at = _arrive
 				AudioManager.play_sfx("ui_move")
@@ -126,7 +230,7 @@ func _process(delta: float) -> void:
 			_hero.world_pos.x += to.normalized().x * step
 			_hero.world_pos.y += to.normalized().y * step
 		_hero.world_pos.z = move_toward(_hero.world_pos.z, _terrain.height_at(_hero.world_pos.x, _hero.world_pos.y), 120.0 * delta)
-	elif not _busy and _menu == null and not TransitionManager.busy():
+	elif not TransitionManager.busy():
 		var d := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down"))
 		if d.length() > 0.5:
 			_go(d.normalized())
@@ -134,6 +238,18 @@ func _process(delta: float) -> void:
 	_camera.position = _camera.position.lerp(_hero.position + Vector2(0, 6), clampf(delta * 6.0, 0.0, 1.0)).round()
 	_terrain.set_camera(_camera.position)
 	_front.queue_redraw()
+
+## While walking: a fresh push the other way turns around.
+func _steer() -> void:
+	var d := Vector2.ZERO
+	for k: Array in [["ui_left", Vector2.LEFT], ["ui_right", Vector2.RIGHT], ["ui_up", Vector2.UP], ["ui_down", Vector2.DOWN]]:
+		if Input.is_action_just_pressed(k[0]):
+			d += k[1]
+	if d == Vector2.ZERO or _behind.is_empty():
+		return
+	var heading := IsoUtils.world_to_screen(Vector3(_hero.face.x, _hero.face.y, 0)).normalized()
+	if heading.dot(d.normalized()) < -0.4:
+		_turn_back()
 
 func _go(d: Vector2) -> void:
 	var best := 0.3
@@ -151,12 +267,18 @@ func _go(d: Vector2) -> void:
 			if fit > best:
 				best = fit
 				_walk = cells.slice(1)
+				_behind = [cells[0]]
+				_origin = GameState.map_at
 				_arrive = e["a" if flip else "b"]
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _menu or _busy or TransitionManager.busy():
 		return
-	if (event.is_action_pressed("ui_accept") or event.is_action_pressed("p1_jump")) and _walk.is_empty():
+	if not _walk.is_empty() and (event.is_action_pressed("ui_accept") or event.is_action_pressed("p1_jump")):
+		if _hero.hop <= 0.0:
+			_hero.hop = HOP_TIME
+			AudioManager.play_sfx("jump")
+	elif (event.is_action_pressed("ui_accept") or event.is_action_pressed("p1_jump")) and _walk.is_empty():
 		AudioManager.play_sfx("ui_accept")
 		GameState.play_campaign(GameState.map_at)
 	elif event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
@@ -215,9 +337,14 @@ func _draw_front() -> void:
 				UI.right(f, "SECRET EXIT %s" % ("✓" if r["secret"] else "?"), Vector2(350, 215), UI.PINK if r["secret"] else UI.DIM)
 		if int(_t * 2.0) % 3 != 0:
 			UI.center(f, "JUMP TO ENTER", Vector2(213, 166), UI.WHITE)
+	elif not _patrols.is_empty() and not _busy:
+		UI.center(f, "JUMP OVER THE ENEMY, OR TOUCH IT TO FIGHT", Vector2(213, 222), UI.WHITE)
 	f.draw_rect(Rect2(0, 0, 426, 18), Color.BLACK)
 	Sprites.draw_icon(f, GameState.hero + "_default_head_1", Rect2(6, 0, 18, 17))
 	UI.text(f, "×%d" % GameState.lives, Vector2(27, 5))
 	Sprites.draw_icon(f, "relic_0", Rect2(62, 3, 12, 12))
 	UI.text(f, "%d/%d" % [GameState.total_relics(), GameState.campaign.size() * 3], Vector2(78, 5))
+	if GameState.stash != "":
+		Sprites.draw_icon(f, "orb_" + GameState.stash, Rect2(140, 2, 14, 14))
+		UI.text(f, "READY", Vector2(158, 5), UI.GREEN)
 	UI.right(f, "ESC: MENU", Vector2(420, 5), UI.DIM)

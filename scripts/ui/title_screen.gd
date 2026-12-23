@@ -92,7 +92,7 @@ func _secret_code(event: InputEvent) -> bool:
 	GameState.unlock_secret_hero()
 	_helio.who = GameState.hero
 	_cheer_t = 3.5
-	_say("%s JOINS THE GAME!" % str(GameState.HEROES[GameState.hero]).to_upper())
+	_say("%s JOINS THE GAME!" % GameState.SECRET_HERO_NAME.to_upper())
 	AudioManager.play_jingle("secret", false)
 	return true
 

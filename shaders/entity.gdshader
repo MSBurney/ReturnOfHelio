@@ -58,6 +58,7 @@ void fragment() {
 		else if (k == 2.0) { c.rgb = mix(c.rgb, vec3(0.64, 0.9, 0.99), 0.65); }      // frozen
 		else if (k == 3.0) { c.rgb = mod(floor(TIME * 12.0), 2.0) < 1.0 ? c.rgb : c.bgr; } // invincible
 		else if (k == 4.0) { c = vec4(0.0, 0.0, 0.0, 1.0); if (check > 0.5) { discard; } } // shadow
+		else if (k == 5.0) { c.rgb = vec3(dot(c.rgb, vec3(0.3, 0.55, 0.15)) * 0.72); }  // turn already taken
 	}
 	if (a < 0.99 && mod(g.x + g.y * 2.0, 4.0) >= a * 4.0) { discard; }               // dithered fade
 	COLOR = c;

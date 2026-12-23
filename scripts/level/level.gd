@@ -99,6 +99,13 @@ func begin(level: LevelData, at_room: String = "", at_cell: Vector2i = Vector2i(
 	_place_players(p)
 	set_checkpoint(p)
 	hud.show_banner(data.title, r.title)
+	if not GameState.custom and not playtest:
+		var prize := GameState.take_stash()          # won in a battle on the world map
+		if Player.FORM_DATA.has(prize):
+			for q in players:
+				q.set_form(prize)
+			AudioManager.play_sfx("powerup")
+			hud.hint(FormOrb.FORM_HINTS[prize])
 
 func _add_player(id: int) -> void:
 	var p := Player.new()

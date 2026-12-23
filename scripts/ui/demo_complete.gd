@@ -30,7 +30,7 @@ func _ready() -> void:
 	if GameState.secret_hero:
 		heroes.append("vixen")
 		_parade.insert(2, "vixen")
-		_credits.insert(6, [str(GameState.HEROES["vixen"]).to_upper(), 0])
+		_credits.insert(6, [GameState.SECRET_HERO_NAME.to_upper(), 0])
 	else:
 		for i in HINT.size():
 			_credits.insert(_credits.size() - 1, HINT[i])

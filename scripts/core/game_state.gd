@@ -7,10 +7,13 @@ const CAMPAIGN_PATH := "res://data/campaign.json"
 const TITLE := "res://scenes/title.tscn"
 const WORLD_MAP := "res://scenes/world_map.tscn"
 const LEVEL := "res://scenes/level.tscn"
+const BATTLE := "res://scenes/battle.tscn"
+const BATTLES_PATH := "res://data/battles.json"
 const EDITOR := "res://scenes/level_editor.tscn"
 const DEMO_COMPLETE := "res://scenes/demo_complete.tscn"
 const START_LIVES := 5
-const HEROES := {"helio": "Helio", "anigi": "Anigi", "vixen": "Vixen"}     ## sprite prefix -> name shown in the game
+const HEROES := {"helio": "Helio", "anigi": "Anigi", "vixen": "Tiera"}     ## sprite prefix -> name shown in the game
+const SECRET_HERO_NAME := "Tiera Vulpes"     ## her full name, for announcements and credits
 
 const DEFAULT_SETTINGS := {
 	"master": 8, "music": 7, "sfx": 8,
@@ -33,6 +36,13 @@ var player_count := 1
 var hero := "helio"                 ## who player one plays as
 var secret_hero := false            ## the title screen code has been entered; survives New Game
 
+var battles: Array = []             ## see data/battles.json
+var battle := ""                    ## the battle being fought
+var battle_to := ""                 ## where the hero was walking when it began
+var beaten: Array = []              ## battles won since a level was last finished; those enemies stay away
+var stash := ""                     ## power-up waiting for the next campaign level
+var battle_help_seen := false
+
 var custom := false                 ## playing a user level, not the campaign
 var edit_path := ""                 ## level the editor should open
 var _pending: LevelData = null
@@ -46,6 +56,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CAMPAIGN_PATH))
 	campaign = parsed["levels"] if parsed is Dictionary else []
+	parsed = JSON.parse_string(FileAccess.get_file_as_string(BATTLES_PATH))
+	battles = parsed["battles"] if parsed is Dictionary else []
 	_reset()
 	load_progress()
 	apply_settings.call_deferred()
@@ -64,6 +76,8 @@ func _reset() -> void:
 	unlocked = [campaign[0]["id"]] if not campaign.is_empty() else []
 	map_at = unlocked[0] if not unlocked.is_empty() else ""
 	lives = START_LIVES
+	beaten = []
+	stash = ""
 
 func has_progress() -> bool:
 	return not records.is_empty()
@@ -107,6 +121,7 @@ func record_clear(result: Dictionary) -> void:
 	r["score"] = maxi(r["score"], result["score"])
 	records[id] = r
 	_finale = id == campaign.back()["id"]      # beating the last level rolls the credits
+	beaten = []                                # defeated map enemies return
 	var e := entry(id)
 	var next := str(e.get("secret_next" if result["exit"] == "secret" else "next", ""))
 	if next != "" and first:
@@ -122,6 +137,41 @@ func add_lives(n: int) -> void:
 func lose_life() -> bool:
 	lives -= 1
 	return lives > 0
+
+# ------------------------------------------------------------------ battles on the world map
+func battle_info(id: String) -> Dictionary:
+	for b: Dictionary in battles:
+		if b["id"] == id:
+			return b
+	return battles[0]
+
+func start_battle(id: String, going_to: String = "") -> void:
+	battle = id
+	battle_to = going_to
+	go(BATTLE)
+
+## The enemy leaves the map, the hero finishes the walk and a power-up waits for the next level.
+func win_battle(prize: String) -> void:
+	stash = prize
+	if battle != "" and battle not in beaten:
+		beaten.append(battle)
+	if is_unlocked(battle_to):
+		map_at = battle_to
+	save_progress()
+	go(WORLD_MAP)
+
+## Lost or retreated: nothing changes, the hero is back at the last stop.
+func leave_battle() -> void:
+	save_progress()
+	go(WORLD_MAP)
+
+## The level takes the stored power-up out as it begins.
+func take_stash() -> String:
+	var f := stash
+	stash = ""
+	if f != "":
+		save_progress()
+	return f
 
 func unlock_secret_hero() -> void:
 	secret_hero = true
@@ -225,7 +275,7 @@ func apply_settings() -> void:
 func save_progress() -> void:
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"version": 1, "records": records, "unlocked": unlocked, "map_at": map_at, "lives": lives, "hero": hero, "secret_hero": secret_hero, "settings": settings}, "\t"))
+		f.store_string(JSON.stringify({"version": 1, "records": records, "unlocked": unlocked, "map_at": map_at, "lives": lives, "hero": hero, "secret_hero": secret_hero, "beaten": beaten, "stash": stash, "battle_help_seen": battle_help_seen, "settings": settings}, "\t"))
 
 func load_progress() -> void:
 	if not FileAccess.file_exists(SAVE_PATH):
@@ -246,5 +296,8 @@ func load_progress() -> void:
 	if not entry(str(d.get("map_at", ""))).is_empty():
 		map_at = d["map_at"]
 	lives = maxi(int(d.get("lives", START_LIVES)), 1)
+	beaten = d.get("beaten", [])
+	stash = str(d.get("stash", ""))
+	battle_help_seen = bool(d.get("battle_help_seen", false))
 	secret_hero = bool(d.get("secret_hero", false))
 	hero = "vixen" if secret_hero and str(d.get("hero", "")) == "vixen" else "helio"
