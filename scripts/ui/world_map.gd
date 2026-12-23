@@ -66,9 +66,7 @@ class Patrol extends Entity:
 	func show_as(look: Variant) -> void:
 		reveal = Sprites.Reveal.FOE
 		if look is Array:
-			person = HeroPose.new()
-			person.who = look[0]
-			person.form = look[1]
+			person = DragonPose.create(look)
 		else:
 			view = ObjectDB.create(str(look)) as Enemy
 			view.setup({})
@@ -100,9 +98,7 @@ class Stop extends Entity:
 	func _draw() -> void:
 		if not GameState.is_unlocked(id):
 			return
-		var r := GameState.record(id)
-		var done: bool = r.get("normal", false) or r.get("secret", false)
-		if done:
+		if not GameState.record(id).is_empty():
 			spr("checkpoint_on", Vector2(0, -2))
 		else:
 			spr("button_up" if int(t * 3.0) % 2 == 0 else "button_down")
@@ -119,7 +115,7 @@ func _ready() -> void:
 			_put(e, Tiles.cell_center(o["x"], o["y"]))
 			e.setup(o)
 			e.sync()
-	for lv: Dictionary in GameState.campaign:
+	for lv: Dictionary in GameState.campaign + GameState.flights:
 		var s := Stop.new()
 		s.id = lv["id"]
 		_put(s, Tiles.cell_center(lv["node"][0], lv["node"][1]))
@@ -128,6 +124,8 @@ func _ready() -> void:
 		for k: Array in [["next", "path", "normal"], ["secret_next", "secret_path", "secret"]]:
 			if str(lv.get(k[0], "")) != "" and GameState.record(lv["id"]).get(k[2], false):
 				_edges.append({"a": lv["id"], "b": lv[k[0]], "cells": lv[k[1]]})
+	for fl: Dictionary in GameState.flights:                 # always open
+		_edges.append({"a": fl["id"], "b": fl["next"], "cells": fl["path"]})
 	_hero = Walker.new()
 	_hero.pose.who = GameState.hero
 	var at: Array = GameState.entry(GameState.map_at).get("node", [0, 0])
@@ -350,6 +348,11 @@ func _draw_front() -> void:
 		UI.center(f, e["title"], Vector2(213, 186), UI.GOLD)
 		if r.is_empty():
 			UI.center(f, str(e.get("blurb", "")), Vector2(213, 200), UI.SKY)
+		elif GameState.is_flight(e["id"]):
+			UI.text(f, "BEST %s" % UI.time_text(r["time"]), Vector2(76, 200))
+			UI.right(f, "SCORE %d" % r["score"], Vector2(350, 200))
+			UI.text(f, "COINS %d" % r["coins"], Vector2(76, 215))
+			UI.right(f, "FEWEST HITS %d" % r["hits"], Vector2(350, 215), UI.GREEN if int(r["hits"]) == 0 else UI.WHITE)
 		else:
 			UI.text(f, "BEST %s" % UI.time_text(r["time"]), Vector2(76, 200))
 			UI.right(f, "COINS %d/%d" % [r["coins"], r.get("coins_total", 0)], Vector2(350, 200))
@@ -361,12 +364,13 @@ func _draw_front() -> void:
 			if str(e.get("secret_next", "")) != "":
 				UI.right(f, "SECRET EXIT %s" % ("✓" if r["secret"] else "?"), Vector2(350, 215), UI.PINK if r["secret"] else UI.DIM)
 		if int(_t * 2.0) % 3 != 0:
-			UI.center(f, "JUMP TO ENTER", Vector2(213, 166), UI.WHITE)
+			UI.center(f, "JUMP TO FLY" if GameState.is_flight(e["id"]) else "JUMP TO ENTER", Vector2(213, 166), UI.WHITE)
 	elif not _patrols.is_empty() and not _busy:
 		UI.center(f, "JUMP OVER THE ENEMY, OR TOUCH IT TO FIGHT", Vector2(213, 222), UI.WHITE)
 	f.draw_rect(Rect2(0, 0, 426, 18), Color.BLACK)
 	Sprites.draw_icon(f, GameState.hero + "_default_head_1", Rect2(6, 0, 18, 17))
-	UI.text(f, "×%d" % GameState.lives, Vector2(27, 5))
+	if GameState.rule("lives"):
+		UI.text(f, "×%d" % GameState.lives, Vector2(27, 5))
 	Sprites.draw_icon(f, "relic_0", Rect2(62, 3, 12, 12))
 	UI.text(f, "%d/%d" % [GameState.total_relics(), GameState.campaign.size() * 3], Vector2(78, 5))
 	if GameState.stash != "":

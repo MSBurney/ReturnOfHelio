@@ -52,6 +52,7 @@ func _ready() -> void:
 	add_child(_world)
 	terrain = Terrain.new()
 	terrain.show_empty = true
+	terrain.ledges = true
 	_world.add_child(terrain)
 	camera = Camera2D.new()
 	_world.add_child(camera)

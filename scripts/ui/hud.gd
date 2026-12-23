@@ -68,7 +68,7 @@ func _hero(p: Player, y: float) -> void:
 	if p.player_id == 1:
 		if level.playtest:
 			UI.text(self, "TEST", Vector2(x, y + 1), UI.GREEN)
-		else:
+		elif GameState.rule("lives"):
 			UI.text(self, "×%d" % GameState.lives, Vector2(x, y + 1))
 		x += 28
 	for boost: Array in [[p.star_time, 9.0, UI.GOLD], [p.speed_time, 12.0, UI.PINK]]:
@@ -78,7 +78,7 @@ func _hero(p: Player, y: float) -> void:
 			x += 36
 	if p.in_water and p.sink > 0.0 and p.form != "phocid":
 		var s := IsoUtils.world_to_screen(p.world_pos) - level.camera.position + UI.SCREEN * 0.5
-		var left := 1.0 - p.sink / Player.SINK_TIME
+		var left := 1.0 - p.sink / float(GameState.rule("breath"))
 		draw_rect(Rect2(s.x - 11, s.y + 5, 22, 4), Color.BLACK)
 		draw_rect(Rect2(s.x - 10, s.y + 6, 20 * left, 2), UI.SKY if left > 0.35 else UI.PINK)
 

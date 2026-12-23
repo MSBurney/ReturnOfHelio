@@ -64,6 +64,10 @@ Between levels you walk around a small world map. Enemies patrol its paths, and 
 | 2026-12-23 | Fixed unintended level skips, menus racing with an analogue stick, and the missing landing shadow over gaps. |
 | 2026-12-23 | Two more battles, so every stretch of the world map has one. Units now gain levels. |
 | 2026-12-23 | Compared the game with the design documents and added what was missing most: air dash, co-op band and slingshot, story opening with Lien, angels and demons in battles, ice blocks, extra lives for coins. Also hidden things showing through walls, and quick switching between party members. |
+| 2026-12-23 | Gave the new moves a place in the levels, wrote an ending that matches the opening, added difficulty for the platforming, gave the battle dragons their own look, and moved the automated tests into the project. |
+| 2026-12-23 | Pickups now fly to the hero and punches reach farther and aim. First flying level, *Omoa Skies*, built as an experiment. |
+| 2026-12-23 | Punches reworked after playing: the hero no longer turns toward the enemy, instead the fists grow and lean toward it. |
+| 2026-12-23 | Version 0.3.0. Salt, nightweed and shading show heights. *Omoa Skies* became the beginning of the game and a stop on the world map. The storm scene is gone. A script builds a Windows version to hand out. |
 
 ---
 
@@ -71,18 +75,65 @@ Between levels you walk around a small world map. Enemies patrol its paths, and 
 
 ### Levels
 
-Four levels, 18 rooms, three relics per level (12 in total).
+Four levels, 19 rooms, three relics per level (12 in total).
 
 | Level | Rooms | Main idea | Normal exit leads to | Secret exit leads to |
 |---|---|---|---|---|
 | Higuera Hills | Checker Meadow, Old Burrow, Serpent Hollow, Windmill Rise | Teaches jumping, homing, swimming and keys | Copperline Mine | Frostbell Peaks |
 | Copperline Mine | Station Yard, Flooded Cut, The Long Rail, Deep Works, Lift Shaft, Crystal Vault | Minecart ride, conveyors, crushers, Metalsaur | Frostbell Peaks | Tempura Keep |
-| Frostbell Peaks | Frostbell Slopes, Echo Grotto, Frostbell Tower, Hearth Room | Ice, swimming as Phocid, updraft fans | Tempura Keep | none |
+| Frostbell Peaks | Frostbell Slopes, Echo Grotto, The Ice House, Frostbell Tower, Hearth Room | Ice, swimming as Phocid, updraft fans | Tempura Keep | none |
 | Tempura Keep | Burning Gate, Grinding Halls, Sun Tower, Throne of Ribbit | Hazards, then the boss King Ribbit | Ending and credits | none |
+
+### Where the newer moves are used
+
+All of these are extras. No relic, key or exit needs them.
+
+| Move | Place |
+|---|---|
+| Air dash | Checker Meadow: a treasure isle south of the start, with a spring back. Burning Gate: a gap beside the flames, as a faster way past them |
+| Slingshot (two players) | One bolted crate per level: Checker Meadow (with a sign), Station Yard, Frostbell Slopes, Burning Gate |
+| Ice blocks | The Ice House, a side room off Echo Grotto: freeze an enemy and push it onto a switch that springs back |
+| Dash Dust | Frostbell Slopes, just before the ice run |
+| Time Stone (turns you back to normal) | Deep Works, next to the locked door, for those who are still Metalsaur |
+
+### Difficulty
+
+New Game asks for Easy, Normal or Hard, for levels and battles alike. Both can be changed separately under *Options > Difficulty*, at any time.
+
+| | Hearts | Lives | Falling | Safe time after a hit | Breath under water |
+|---|---|---|---|---|---|
+| Easy | 5 | Endless | Does not hurt | 2.0 s | 4.0 s |
+| Normal (as before) | 3 | 5 | Costs a heart | 1.1 s | 2.0 s |
+| Hard | 2 | 5 | Costs a heart | 0.8 s | 1.5 s |
+
+There is also *No Damage in Levels*, and "Try Again on Easy" after a game over. The levels themselves are the same on every setting.
+
+### Showing how high things are
+
+Heights are hard to judge in this view, so the world itself shows them. The idea behind it: the water of Yaqar is disappearing.
+
+![Purple nightweed on a cliff that is too high, white salt on a ledge that can be reached](images/heights.png)
+
+- **White salt** lies on ledges a double jump can reach. The water left it when it sank.
+- **Dark purple nightweed**, Tempura's creeper, grows on cliffs that are too high.
+- Both compare a ledge with the ground in front of it, also across a gap of up to 3 cells. Nobody has to place them: `scripts/level/terrain.gd` works them out, in the level editor too. For the Serpent, which jumps 4 blocks, higher ledges turn white.
+- **Light and shade:** ground below the heroes gets darker, ground above them lighter, in colors that fit each theme (`shade` and `light` in `scripts/level/themes.gd`). It follows landings, not jumps, and can be turned off under *Options > Shade by Height*.
+- **Flying levels:** nightweed rings everything that is too tall to fly over, and low land lies in the shade.
+
+The test `checks ledges` really jumps at ledges of every height, with every kind of jump, from ground, from water and across gaps, and compares the result with the color. Run it after changing jumps.
+
+### Collecting and hitting are generous on purpose
+
+Judging distance is hard in this view, so the game helps:
+
+- **Magnet:** every pickup flies to a hero within about 3 cells, like the lightning shield in *Sonic 3*. It does not work through walls or gates, and keys and relics must be on about the same level as the hero. Hearts wait until one is needed. Form orbs are left out, because changing form by accident can be a nuisance.
+- **Punches** never turn the hero. The fist reaches almost 3 cells by itself. If the hero is already facing roughly toward an enemy (within 45 degrees to either side), the fist is drawn to it: up to almost 4 cells far and at most 30 degrees sideways. Enemies come before crates. A flying fist is drawn about half again as big as a resting hand, its hit area is larger still, and it hits everything it touches on its way. Punches do not go through walls. Fire and ice shots aim within the same angle, also without turning the hero. The numbers are the `PUNCH_*`, `FIST_SIZE` and `SHOT_CONE` constants in `scripts/player/player.gd`.
+
+It was checked by calculation that the magnet opens nothing that was locked before.
 
 ### Moves
 
-Jump, double jump, homing attack, stomp, three-hit punch combo, charged blast, dash, and one air dash per jump. Helio has three hearts and five lives, and rooms have checkpoints. Every 100 coins give an extra life; the count carries over between levels.
+Jump, double jump, homing attack, stomp, three-hit punch combo, charged blast, dash, and one air dash per jump. Hearts and lives depend on the difficulty, and rooms have checkpoints. Every 100 coins give an extra life; the count carries over between levels.
 
 ### Forms and power-ups
 
@@ -94,6 +145,7 @@ Jump, double jump, homing attack, stomp, three-hit punch combo, charged blast, d
 | Metalsaur | Spike-proof, dash smashes cracked rock, but it is slow and sinks |
 | Rock Dust | Short invincibility |
 | Dash Dust | Short speed boost |
+| Time Stone | Turns you back to normal |
 
 ### Enemies
 
@@ -101,7 +153,7 @@ Nibbler, Hopper, Buzzfly, Spitter, Spikeback and Shield Knight, plus the boss **
 
 ### Ice blocks
 
-Phocid's ice turns most enemies into a block of ice for 7 seconds. The first hit freezes without hurting. A block can be pushed and stood on, holds down floor switches, and floats on water level with the shore. It melts on lava, and an enemy that thaws in water is defeated. Punches, dashes and fire shatter it. Jumping off a block never gets you higher than jumping from the ground. No level needs ice blocks yet.
+Phocid's ice turns most enemies into a block of ice for 7 seconds. The first hit freezes without hurting. A block can be pushed and stood on, holds down floor switches, and floats on water level with the shore. It melts on lava, and an enemy that thaws in water is defeated. Punches, dashes and fire shatter it. Jumping off a block never gets you higher than jumping from the ground.
 
 ### Seeing through walls
 
@@ -111,10 +163,12 @@ What shows, and in which color, is the `REVEAL` table in `scripts/level/object_d
 
 ### Story scenes
 
-- **Opening** (New Game): Lien is caught by three crooks in a storm, and Helio and Anigi hear the call for help.
+- **Prologue** (New Game): Lien finds another dry river, with only salt left where the water was, and sets off for Fort Omoa. The flight follows, then Lien's capture (`omoa_solo` or `omoa_duo`).
+- **Opening:** Helio and Anigi hear the call for help and give chase.
 - **Rescue** (after the first level): Lien is freed and joins as a small ball of light that follows the players and flies ahead to a form orb that is near. Lien is a companion only and cannot fight.
+- **Ending** (after King Ribbit): he gives back the water he drank. Lord Tempura appears and demands Lien, who drives him off. He says he already has the other four Godai, and the rivers flow again. Tempura is not defeated, so he stays the villain for later worlds.
 
-Both can be skipped. Text and staging are in `data/story.json`. The wording is a first draft based on Part 6 of the GDD.
+All can be skipped. Text and staging are in `data/story.json`. The wording is a first draft based on Part 6 of the GDD.
 
 ### Everything else
 
@@ -123,6 +177,9 @@ Both can be skipped. Text and staging are in `data/story.json`. The wording is a
 - **Level editor** with playtesting, a problem checker and share codes.
 - **Room map, options, key rebinding**, results screen, game over screen, credits.
 - **Secret character:** Tiera Vulpes, a white fox, unlocked with a code on the title screen. She plays exactly like Helio.
+
+- **Bolted crates** break only when a hero is shot into them by the slingshot.
+- **Switches that spring back** (*Only while held* in the editor) stay down only under a hero or a frozen enemy.
 
 ### Movement and level rules
 
@@ -136,7 +193,7 @@ Treat these as promises to the level designer. Check them again after any change
 | Widest gap to ask for | 5 cells |
 | What a running double jump can really cross | about 8 cells |
 | The same with an air dash | about 11 cells |
-| Co-op slingshot with a double jump | about 11 to 12 cells |
+| Co-op slingshot with a double jump | about 11 to 12 cells, but it starts so far behind the edge that it crosses no more than a normal jump |
 
 - **Use height, not gaps, to keep players out of somewhere.** The air dash adds distance but no height.
 - The air dash and the slingshot were checked by calculation against all four levels: they open no exit, key or door that was locked before. The slingshot uses up the air dash, because the two together would have reached a secret exit.
@@ -147,6 +204,21 @@ Treat these as promises to the level designer. Check them again after any change
 ### Intentional shortcut: do not "fix" it
 
 In Tempura Keep's first room, Burning Gate, a ledge with a hidden door (cell 31, 14) can be reached with ordinary jumps. The door leads to the key in Grinding Halls without using the switch. **This is a deliberate secret, and the decision is to keep it.**
+
+---
+
+### Omoa Skies: the first Lien level
+
+A new game begins with it, and afterwards it is a stop on the world map, south-west of Higuera Hills, where it can be flown again for a better score. Best time, score, coins and fewest hits are saved, and its coins count toward extra lives.
+
+![Omoa Skies](images/omoa_skies.png)
+
+- **What it is:** an isometric shoot-em-up at one flight height, about two minutes long: islands, then Fort Omoa with its cannons, then the boss Buzzlebub, who flees when beaten. It ends with Lien's capture, following the story draft.
+- **Controls:** hold Attack to shoot, Dash to dodge, Jump for a big wave when the blue bar is full. Shots lean toward targets.
+- **Players:** Lien, and in co-op Happyday, who turns out to be a traitor. A fallen partner returns after four seconds. Alone, Happyday appears only at the end. Pitlio is not in it.
+- **Difficulty** follows *Options > Difficulty > Levels*. Falling means starting again from the section or the boss, and costs no lives.
+- **Where it is:** `scripts/flight`, `data/flights/omoa_skies.json`, and the scenes `omoa_solo` and `omoa_duo` in `data/story.json`.
+- **State:** the owner played it and decided to keep the isometric view. Automated pilots finish it on every setting. The first time it can be skipped from the pause menu or after a fall, so nobody gets stuck at the very beginning.
 
 ---
 
@@ -190,7 +262,7 @@ Once a path opens on the world map, an enemy patrols it. The player can jump ove
 
 ### Help for beginners
 
-- Easy, Normal and Hard under *Options > Battles*. Normal is the default.
+- Easy, Normal and Hard, chosen at New Game or under *Options > Difficulty > Battles*. Normal is the default.
 - A hint button, unlimited undo, cells colored by danger, and a retry of the last turn after a defeat.
 - Losing or retreating costs nothing.
 
@@ -222,9 +294,21 @@ By simulated players of different skill, not by people. Tunnel Brawl and Frozen 
 | Release on itch.io first, then grow the game over time | Decided | Get something playable out early |
 | Four full levels rather than 13 short ones | Decided | Long, connected levels suit the exploration idea |
 | Free movement in all directions | Decided | Feels better than diagonal-only movement |
+| **Lien levels are shoot-em-ups between worlds.** You fly Lien's dragon form like a spaceship and survive to the end. There are only a few, and they can be replayed from the world map | Decided | They are the transitions between worlds |
+| **Isometric view for them.** It began as an experiment; after playing it the owner decided to keep it | Decided | See *Omoa Skies* in section 4 and [LIEN_LEVELS_ANALYSIS.md](LIEN_LEVELS_ANALYSIS.md) |
+| Omoa Skies is part of the game, on the world map | Decided | The flying works well |
+| A new game begins with Omoa Skies, and its first flight can be skipped | Working choice | It follows the story draft and replaces a second version of Lien's capture. Skipping keeps people who dislike shooters from getting stuck |
+| Heights are shown by white edges (reachable) and dark purple ones (not), as part of the scenery | Decided | The owner found heights hard to read. Salt and nightweed as the explanation are a working choice |
+| The demo contains everything built so far. Tiera Vulpes stays a secret | Decided | No "test" entries on the title screen; nothing given to players mentions her, except the hint in the end credits |
+| All pickups are magnetic, and punches are generous: big fists that lean toward an enemy the hero already faces | Decided | Precision is hard in an isometric view. A first version turned the hero toward the enemy; the owner rejected that, so the hero must never turn by itself |
+| Form orbs are not magnetic | Working choice | Changing form by accident can be a nuisance |
+| Buzzlebub is the boss of Omoa Skies and flees | Working choice | The story draft has him later on, so he had to get away |
+| **Happyday and Pitlio are player 2 characters, in co-op only.** They fool Lien, betray her and lead her to capture. They exist in a few levels and then never again | Decided | Part of the story. The GDD gives this role to Happyday alone; this decision replaces it |
+| Some characters can be played only in certain levels | Decided | As in *Shrek 2* on GameCube and PS2 |
+| Work toward a version that can be handed out; nothing is published yet | Decided | Replaces "no release work yet" |
 | Special stages are parked | Decided | Not now; may return later |
 | Battles are turn-based, a full tactical RPG mode | Decided | Chosen over short action fights |
-| Story is not a priority for the vertical slice | Decided | Gameplay comes first. A short opening was added on 2026-12-23 at the owner's request; more is not planned for the slice |
+| Story is not a priority for the vertical slice | Decided | Gameplay comes first. A short opening and a matching ending were added on 2026-12-23 at the owner's request |
 | Important hidden things must show through walls, without spoiling the graphics | Decided | Players lost track of doors, enemies and themselves |
 | Shoulder buttons and extra keys switch between party members in battles | Decided | Quicker than moving the cursor |
 | Beginner-friendly battles | Decided | See section 5 |
@@ -236,7 +320,10 @@ By simulated players of different skill, not by people. Tunnel Brawl and Frozen 
 | Helio fights alongside Anigi | Decided (part of the approved plan) | The GDD has Anigi commanding only dragons |
 | Units level up, up to level 5 | Working choice | Gives battles a lasting reward |
 | Different goals per battle | Working choice | Keeps three battles from feeling the same |
-| Lien joins after the first level and only accompanies the players | Working choice | The GDD hints at levels with Lien but never says how they play |
+| In the platforming levels Lien only accompanies the players, from the second level on | Working choice | Lien's own levels are separate, see above |
+| Difficulty is asked at New Game and starts on Normal | Working choice | Normal is the game as it was; Easy is for people new to platformers |
+| Extras may need the newer moves; relics, keys and exits never do | Working choice | Nobody gets stuck, and one player can still find everything that counts |
+| Lord Tempura survives the ending | Working choice | He is needed later in the story |
 | The slingshot uses up the air dash | Working choice | Prevents level skips |
 
 ---
@@ -250,11 +337,15 @@ Godot 4.8, typed GDScript, Compatibility renderer, 426 x 240 pixels scaled up.
 | `scripts/core` | Saving, audio, input, transitions, base `Entity` class, character drawing |
 | `scripts/player`, `enemies`, `objects` | Everything that lives in a level |
 | `scripts/level` | Running a level, drawing terrain, file format, themes, object catalog |
+| `scripts/flight` | The flying level |
 | `scripts/tactics` | Battles |
 | `scripts/editor`, `scripts/ui`, `scripts/fx` | Level editor, menus and world map, effects |
-| `data` | Levels, world map, campaign order, battles, story scenes (all JSON) |
+| `data` | Levels, world map, campaign order, battles, flying levels, story scenes (all JSON) |
 | `assets` | Images and sound |
 | `tools` | Python scripts that generate art, audio and the four levels |
+| `tests` | Automated tests; `tests/README.md` explains them |
+| `build` | Finished versions made by `tools/release.py`. Not in Git |
+| `references` | Concept art and sprites from an earlier game, for looking at. Not used by the game and not exported |
 
 Always loaded: `GameState` (progress, settings, changing scenes), `AudioManager`, `InputManager`, `TransitionManager`.
 
@@ -273,10 +364,15 @@ Always loaded: `GameState` (progress, settings, changing scenes), `AudioManager`
 | To change | Go to |
 |---|---|
 | Jump, speed, homing, dash | Constants at the top of `scripts/player/player.gd` |
-| Level order, secret exits, map paths | `data/campaign.json` |
+| Level order, secret exits, map paths, flying levels on the map | `data/campaign.json`, written by `tools/levels/build.py` |
+| How salt and nightweed look, where they grow | `ledge_face()` and `ledge_edge()` in `tools/art/gen_terrain.py`; `_growth()` in `scripts/level/terrain.gd` |
 | A battle's map, units, place or goal | `data/battles.json` |
 | Story scenes and their text | `data/story.json`, shown by `scripts/ui/story_scene.gd` |
+| Difficulty of the levels | `DIFFICULTY` in `scripts/core/game_state.gd` |
+| How the battle dragons look | `dragons()` in `tools/art/gen_sprites.py`, posed by `scripts/player/dragon_pose.gd` |
 | What shows through walls | `REVEAL` in `scripts/level/object_db.gd`, `shaders/entity.gdshader` |
+| Magnet reach | Constants at the top of `scripts/objects/pickup.gd` |
+| A flying level: enemies, land, text | `data/flights/omoa_skies.json`; its format is explained at the top of `scripts/flight/flight.gd` |
 | Unit stats, experience, difficulty | Top of `scripts/tactics/tactics_board.gd` |
 | A new object or enemy | A script extending `Entity` or `Enemy`, plus an entry in `object_db.gd` |
 | Room themes and their music | `scripts/level/themes.gd` |
@@ -289,10 +385,14 @@ Always loaded: `GameState` (progress, settings, changing scenes), `AudioManager`
 ### Traps
 
 1. **The generators overwrite their output.** `tools/levels/build.py` rewrites all four campaign levels, the world map and `campaign.json`, including edits made in the level editor. The art scripts do the same to images. Before running one, check whether the files were edited by hand. As of this writing, the sprite and level generators reproduce the shipped files exactly.
-2. **Testing can overwrite your save.** The save is `user://progress.json`, chosen by the project name. For automated tests, copy the project and change `config/name` in the copy's `project.godot`.
+2. **Testing can overwrite your save.** The save is `user://progress.json`, chosen by the project name. `tests/run.py` avoids this by working on a renamed copy. Do the same for tests of your own.
 3. **The fox is called `vixen` in code, sprites and saves.** Do not rename it, or existing saves lose her.
 4. **Do not follow file paths or class names from the GDD.** Things like `IsoEntity`, `level_loader.gd` and `GameManager` are gone.
 5. **`isometric_platformer_prototype/` and `resources/`** are empty leftovers.
+
+### Tests
+
+`python tests/run.py --quick` (on Windows perhaps `py` instead of `python`) takes under a minute and catches most breakage: scripts that do not compile, changed jump heights, levels that can no longer be finished, locks that can be skipped. Run it before every commit. Without `--quick` it is more thorough, and `--screens` adds the menus, stories and battles. **A level change needs no extra work:** the routes for the bots are planned anew on every run, but from `tools/levels/build.py`, so they do not know about edits made in the level editor.
 
 ### Suggested habits for two people
 
@@ -333,17 +433,28 @@ These are suggestions, not yet agreed.
 
 The world of Yaqar is losing its water. The demon Lord Tempura wants to control what is left. Five elemental beings, the Godai, keep the balance; the water one, Lien, is young and has run away to stop him. **Helio**, a cocky treasure-loving dragon, and **Anigi**, a dragon priestess who leads the dragon armies, rescue Lien and travel to free the others. The tone is dark fantasy with humor.
 
-**Only the beginning is in the game:** the opening, the rescue of Lien, and the first angels and demons in battles. Lord Tempura and the other Godai do not appear. The demo's own ending (King Ribbit has swallowed the last Sun Shard) is a placeholder. The dragons in battles use Helio's form sprites.
+**A newer story draft** is in `references/Documents` (*Return of Helio - Story Draft.pdf*, with a database of the Godai). The game does not follow it everywhere yet:
+
+| Story draft | Game today |
+|---|---|
+| Starts with *Omoa Skies*, where Lien is captured at Fort Omoa | The same |
+| Helio's first level is Fort Omoa, where Lien is rescued | The first level is Higuera Hills, and Lien is rescued after it |
+| Lien also has a human form | Lien is a dragon or a small ball of light |
+| Regions can be played in any order, with Space Gates between them guarded by Witches | One path with secret exits |
+| Certain levels have playable characters of their own | Only *Omoa Skies* does |
+
+**Only the beginning is in the game:** the opening, the rescue of Lien, the first angels and demons in battles, and an ending in which Lord Tempura shows himself. The other Godai are only mentioned. The battle dragons follow the concept art: Fire is modelled on Seraph, Ice on Wyvern, Stone on Hydrone and Wind on Yacuwawa.
 
 ### In the design documents but not in the game
 
 | Area | Missing |
 |---|---|
-| **Lien levels** | Part 6 mentions levels played with Lien and other partners, such as Happyday and Pitlio. **How they play is not described anywhere we can read, so the owners need to say.** |
+| **Lien levels** | One exists. Missing: Pitlio, the levels between later worlds |
+| Playable characters | Characters who belong to certain levels, beyond Omoa Skies |
 | Moves and co-op | Camera zoom in co-op; fire and ice bursts when dashing as Burning Bush or Phocid |
-| Pickups | Silver coins, gems and anything to spend them on. **Dash Dust and the plain form orb (the GDD's Time Stone, which turns you back to normal) work, but no level contains them.** |
-| Comfort options | Difficulty and invincibility for the platforming, colorblind and high-contrast modes, HUD size, aim assist |
-| Story | Tempura in person, the other Godai, scenes between later levels, a real ending, 35 lore collectibles |
+| Pickups | Silver coins, gems and anything to spend them on. |
+| Comfort options | Colorblind and high-contrast modes, HUD size, aim assist |
+| Story | Fighting Tempura, the other Godai, scenes between later levels, 35 lore collectibles |
 | Battles | The other angels (Seraph, Throne) and demons (Pride, Greed, Envy, Gluttony, Lust), charm, the Wind Dragon's push, larger maps, a healer on the player's side |
 | Size of the game | 4 of 117 planned levels, 1 of about 10 bosses, 6 of 27 or more enemy types |
 | Around the game | Ambient sounds, speedrun mode, leaderboards, achievements |
@@ -360,7 +471,15 @@ The world of Yaqar is losing its water. The demon Lord Tempura wants to control 
 - [x] World map, secret exits, saving
 - [x] All core moves, including the air dash, and four forms with ice blocks
 - [x] A battle on every stretch of the map, with lasting progress
-- [x] Difficulty choice and help for battles
+- [x] Difficulty choice for levels and battles, and help in battles
+- [x] Places in the levels for the air dash, slingshot, ice blocks, Dash Dust and Time Stone
+- [x] An ending that closes the story begun in the opening
+- [x] Battle dragons with a look of their own
+- [x] Automated tests in the project
+- [x] Magnetic pickups and aimed punches
+- [x] A flying level that opens the game and can be replayed from the world map
+- [x] Heights shown by the scenery
+- [x] A Windows version to hand out (`python tools/release.py`)
 - [x] Co-op with a visible band and a slingshot
 - [x] A short opening, and Lien joining after the first level
 - [x] First angels and demons in battles
@@ -374,24 +493,19 @@ The world of Yaqar is losing its water. The demon Lord Tempura wants to control 
 
 - [ ] **Played from start to finish by people who did not make it.** This matters most: difficulty and fun have hardly been judged by humans.
 - [ ] Tunnel Brawl, Frozen Stand and leveling played by a person
-- [ ] The additions of 2026-12-23 tried by people: air dash, slingshot (two players), ice blocks, story scenes, seeing through walls
-- [ ] An ending that closes the story begun in the opening. The current one is still about the Sun Shard.
-- [ ] A place in the levels that makes use of ice blocks, the slingshot and the air dash, so that players discover them
-- [ ] Dash Dust and the plain form orb placed in a level, or left out on purpose
-- [ ] Difficulty help for the platforming, like the one battles have
-- [ ] A decision on Lien levels: part of the slice or not?
+- [ ] The additions of 2026-12-23 tried by people: air dash, slingshot (two players), ice blocks, story scenes, seeing through walls, Easy and Hard, the new spots in the levels
+- [ ] Omoa Skies as the very first thing a new player sees: does it work as a beginning? Also played by two people
+- [ ] Salt, nightweed and shading judged by someone who does not know what they mean
 - [ ] A physical gamepad tried in menus, levels and battles
 - [ ] Music and sound judged by ear
 - [ ] Web version tried in Firefox, Safari and Chrome, and on a slower computer
-- [ ] A proper look for the battle dragons, so they do not all look like Helio
-- [ ] itch.io page: description, screenshots, cover image
-- [ ] Automated tests moved into the project. They currently exist only outside it, so the other person cannot run them.
+- [ ] itch.io page: description, screenshots, cover image. On hold until the prototype is ready for release
 
 ### Suggested order
 
 1. Both of you play the whole thing once and write down what annoys you.
 2. Fix those things.
-3. Give the new moves a place in the levels, and match the ending to the opening.
+3. Give the Windows version to a few people who have never seen the game, and watch them play the first ten minutes.
 4. Upload to itch.io as a private page and let a few people try it.
 5. Then decide whether to deepen the battles or add levels.
 
@@ -403,5 +517,5 @@ Special stages, the remaining angels and demons, more worlds and bosses, lore co
 
 - Is the definition above the right finish line?
 - Are the battles a side activity, or should they become half the game?
-- How closely should the slice follow the story in Part 6? The opening and the rescue of Lien now follow it; the ending does not.
+- Should the first Helio level become Fort Omoa, as in the story draft, or does the draft adapt to Higuera Hills?
 - Will campaign levels be maintained in the editor or in `build.py` from now on?

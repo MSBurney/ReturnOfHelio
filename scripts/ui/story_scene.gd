@@ -5,27 +5,41 @@ extends Node2D
 ## boxes. Jump goes on, Escape or Start skips the lot. GameState.play_story() starts one.
 ##
 ## A scene is a list of shots. Each has a room ("map": space = open sky, . grass, = path, w water,
-## digits = ground that many blocks high), "actors", and "steps" that run one after the other:
+## d dry river bed, digits = ground that many blocks high), "actors", and "steps" that run one after the other:
 ##   say + text | move + to, z, time | face + to | show + look, at, z | hide | cheer | punch + to
-##   burst | sfx | shake | flash | wait.     "with": true lets the next step start at once.
+##   burst | sfx | shake | flash | music | flood (the river bed fills up) | wait.     "with": true lets the next step start at once.
 
 const FILE := "res://data/story.json"
-const NAMES := {"anigi": "Anigi", "lien": "Lien", "gaunt": "Gaunt", "grapple": "Grapple"}
+const NAMES := {"anigi": "Anigi", "lien": "Lien", "gaunt": "Gaunt", "grapple": "Grapple", "ribbit": "King Ribbit", "tempura": "Lord Tempura", "happyday": "Happyday"}
 const TEXT_SPEED := 45.0           ## letters per second
 
 class Actor extends Entity:
 	var look := ""
 	var pose: HeroPose = null
+	var frog: KingRibbit = null        ## borrowed for its pose, never added to the scene
 	var face := Vector2(1, 1)
 	var anim := "idle"
+	var dragon: LienDragon = null
 	var t := 0.0
 
 	func dress(what: String) -> void:
 		look = what
 		pose = null
+		anim = "idle"
 		if what == "hero" or what == "anigi":
 			pose = HeroPose.new()
 			pose.who = GameState.hero if what == "hero" else what
+		if what == "dragon":
+			dragon = LienDragon.new()
+		if what.begins_with("ribbit") and frog == null:
+			frog = ObjectDB.create("boss") as KingRibbit
+			frog.setup({})
+		if frog:
+			frog.s = {"ribbit_dizzy": KingRibbit.S.STUN, "ribbit_leap": KingRibbit.S.LEAP}.get(what, KingRibbit.S.THINK)
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_PREDELETE and is_instance_valid(frog):
+			frog.free()
 
 	func _process(delta: float) -> void:
 		t += delta
@@ -33,6 +47,8 @@ class Actor extends Entity:
 			pose.time = t
 			pose.stride += delta * 20.0
 			pose.punch[1] = move_toward(pose.punch[1], 0.0, delta * 4.0)
+		if dragon:
+			dragon.follow(Vector2(world_pos.x, world_pos.y), -face.normalized() * 11.0, delta)
 		sync()
 
 	func _draw() -> void:
@@ -56,6 +72,39 @@ class Actor extends Entity:
 				if look == "happyday_loot":
 					spr("lien_%d" % (int(t * 8.0) % 4), at + Vector2(0, 21))
 					spr("cage", at + Vector2(0, 34))
+			"dragon":
+				draw_set_transform(Vector2(0, bob - 8))
+				dragon.draw(self, world_pos, Puppet.facing(face))
+				draw_set_transform(Vector2.ZERO)
+			"blimp", "blimp_empty":                 # Happyday from any side, with her crew or with the two of them in hiding
+				var d := Puppet.facing(face)
+				spr("happyday_%d" % d, Vector2(0, bob))
+				if look == "blimp":
+					for i in 2:
+						var s := Puppet.to_screen(Vector3(-6 if i == 0 else 6, 3, 23), d)
+						Sprites.draw(self, "%s_%s_%d" % ["gaunt" if i == 0 else "grapple", "blink" if fmod(t + i * 1.3, 3.0) > 2.85 else "head", d], Vector2(s.x, s.y + bob).round(), ctx())
+			"portal":
+				var k := minf(t * 2.0, 1.0)
+				Sprites.draw(self, "portal_%d" % (int(t * 9.0) % 3), Vector2.ZERO, ctx(), Vector2(k, k))
+			"ribbit", "ribbit_dizzy", "ribbit_leap":
+				Sprites.draw(self, "shadow_xl", Vector2.ZERO, Sprites.ctx(world_pos.z, depth(), Sprites.Fx.SHADOW))
+				frog.clock = t
+				frog.puppet.clear()
+				frog.pose()
+				frog.puppet.draw(self, Puppet.facing(face), ctx())
+				if look == "ribbit_dizzy":
+					for i in 4:
+						var a := t * 5.0 + TAU * i / 4.0
+						spr("dizzy", Vector2(cos(a) * 18.0, -54.0 + sin(a) * 5.0))
+			"tempura":
+				Sprites.draw(self, "shadow_l", Vector2.ZERO, Sprites.ctx(world_pos.z, depth(), Sprites.Fx.SHADOW))
+				var sway := sin(t * 1.8)
+				var p := Puppet.new()
+				p.add("tempura_body", Vector3(0, 0, 15))
+				p.add("tempura_blink" if fmod(t, 3.6) > 3.45 else "tempura_head", Vector3(sway * 0.6, 3.5, 33.0 + sway), true, 1.0)
+				p.add("tempura_claw", Vector3(-12, 5, 13.0 - sway * 1.5))
+				p.add("tempura_claw", Vector3(12, 5, 13.0 + sway * 1.5))
+				p.draw(self, Puppet.facing(face), ctx())
 			_:
 				Sprites.draw(self, "shadow_m", Vector2.ZERO, Sprites.ctx(world_pos.z, depth(), Sprites.Fx.SHADOW))
 				pose.draw(self, anim, Puppet.facing(face), ctx(), 1.0)
@@ -128,7 +177,7 @@ func _set_stage(shot: Dictionary) -> void:
 			if c.is_valid_int():
 				r.put(x, y, int(c), Tiles.GROUND)
 			elif c != " ":
-				r.put(x, y, 1, {"=": Tiles.PATH, "w": Tiles.WATER}.get(c, Tiles.GROUND))
+				r.put(x, y, 1, {"=": Tiles.PATH, "w": Tiles.WATER, "d": Tiles.MUD}.get(c, Tiles.GROUND))
 	_terrain = Terrain.new()
 	_stage.add_child(_terrain)
 	_terrain.show_room(r, str(shot.get("theme", "grass")))
@@ -176,7 +225,7 @@ func _do(s: Dictionary) -> void:
 		await _say(s["say"], s["text"])
 	elif s.has("move"):
 		await _move(_actors[s["move"]], s)
-	elif s.has("face"):
+	elif s.has("face") and s.has("to"):
 		(_actors[s["face"]] as Actor).face = Vector2(s["to"][0], s["to"][1])
 	elif s.has("show"):
 		_show(s["show"], s)
@@ -200,8 +249,28 @@ func _do(s: Dictionary) -> void:
 		_shake = float(s["shake"]) if GameState.settings["shake"] else 0.0
 	elif s.has("flash"):
 		_bolt = 0.3
+	elif s.has("music"):
+		AudioManager.play_music(s["music"])
+	elif s.has("flood"):
+		await _flood()
 	elif s.has("wait"):
 		await _wait(float(s["wait"]))
+
+## Water runs down the dry river bed, cell by cell from the top of the stage.
+func _flood() -> void:
+	var r := _terrain.room
+	for d in r.w + r.h:
+		var any := false
+		for x in r.w:
+			if r.tile(x, d - x) == Tiles.MUD:
+				_terrain.set_cell(x, d - x, r.height(x, d - x), Tiles.WATER)
+				_effects.splash(_spot([x, d - x]))
+				any = true
+		if any:
+			AudioManager.play_sfx("splash", -6.0)
+			await _wait(0.13)
+			if _over or not is_inside_tree():
+				return
 
 func _move(a: Actor, s: Dictionary) -> void:
 	var from := a.world_pos
@@ -209,7 +278,7 @@ func _move(a: Actor, s: Dictionary) -> void:
 	var time := maxf(float(s.get("time", 1.0)), 0.01)
 	var walks := a.pose != null
 	to.z = from.z if walks else _spot(s["to"], float(s.get("z", 0))).z
-	if walks or a.look.begins_with("happyday"):
+	if a.look != "portal" and not s.get("backwards", false):
 		a.face = Vector2(to.x - from.x, to.y - from.y).normalized()
 	if walks:
 		a.anim = "walk"
@@ -287,6 +356,9 @@ func _portrait(who: String) -> String:
 	match who:
 		"hero": return "%s_default_%s_1" % [GameState.hero, part]
 		"anigi": return "anigi_default_%s_1" % part
+		"happyday": return "happyday_fly_0"
+		"ribbit": return "ribbit_open_1" if talking and int(_t * 7.0) % 2 == 0 else "ribbit_1"
+		"tempura": return "tempura_wink_1" if part == "blink" else "tempura_face_1"
 	return "%s_%s_1" % [who, part]
 
 func _draw_front() -> void:
@@ -308,10 +380,11 @@ func _draw_front() -> void:
 	UI.window(f, box, 1)
 	f.draw_rect(Rect2(36, 168, 46, 46), Color("0000bc"))
 	var n := _portrait(_speaker)
-	var size := Sprites.region(n).size * 2.0
+	var zoom := 1.0 if Sprites.region(n).size.y > 36.0 else 2.0        # the big ones are bosses, and Happyday
+	var size := Sprites.region(n).size * zoom
 	var bob := 1.0 if _shown < _line.length() and int(_t * 10.0) % 2 == 0 else 0.0
 	var art := Rect2(Vector2(59, 192 + bob) - (size * 0.5).round(), size)
-	f.draw_texture_rect_region(Sprites.texture(), art.intersection(Rect2(36, 168, 46, 46)), _cut(n, art, Rect2(36, 168, 46, 46)))
+	f.draw_texture_rect_region(Sprites.texture(), art.intersection(Rect2(36, 168, 46, 46)), _cut(n, art, Rect2(36, 168, 46, 46), zoom))
 	UI.text(f, _name_of(_speaker).to_upper(), Vector2(92, 168), UI.GOLD)
 	var left := int(_shown)
 	var lines := UI.wrap(_line, 290)
@@ -322,6 +395,6 @@ func _draw_front() -> void:
 		UI.text(f, "▼" if UI.font().has_char("▼".unicode_at(0)) else "...", Vector2(380, 209), UI.GOLD)
 
 ## The part of a portrait that falls inside its frame.
-func _cut(n: String, art: Rect2, frame: Rect2) -> Rect2:
+func _cut(n: String, art: Rect2, frame: Rect2, zoom: float) -> Rect2:
 	var seen := art.intersection(frame)
-	return Rect2(Sprites.region(n).position + (seen.position - art.position) * 0.5, seen.size * 0.5)
+	return Rect2(Sprites.region(n).position + (seen.position - art.position) / zoom, seen.size / zoom)

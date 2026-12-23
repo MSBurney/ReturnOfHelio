@@ -5,10 +5,16 @@ var _pose := HeroPose.new()
 
 func build() -> void:
 	dim = 0.85
-	menu([
-		{"label": "Try Again", "act": GameState.replay_level},
-		{"label": "Leave Level", "act": GameState.leave_level},
-	], 130, Vector2(213, 160))
+	var items: Array = [{"label": "Try Again", "act": GameState.replay_level}]
+	if GameState.settings["levels"] != "Easy":
+		items.append({"label": "Try Again on Easy", "act": _easier})
+	items.append({"label": "Leave Level", "act": GameState.leave_level})
+	menu(items, 160, Vector2(213, 160))
+
+func _easier() -> void:
+	GameState.set_setting("levels", "Easy")
+	GameState.save_progress()
+	GameState.replay_level()
 
 func _process(delta: float) -> void:
 	super._process(delta)

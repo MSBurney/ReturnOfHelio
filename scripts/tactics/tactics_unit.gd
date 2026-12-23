@@ -19,9 +19,7 @@ func show_unit(u: TacticsBoard.Unit, look: Variant) -> void:
 	unit = u
 	_t = randf() * 3.0
 	if look is Array:
-		hero = HeroPose.new()
-		hero.who = look[0]
-		hero.form = look[1]
+		hero = DragonPose.create(look)
 	else:
 		model = ObjectDB.create(str(look)) as Enemy
 		model.setup({})

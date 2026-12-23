@@ -1,7 +1,8 @@
 class_name Breakable
 extends Entity
 
-## Solid obstacles that need the right power: cracked rock (Metalsaur), bramble (fire), ice (fire), barrels (anything).
+## Solid obstacles that need the right power: cracked rock (Metalsaur), bramble (fire), ice (fire), barrels (anything),
+## bolted crates (a hero shot off by the co-op band).
 
 var type := "cracked"
 var _shake := 0.0
@@ -49,10 +50,13 @@ func hit(_amount: int, _dir: Vector2, kind: String, source: Entity = null) -> bo
 		"barrel":
 			_break("break", "chip_0")
 			if randf() < 0.75:
-				var c := level.spawn({"t": "coin" if randf() < 0.85 else "heart", "x": props["x"], "y": props["y"]}) as Pickup
-				c.key = ""
-				c.toss()
+				_drop("coin" if randf() < 0.85 else "heart")
 			return true
+		"bolted":
+			if source is Player and (source as Player).sling_time > 0.0:
+				_break("break", "chip_0")
+				_spill(str(prop("holds", "coins")))
+				return true
 		"cracked":
 			if (source is Player and (source as Player).form == "metal") or kind == "crush":
 				_break("break", "chip_0")
@@ -66,9 +70,23 @@ func hit(_amount: int, _dir: Vector2, kind: String, source: Entity = null) -> bo
 		AudioManager.play_sfx("locked", -6.0)
 		if type == "cracked":
 			level.hud.hint("TOO TOUGH! SOMETHING HEAVIER COULD BREAK THIS.")
+		elif type == "bolted":
+			level.hud.hint("TOO TOUGH FOR ONE. TWO HEROES COULD SMASH IT WITH THE STRETCHY BAND!")
 		elif type == "bramble" or type == "iceblock":
 			level.hud.hint("FIRE WOULD CLEAR THIS.")
 	return false
+
+func _drop(what: String) -> void:
+	var c := level.spawn({"t": what, "x": props["x"], "y": props["y"]}) as Pickup
+	c.key = ""
+	c.toss()
+
+## A bolted crate: always a handful of coins, plus what it holds.
+func _spill(what: String) -> void:
+	for i in 12 if what == "coins" else 6:
+		_drop("coin")
+	if what != "coins":
+		_drop(what)
 
 func _break(sound: String, chip: String) -> void:
 	is_box = false
@@ -85,6 +103,6 @@ func _draw() -> void:
 		draw_shadow()
 		spr("deco_barrel", off)
 		return
-	var n: String = {"cracked": "block_cracked", "iceblock": "block_ice"}.get(type, "bramble")
+	var n: String = {"cracked": "block_cracked", "iceblock": "block_ice", "bolted": "block_bolted"}.get(type, "bramble")
 	for i in _tall:
 		spr(n, off + Vector2(0, -16 * i))

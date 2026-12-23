@@ -6,7 +6,7 @@ from multiprocessing import Pool
 from kit import *
 
 def higuera():
-    r=Room('meadow','Checker Meadow',52,30)
+    r=Room('meadow','Checker Meadow',52,38)
     r.fill(2,8,14,4,3).fill(4,4,8,4,5).fill(2,12,14,12,1).fill(11,10,3,2,2)
     r.fill(16,13,4,10,1,WATER).fill(16,17,4,2,1,PATH)
     r.fill(20,4,12,6,3).fill(20,10,12,14,1).fill(28,3,4,2,6); r.ramp(24,13,N,3,1,2)
@@ -15,6 +15,7 @@ def higuera():
     r.fill(50,15,2,7,4); r.tile(36,17,13,2,PATH)
     r.put('start',4,18)
     r.put('sign',8,15,text="WELCOME BACK, HELIO! JUMP, THEN JUMP AGAIN IN THE AIR FOR EXTRA HEIGHT.")
+    r.put('sign',5,13,text="WHITE SALT SHOWS HOW HIGH THE WATER ONCE STOOD. YOU CAN JUMP THERE! PURPLE NIGHTWEED ONLY GROWS OUT OF REACH.")
     r.put('sign',14,15,text="DEEP WATER! YOU CAN SWIM, BUT NOT FOR LONG.")
     r.put('sign',22,20,text="JUMP NEAR AN ENEMY, THEN JUMP AGAIN TO HOME IN ON IT!")
     r.put('sign',48,20,text="SOMETHING HUMS BEHIND THIS DOOR. IT NEEDS A KEY. BURROWS HIDE ALL SORTS OF THINGS...")
@@ -27,6 +28,10 @@ def higuera():
     r.put('checkpoint',38,21); r.put('nibbler',42,15); r.put('nibbler',45,20); r.put('spitter',48,11)
     r.put('spring',42,11,power=2,aim='up'); r.coins(39,17,46,17,4); r.coins(36,11,36,5,4); r.put('hopper',47,7); r.ring(40,7)
     r.put('door',44,5,pair=1,face=S); r.put('door',49,18,pair=3,face=W,locked=True); r.many('tree',(49,4),(39,4),(37,23)); r.put('bush',47,23)
+
+    r.fill(6,32,6,4,1); r.put('sign',12,22,text="A TREASURE ISLE! RUN, JUMP, JUMP AGAIN, THEN DASH IN THE AIR TO REACH IT.")        # needs the air dash
+    r.coins(8,24,8,31,5,arc=2,z=2); r.bonus('itembox',7,34,holds='oneup'); r.ring(9,34); r.put('spring',11,32,power=3,aim='up-right')
+    r.put('bolted',43,22); r.put('sign',42,20,text="BOLTED CRATES TAKE TWO HEROES! RUN APART TO STRETCH THE BAND. WHOEVER LETS GO FIRST IS SHOT ACROSS!")
 
     b=Room('burrow','Old Burrow',34,24,theme='mine')
     b.fill(2,13,2,7,4).fill(4,10,12,3,4).fill(4,13,12,7,1).fill(16,16,4,2,1,CRUMBLE).fill(20,12,10,8,1).fill(24,8,6,4,2).fill(24,4,6,4,3).fill(10,4,3,3,4)
@@ -62,7 +67,7 @@ def copperline():
     y.many('lamp',(6,16),(16,16),(12,24)); y.put('nibbler',12,20); y.put('spikeback',16,22,face=W); y.put('crusher',18,19); y.coins(8,20,16,20,5)
     y.put('door',18,6,pair=2,face=S); y.put('hopper',14,8); y.coins(10,14,10,10,3); y.ring(13,9); y.put('door',4,6,pair=5,face=S); y.put('crystal',21,6)
     y.many('cracked',(25,14),(26,14),(27,14),tall=3); y.put('door',26,11,pair=4,face=S,secret=True); y.coins(25,12,27,12,3)
-    y.put('boulder',23,15,face=S,every=3); y.put('checkpoint',29,20); y.put('door',31,18,pair=1,face=W); y.coins(25,18,28,18,3); y.put('itembox',14,17,holds='coin')
+    y.put('boulder',23,15,face=S,every=3); y.put('checkpoint',29,20); y.put('door',31,18,pair=1,face=W); y.coins(25,18,28,18,3); y.put('itembox',14,17,holds='coin'); y.put('bolted',8,23,holds='heart')
 
     f=Room('flooded','Flooded Cut',34,28)
     f.fill(1,16,2,8,4).fill(3,16,6,8,1).fill(9,8,16,16,1,WATER).fill(13,18,3,3,1).fill(18,14,3,3,2).fill(13,10,3,3,1).fill(25,8,6,11,2).fill(25,6,6,2,5).fill(12,6,3,2,5)
@@ -82,7 +87,7 @@ def copperline():
     d.tile(13,31,10,3,BELT+W); d.tile(13,34,10,3,BELT+E); d.fill(38,31,3,5,1,SPIKES)
     d.fill(3,26,3,4,5).fill(7,26,6,4,5).fill(6,26,1,4,1).fill(4,19,6,7,1).fill(4,17,6,2,5)
     d.put('door',3,34,pair=6,face=E); d.put('sign',9,36,text="THE CONVEYORS PULL. RIDE THE ONE THAT GOES YOUR WAY."); d.put('crusher',16,35); d.put('crusher',20,34); d.put('nibbler',9,33); d.coins(12,35,22,35,5); d.coins(13,32,22,32,4)
-    d.put('knight',28,33,face=W); d.put('checkpoint',24,37); d.put('door',28,28,pair=7,face=S,locked=True); d.many('lamp',(24,28),(32,28)); d.put('barrel',31,37); d.put('barrel',32,37)
+    d.put('knight',28,33,face=W); d.put('checkpoint',24,37); d.put('door',28,28,pair=7,face=S,locked=True); d.many('lamp',(24,28),(32,28)); d.put('barrel',31,37); d.put('barrel',32,37); d.put('form',30,28,form='time'); d.put('sign',31,30,text="HEAVY FEET? THE TIME STONE TURNS YOU BACK TO YOUR OLD SELF.")
     d.put('form',35,32,form='metal'); d.put('switch',35,35,ch=1); d.put('sign',34,31,text="METALSAUR: DASH THROUGH CRACKED ROCK. THE SWITCH OPENS A SHORTCUT TO THE YARD."); d.put('oneup',42,33); d.coins(41,32,43,32,2); d.coins(41,34,43,34,2)
     d.put('gate',6,28,ch=1,face=S); d.put('door',6,19,pair=5,face=S); d.ring(6,22); d.put('crystal',4,24); d.put('crystal',9,19)
 
@@ -104,11 +109,19 @@ def frostbell():
     a.put('start',5,31); a.put('sign',7,29,text="ICE AHEAD! HOLD THE OTHER WAY TO BRAKE, OR JUST GO FASTER."); a.put('door',4,26,pair=4,face=S); a.many('iceblock',(8,25),(9,25),tall=3); a.put('relic',8,22,index=1); a.coins(8,24,9,24,2)
     a.many('pine',(3,34),(14,35),(14,27)); a.put('snowman',12,33); a.coins(12,30,20,30,5); a.many('nibbler',(27,29),(31,33)); a.put('spikeback',28,31,face=S); a.many('snowman',(24,27),(33,27)); a.coins(23,31,34,31,6); a.put('hopper',27,23); a.ring(30,24); a.put('oneup',25,23)
     a.coins(36,30,38,30,3,z=4); a.put('checkpoint',41,33); a.put('door',43,24,pair=1,face=S,locked=True); a.put('door',47,30,pair=2,face=W); a.put('spitter',40,25); a.put('sign',45,25,text="THE TOWER IS LOCKED. THE KEY SANK SOMEWHERE IN THE GROTTO."); a.many('pine',(47,35),(39,35)); a.coins(43,30,45,30,2)
+    a.put('dashdust',15,30); a.put('bolted',43,33,holds='heart')
 
     g=Room('grotto','Echo Grotto',44,34)
     g.fill(1,21,2,9,5).fill(3,22,8,8,1).fill(11,6,22,24,1,WATER).fill(20,8,5,5,1).fill(26,18,4,4,2).fill(16,23,4,3,1).fill(33,5,8,7,2).fill(33,3,8,2,5).fill(19,6,7,2,4)
     g.put('door',3,26,pair=2,face=E); g.put('form',8,24,form='phocid'); g.put('sign',6,23,text="PHOCID SWIMS AS LONG AS IT LIKES. ATTACK TO FREEZE ENEMIES, THEN PUSH THEM OR STAND ON THEM."); g.coins(12,25,15,25,3); g.put('hopper',17,24); g.coins(21,22,25,20,3); g.put('spitter',28,19); g.put('nibbler',27,21)
     g.coins(22,14,22,18,3); g.put('key',21,9); g.put('form',23,11,form='phocid'); g.put('buzzfly',17,14); g.put('buzzfly',28,12); g.coins(27,9,32,9,4); g.put('relic',37,7,index=2); g.put('form',34,10,form='phocid'); g.put('hopper',38,9); g.many('crystal',(40,5),(33,5),(20,8),(3,22),(3,29)); g.put('heart',29,18)
+
+    g.fill(3,20,8,2,5); g.put('door',9,22,pair=5,face=S)
+    i=Room('icehouse','The Ice House',24,20)
+    i.fill(1,5,2,10,5).fill(3,6,9,9,1).fill(3,4,9,2,5).fill(12,5,2,5,5).fill(12,11,2,4,5).fill(12,10,2,1,1).fill(14,6,7,9,1).fill(14,4,7,2,5)
+    i.put('door',3,10,pair=5,face=E); i.put('form',5,7,form='phocid'); i.put('sign',8,7,text="THIS SWITCH SPRINGS BACK! FREEZE AN ENEMY AND PUSH IT ON. ICE IS HEAVY.")
+    i.many('nibbler',(9,13),(10,8)); i.put('hopper',5,13); i.put('switch',7,11,ch=2,hold=True); i.put('gate',12,10,ch=2,face=E); i.many('crystal',(3,14),(11,14),(20,6)); i.put('snowman',20,14)
+    i.bonus('switch',15,10,ch=2); i.bonus('oneup',18,8); i.bonus('heart',18,12); i.ring(18,10); i.ring(18,10,2)
 
     t=Room('belfry','Frostbell Tower',42,46)
     t.fill(1,34,2,8,4).fill(3,34,12,8,1).fill(10,26,10,6,5).fill(28,24,9,8,5).fill(37,25,2,7,8).fill(28,18,9,6,7).fill(10,16,9,8,8).fill(8,6,12,8,12).fill(26,7,4,4,12).fill(6,4,16,2,14)
@@ -121,17 +134,18 @@ def frostbell():
     k=Room('hearth','Hearth Room',26,20,theme='keep')
     k.fill(1,5,2,10,5).fill(3,6,8,8,1).fill(11,5,3,5,5).fill(11,11,3,4,5).fill(11,10,3,1,1).fill(14,6,8,8,1).fill(22,5,2,10,5).fill(3,4,8,2,5).fill(14,4,8,2,5)
     k.put('door',3,10,pair=3,face=E); k.put('form',7,10,form='bush'); k.put('sign',8,7,text="FIRE BURNS BRAMBLES AND MELTS ICE. THIS WAY LEADS BACK TO THE START..."); k.put('bramble',12,10,tall=3); k.many('torch',(4,6),(10,6),(14,6),(21,6)); k.ring(17,10); k.put('heart',17,7); k.put('door',21,10,pair=4,face=W); k.put('itembox',19,8,holds='oneup')
-    return Level('frostbell_peaks','Frostbell Peaks','ice',[a,g,t,k])
+    return Level('frostbell_peaks','Frostbell Peaks','ice',[a,g,i,t,k])
 
 def tempura():
     a=Room('gate','Burning Gate',50,36)
     a.fill(2,22,12,10,2).fill(2,20,12,2,5).fill(14,26,5,2,2,CRUMBLE).fill(19,20,10,12,2).fill(20,15,4,4,6).fill(28,14,6,5,8).fill(28,12,6,2,11).fill(29,24,8,5,2).fill(37,20,9,12,2).fill(37,17,9,3,6).fill(46,22,2,8,6).fill(2,24,1,1,2)
     a.tile(3,26,11,2,PATH); a.tile(19,26,27,2,PATH)
-    a.put('start',4,27); a.put('sign',7,24,text="TEMPURA KEEP. KING RIBBIT SWALLOWED THE LAST SUN SHARD."); a.many('torch',(3,22),(12,22),(19,21),(28,31)); a.many('banner',(6,22),(9,22)); a.coins(7,27,18,27,7)
+    a.put('start',4,27); a.put('sign',7,24,text="TEMPURA KEEP. KING RIBBIT DRINKS EVERY RIVER DRY FOR HIS LORD."); a.many('torch',(3,22),(12,22),(19,21),(28,31)); a.many('banner',(6,22),(9,22)); a.coins(7,27,18,27,7)
     a.put('knight',25,27,face=W); a.put('nibbler',21,29); a.put('spring',22,20,power=2,aim='up'); a.put('relic',21,16,index=1); a.coins(20,24,27,24,4)
     a.put('flame',31,26,delay=0); a.put('flame',33,27,delay=2); a.put('flame',35,26,delay=4); a.put('flame',32,24,delay=1); a.coins(30,27,36,27,4)
     a.put('door',31,14,pair=5,face=S,secret=True); a.coins(29,17,32,17,3)
     a.put('checkpoint',39,30); a.put('door',41,20,pair=1,face=S,locked=True); a.put('door',45,26,pair=2,face=W); a.many('statue',(38,20),(44,20)); a.put('hopper',42,24); a.put('sign',39,22,text="ONLY THE KEY OF THE GRINDING HALLS OPENS THE SUN TOWER."); a.many('barrel',(44,31),(45,31))
+    a.coins(29,30,36,30,6,arc=1,z=3); a.put('sign',26,30,text="FEELING BRAVE? JUMP TWICE AND DASH OVER THE GAP. NO FLAMES THERE!"); a.put('bolted',42,29,holds='oneup')
 
     h=Room('halls','Grinding Halls',42,46)
     h.fill(1,34,2,8,5).fill(3,34,8,8,1).fill(11,36,14,4,1).fill(25,32,10,10,1).fill(25,28,4,4,5).fill(30,28,5,4,5).fill(29,28,1,4,1).fill(24,16,12,12,1).fill(24,13,12,3,5).fill(6,17,8,9,1).fill(6,15,8,2,4)
@@ -158,9 +172,10 @@ def world():
     m.fill(20,18,10,9,1).fill(22,15,8,3,3).fill(24,14,5,3,4)                                   # copper hills
     m.fill(14,4,14,8,2,ICE).fill(16,2,10,3,4,ICE).fill(18,1,5,2,6,ICE)                          # frost ridge
     m.fill(32,8,9,10,2).fill(33,7,7,2,4).fill(34,6,5,2,6)                                       # the keep
+    m.fill(6,29,9,4,2,PATH).fill(6,29,3,2,4,PATH).fill(13,29,2,1,3,PATH)                          # Fort Omoa, in the sea
     m.many('tree',(7,13),(9,12),(15,13),(5,18),(17,26),(5,26)); m.many('bush',(12,26),(16,17),(8,25)); m.many('palm',(18,27),(27,26)); m.put('mushroom',14,25)
     m.many('rock',(22,25),(28,24)); m.many('crystal',(23,16),(28,16)); m.put('barrel',21,19); m.put('lamp',26,18)
-    m.many('pine',(15,5),(17,10),(26,5),(25,10)); m.many('snowman',(16,8),(22,5)); m.many('torch',(34,9),(39,9)); m.many('statue',(33,16),(40,16)); m.put('banner',36,8)
+    m.many('pine',(15,5),(17,10),(26,5),(25,10)); m.many('snowman',(16,8),(22,5)); m.many('torch',(34,9),(39,9)); m.many('statue',(33,16),(40,16)); m.put('banner',36,8); m.put('banner',7,30); m.many('torch',(9,30),(13,30))
     return Level('world_map','The Isles','grass',[m],music='map')
 
 CAMPAIGN=[
@@ -169,6 +184,8 @@ CAMPAIGN=[
  dict(id='frostbell_peaks',title='Frostbell Peaks',blurb='SLIPPERY ALL THE WAY UP',node=[20,8],next='tempura_keep',secret_next='',path=[(20,8),(30,8),(30,13),(36,13)],secret_path=[]),
  dict(id='tempura_keep',title='Tempura Keep',blurb='SOMETHING CROAKS ON THE THRONE',node=[36,13],next='',secret_next='',path=[],secret_path=[]),
 ]
+# Flying levels: always open, always to be flown again. The path leads to the level they come before.
+FLIGHTS=[dict(id='omoa_skies',title='Omoa Skies',blurb='HOW LIEN FLEW INTO A TRAP',node=[10,31],next='higuera_hills',path=[(10,31),(10,22)])]
 def cells(p):
     out=[]
     for (a,b),(c,d) in zip(p,p[1:]):
@@ -179,7 +196,7 @@ def cells(p):
     return out
 
 def one(f):
-    lv=f(); lv.save(f"data/levels/{lv.id}.json"); return len(Check(lv).run())
+    lv=f(); lv.save(f"data/levels/{lv.id}.json"); return len(Check(lv).run())+len(Check(lv,tricks=True).run(False))
 
 if __name__=="__main__":
     with Pool(4) as p: bad=sum(p.map(one,(higuera,copperline,frostbell,tempura)))     # one process per level
@@ -187,5 +204,5 @@ if __name__=="__main__":
     out=[]
     for e in CAMPAIGN:
         e=dict(e); e['file']=f"res://data/levels/{e['id']}.json"; e['path']=cells(e['path']); e['secret_path']=cells(e['secret_path']); out.append(e)
-    json.dump({'levels':out},open("data/campaign.json","w",newline="\n"),indent=1)
+    json.dump({'levels':out,'flights':[dict(f,path=cells(f['path'])) for f in FLIGHTS]},open("data/campaign.json","w",newline="\n"),indent=1)
     sys.exit(1 if bad else 0)

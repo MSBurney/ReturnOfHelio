@@ -11,12 +11,12 @@ CH=".#=imc^wlnesvNESV12345678r"
 HX="0123456789abcdef"
 VOID,GROUND,PATH,ICE,MUD,CRUMBLE,SPIKES,WATER,LAVA=range(9)
 BELT,DASH,RAMP,RAIL=9,13,17,25
-SOLID={'tree':60,'palm':60,'rock':13,'mushroom':13,'crystal':60,'lamp':60,'pine':60,'snowman':60,'statue':60,'pillar':60,'torch':60,'banner':60,'barrel':16,'itembox':14}
+SOLID={'tree':60,'palm':60,'rock':13,'mushroom':13,'crystal':60,'lamp':60,'pine':60,'snowman':60,'statue':60,'pillar':60,'torch':60,'banner':60,'barrel':16,'itembox':14,'bolted':16}
 
 class Room:
     def __init__(s,id,title,w,h,theme="",music=""):
         s.id,s.title,s.w,s.h,s.theme,s.music=id,title,w,h,theme,music
-        s.t=[[VOID]*w for _ in range(h)]; s.z=[[0]*w for _ in range(h)]; s.o=[]
+        s.t=[[VOID]*w for _ in range(h)]; s.z=[[0]*w for _ in range(h)]; s.o=[]; s.extra=set()
     def set(s,x,y,z,t=GROUND):
         assert 0<=x<s.w and 0<=y<s.h,(s.id,x,y); s.z[y][x]=z; s.t[y][x]=t
     def fill(s,x,y,w,h,z,t=GROUND):
@@ -48,6 +48,9 @@ class Room:
         for q in s.o: assert (q['x'],q['y'])!=(x,y),(s.id,'two objects at',x,y,t,q['t'])
         assert 0<=x<s.w and 0<=y<s.h,(s.id,t,x,y)
         s.o.append(dict(t=t,x=x,y=y,**p)); return s
+    def bonus(s,t,x,y,**p):
+        """an extra that may need the new moves (air dash, a frozen enemy on a switch); never a relic, key or goal"""
+        assert t not in('relic','key','goal','door'); s.extra.add((x,y)); return s.put(t,x,y,**p)
     def many(s,t,*pts,**p):
         for x,y in pts: s.put(t,x,y,**p)
     def coins(s,x0,y0,x1,y1,n,arc=0,z=0):
@@ -92,7 +95,9 @@ class Level:
 # ------------------------------------------------------------------------------------------ checker
 class Check:
     """Breadth-first search over (room, cell, form) with conservative jump limits."""
-    def __init__(s,lv):
+    def __init__(s,lv,tricks=False):
+        s.tricks=tricks                     # also use the air dash and hold-down switches
+        if tricks: s.LIM=dict(s.LIM,default=((0,9),(16,8),(34,5)),phocid=((0,9),(16,8),(36,5)))
         s.lv=lv; s.R={r.id:r for r in lv.rooms}; s.ch=set(); s.open=set(); s.broken=set(); s.objs={}
         for r in lv.rooms:
             for o in r.o: s.objs.setdefault((r.id,o['x'],o['y']),o)
@@ -237,7 +242,7 @@ class Check:
             for (rid,x,y),o in s.objs.items():
                 near=[(f,abs(s.top(rid,x+i,y+j,'default')-s.R[rid].surf(x,y)) if s.R[rid].surf(x,y) is not None else 0) for i,j in((0,0),(1,0),(-1,0),(0,1),(0,-1)) for f in cells.get((rid,x+i,y+j),())]
                 here=cells.get((rid,x,y),set()); fs={f for f,_ in near}
-                if o['t']=='switch' and here and o['ch'] not in s.ch: s.ch.add(o['ch']); new=True
+                if o['t']=='switch' and o['ch'] not in s.ch and (s.tricks and 'phocid' in here and any(e['t'] in('nibbler','hopper') for e in s.R[rid].o) if o.get('hold') else here): s.ch.add(o['ch']); new=True
                 if o['t']=='key' and here: keys+=1
                 if o['t'] in('cracked','bramble','iceblock') and (rid,x,y) not in s.broken and (('metal' if o['t']=='cracked' else 'bush') in fs): s.broken.add((rid,x,y)); new=True
                 if o['t']=='door' and here and o['pair'] not in s.open:
@@ -249,9 +254,16 @@ class Check:
         s.seen=seen; s.cells=cells; bad=[]
         plats={(a[0],a[2]) for a in seen if a[1]=='P'}
         for (rid,x,y),o in s.objs.items():
-            if o['t'] in('goal','key','relic','door','form','checkpoint','heart','oneup','switch','rockdust','dashdust','itembox'):
-                ok=(rid,x,y) in cells or any((rid,x+i,y+j) in cells for i in(-1,0,1) for j in(-1,0,1)) and o['t'] in('itembox','oneup','relic')
+            if (x,y) in s.R[rid].extra and not s.tricks: continue
+            if o['t'] in('goal','key','relic','door','form','checkpoint','heart','oneup','switch','rockdust','dashdust','itembox','bolted'):
+                ok=(rid,x,y) in cells or any((rid,x+i,y+j) in cells for i in(-1,0,1) for j in(-1,0,1)) and o['t'] in('itembox','oneup','relic','bolted')
                 if not ok: bad.append(f"{rid}: {o['t']} at {x},{y}")
+        if s.tricks:                                    # whoever reaches an extra can also get back without tricks
+            s.LIM=Check.LIM; s.ch={o['ch'] for o in s.objs.values() if o['t']=='switch'}
+            for r in s.lv.rooms:
+                for x,y in r.extra:
+                    for c in s.cells.get((r.id,x,y),()):
+                        if (st[0],st[1],st[2]) not in {(a[0],a[1],a[2]) for a in s.bfs((r.id,x,y,c,0))}: bad.append(f"{r.id}: no way back from {x},{y} as {c}")
         for r in s.lv.rooms:
             for o in r.o: o.pop('_r',None)
         if verbose:

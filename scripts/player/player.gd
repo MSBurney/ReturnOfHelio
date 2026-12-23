@@ -32,14 +32,19 @@ const AIR_DECEL := 0.8
 const COYOTE := 0.12
 const JUMP_BUFFER := 0.12
 const STEP_UP := 7.0
-# --- combat (original tuning)
-const ATTACK_RANGE := 6.0
-const ATTACK_CONE := 90.0
+# --- combat
+const PUNCH_REACH := 5.5           ## how far a fist flies by itself
+const PUNCH_PULL := 7.5            ## how far a target can draw it
+const PUNCH_CONE := 90.0           ## a target has to be this close to where the hero looks, in degrees from side to side
+const PUNCH_BEND := 30.0           ## how far to the side it can draw the fist
+const FIST_SIZE := 1.4             ## what a fist hits around itself, more than it looks
+const SHOT_RANGE := 14.0
+const SHOT_CONE := 90.0
 const COMBO_WINDOW := 0.5
 const COMBO_RECOVERY := 0.2
 const CHARGE_TIME := 1.0
 const CHARGE_DAMAGE := 3
-const CHARGE_RADIUS := 3.0
+const CHARGE_RADIUS := 4.0
 const PUNCH_TIME := 0.18
 const DASH_DISTANCE := 9.0
 const DASH_TIME := 0.18
@@ -50,11 +55,9 @@ const DASH_WINDOW := 0.12
 const AIR_DASH := 0.6              ## share of the ground dash; one per jump, keeps its height
 const AIR_DASH_WINDOW := 0.06      ## jump + attack have to come this close together in the air
 const SLING_SPEED := 27.0          ## co-op slingshot, see Level._co_op
-const INVULN_TIME := 1.1
 # --- new surfaces
 const BELT_SPEED := 6.0
 const BOOST_SPEED := 25.0
-const SINK_TIME := 2.0
 
 signal died
 
@@ -141,6 +144,15 @@ func configure(id: int) -> void:
 	pose.who = GameState.hero if id == 1 else "anigi"
 	for a: String in ["move_left", "move_right", "move_up", "move_down", "jump", "attack", "dash"]:
 		_actions[a] = StringName("p%d_%s" % [id, a])
+	_set_hearts()
+	hp = max_hp
+	GameState.settings_changed.connect(_set_hearts)
+
+## Changing the difficulty mid-level keeps full hearts full and never adds any to a hurt hero.
+func _set_hearts() -> void:
+	var full := hp >= max_hp
+	max_hp = GameState.rule("hearts")
+	hp = max_hp if full else mini(hp, max_hp)
 
 # ------------------------------------------------------------------ input
 func _down(a: String) -> bool:
@@ -630,9 +642,10 @@ func _punch() -> void:
 		_hand = 1 - _hand
 		_cooldown = 0.28
 		var aim := facing
-		var near := _attack_target(ATTACK_RANGE * 2.0, 70.0)
+		var near := _attack_target(SHOT_RANGE, SHOT_CONE)
 		if near:
 			aim = Vector2(near.world_pos.x - world_pos.x, near.world_pos.y - world_pos.y).normalized()
+		_reach_out(near)
 		level.shoot("fireball" if form == "bush" else "iceball", world_pos + Vector3(facing.x, facing.y, 6), aim * 19.0, self)
 		AudioManager.play_sfx("fire" if form == "bush" else "freeze", -4.0)
 		return
@@ -648,23 +661,58 @@ func _punch() -> void:
 		_combo_time = COMBO_WINDOW
 	_hand = 1 - _hand
 	var dmg := (3 if finisher else 1) + int(_data("attack"))
-	var e := _attack_target(ATTACK_RANGE, ATTACK_CONE)
-	if e:
-		var dir := Vector2(e.world_pos.x - world_pos.x, e.world_pos.y - world_pos.y)
-		facing = dir.normalized()
-		if e.hit(dmg, dir, "punch", self):
+	var way := _reach_out(_attack_target(PUNCH_PULL, PUNCH_CONE))
+	for e in _in_the_way(way):
+		if e.hit(dmg, Vector2(e.world_pos.x - world_pos.x, e.world_pos.y - world_pos.y), "punch", self):
 			_impact(0.9)
 
+## Sends the fist out where the hero looks. A target pulls it a little to its side and a little further;
+## the hero never turns for it. Returns where the fist goes, seen from the hero.
+func _reach_out(e: Entity) -> Vector2:
+	var way := facing.normalized() * PUNCH_REACH
+	var up := 0.0
+	if e:
+		var to := Vector2(e.world_pos.x - world_pos.x, e.world_pos.y - world_pos.y)
+		var bend := deg_to_rad(PUNCH_BEND)
+		way = way.rotated(clampf(way.angle_to(to), -bend, bend)).normalized() * clampf(to.length(), 1.5, PUNCH_PULL)
+		up = clampf(e.world_pos.z - world_pos.z, -10.0, 14.0)
+	var f: Vector2 = Puppet.YAW[Puppet.facing(facing)]          # the body is drawn in eight steps, the fist goes exactly there
+	var seen := way if e == null else way.normalized() * maxf(way.length() - e.radius - 0.8, 1.2)     # stops at its skin, or it would vanish behind it
+	var g := Vector2(seen.x - seen.y, seen.x + seen.y) * 8.0
+	pose.punch_at = Vector3(g.y * f.x - g.x * f.y, g.x * f.x + g.y * f.y, up + 9.0)
+	return way
+
+## Everything the big fist touches on its way, nearest first.
+func _in_the_way(way: Vector2) -> Array[Entity]:
+	var out: Array[Entity] = []
+	var from := way.normalized() * 0.8
+	for e in level.active_entities():
+		if e == self or not e.has_meta("punchable") or absf(e.world_pos.z - world_pos.z) > 22.0:
+			continue
+		var to := Vector2(e.world_pos.x - world_pos.x, e.world_pos.y - world_pos.y)
+		if to.distance_to(Geometry2D.get_closest_point_to_segment(to, from, way)) <= FIST_SIZE + e.radius and level.clear_path(world_pos + Vector3(0, 0, 4), e.world_pos + Vector3(0, 0, 4), e):
+			out.append(e)
+	out.sort_custom(func(a: Entity, b: Entity) -> bool: return a.world_pos.distance_squared_to(world_pos) < b.world_pos.distance_squared_to(world_pos))
+	return out
+
+## The nearest thing worth hitting that the hero looks at. Enemies come before crates and boxes, and
+## something a little further away wins if it is much closer to where the hero looks.
 func _attack_target(reach: float, cone: float) -> Entity:
 	var best: Entity = null
-	var best_d := reach
+	var best_d := INF
 	var cos_half := cos(deg_to_rad(cone * 0.5))
 	for e in level.active_entities():
 		if e == self or not e.has_meta("punchable") or absf(e.world_pos.z - world_pos.z) > 22.0:
 			continue
 		var to := Vector2(e.world_pos.x - world_pos.x, e.world_pos.y - world_pos.y)
 		var d := to.length()
-		if d >= best_d or (d > 0.8 and to.normalized().dot(facing) < cos_half):
+		var ahead := to.normalized().dot(facing)
+		if d - e.radius > reach or (d > 1.0 and ahead < cos_half):
+			continue
+		d *= 1.6 - 0.6 * ahead
+		if not e is Enemy:
+			d += 4.0
+		if d >= best_d or not level.clear_path(world_pos + Vector3(0, 0, 4), e.world_pos + Vector3(0, 0, 4), e):
 			continue
 		best_d = d
 		best = e
@@ -757,7 +805,7 @@ func _surface(delta: float) -> void:
 			sink += delta
 			if fmod(sink, 0.35) < delta:
 				level.effects.spawn(world_pos + Vector3(0, 0, 8), Vector3(0, 0, 20), ["bubble"], 0.4)
-			if sink > SINK_TIME:
+			if sink > GameState.rule("breath"):
 				_fell()
 				return
 	elif t == Tiles.LAVA:
@@ -788,10 +836,11 @@ func _surface(delta: float) -> void:
 					return
 			_safe = world_pos
 
-## Fell off the level or drowned: lose a heart and return to the last safe footing.
+## Fell off the level or drowned: lose a heart, except on Easy, and return to the last safe footing.
 func _fell() -> void:
 	_invuln = 0.0
-	hurt(1, Vector2.ZERO, true)
+	if GameState.rule("falls_hurt") and not GameState.settings["no_damage"]:
+		hurt(1, Vector2.ZERO, true)
 	if not is_dead:
 		respawn_at(_safe)
 		_invuln = 1.5
@@ -821,7 +870,7 @@ func respawn_at(p: Vector3) -> void:
 
 # ------------------------------------------------------------------ damage
 func vulnerable() -> bool:
-	return not (is_dead or _invuln > 0.0 or star_time > 0.0 or is_dashing or is_homing or sling_time > 0.0 or _homing_invuln > 0.0 or control_locked)
+	return not (is_dead or GameState.settings["no_damage"] or _invuln > 0.0 or star_time > 0.0 or is_dashing or is_homing or sling_time > 0.0 or _homing_invuln > 0.0 or control_locked)
 
 ## Contact with enemies and hazards. Metalsaur armour shrugs off everything except crushing.
 func hurt_by(amount: int, dir: Vector2, kind: String = "contact") -> void:
@@ -835,12 +884,12 @@ func hurt_by(amount: int, dir: Vector2, kind: String = "contact") -> void:
 	hurt(amount, dir)
 
 func hurt(amount: int, dir: Vector2, unavoidable: bool = false) -> void:
-	if is_dead or level._busy or (_invuln > 0.0 and not unavoidable) or (star_time > 0.0 and not unavoidable):
+	if is_dead or level._busy or GameState.settings["no_damage"] or (_invuln > 0.0 and not unavoidable) or (star_time > 0.0 and not unavoidable):
 		return
 	_end_dash()
 	is_homing = false
 	_charging = false
-	_invuln = INVULN_TIME
+	_invuln = GameState.rule("grace")
 	_flash = 0.12
 	_hurt_time = 0.3
 	state = State.HURT
