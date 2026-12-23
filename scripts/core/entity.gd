@@ -13,6 +13,7 @@ var home := Vector3.ZERO
 
 var radius := 0.45                ## collision radius, world units
 var body_height := 14.0
+var step_up := 7.0                ## walks onto things this much higher without jumping
 var aim_height := 8.0             ## where homing attacks aim, above world_pos
 var shadow := ""                  ## shadow sprite, empty for none
 var homing_target := false        ## can the homing attack lock on?
@@ -111,8 +112,14 @@ func _can_step(dx: float, dy: float, keep_off_ledges: bool) -> bool:
 		var oy := ay if dy != 0.0 else k * radius
 		var px := world_pos.x + ox
 		var py := world_pos.y + oy
-		# Only refuse to go deeper into a wall; never trap something that already overlaps one.
-		if level.blocked_at(px + dx, py + dy, world_pos.z, body_height, self) and not level.blocked_at(px, py, world_pos.z, body_height, self):
+		if not level.blocked_at(px + dx, py + dy, world_pos.z, body_height, self, step_up):
+			continue
+		# The front must never go deeper into a wall, or falling past a ledge would lift you onto it.
+		# The corners may already overlap one (so nothing gets stuck), and so may something buried in it.
+		if k == 0.0:
+			if not level.blocked_at(world_pos.x, world_pos.y, world_pos.z, body_height, self, step_up):
+				return false
+		elif not level.blocked_at(px, py, world_pos.z, body_height, self, step_up):
 			return false
 	if keep_off_ledges:
 		var ahead := level.floor_at(world_pos.x + dx + ax, world_pos.y + dy + ay, world_pos.z, self)

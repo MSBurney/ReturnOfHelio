@@ -4,7 +4,7 @@ extends RefCounted
 ## The shared sprite sheet. Every sprite is stored with its own origin, so callers only give a point.
 ## Regenerate the sheet with tools/art/gen_sprites.py, or paint over assets/gfx/sprites.png directly.
 
-enum Fx { NONE = 0, FLASH = 2, FROZEN = 4, STAR = 6, SHADOW = 8, GREY = 10 }   ## add HERO to show through walls
+enum Fx { NONE = 0, FLASH = 2, FROZEN = 4, STAR = 6, SHADOW = 8, GREY = 10, MARK = 12 }   ## add HERO to show through walls
 const HERO := 1
 
 static var _tex: Texture2D

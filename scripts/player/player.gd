@@ -19,7 +19,11 @@ const DECELERATION := 60.0
 const JUMP_VELOCITY := 135.0
 const GRAVITY := 350.0
 const HOMING_SPEED := 200.0
-const HOMING_RANGE := 64.0
+const HOMING_RANGE := 64.0         ## on screen, pixels
+const HOMING_REACH := 8.0          ## and in the room, world units: near on screen can still be far away
+const HOMING_CLIMB := 36.0         ## ground under a target may be this much above where the jump started (a double jump)
+const HOMING_DROP := 64.0
+const AIR_STEP := 2.0              ## ledge help while airborne; more would add a block to some jumps
 const STOMP_BOUNCE := 150.0
 const HOMING_BOUNCE := 150.0
 const DOUBLE_JUMP_MUL := 0.8
@@ -27,7 +31,7 @@ const AIR_ACCEL := 0.7
 const AIR_DECEL := 0.8
 const COYOTE := 0.12
 const JUMP_BUFFER := 0.12
-const STEP := 4.0
+const STEP_UP := 7.0
 # --- combat (original tuning)
 const ATTACK_RANGE := 6.0
 const ATTACK_CONE := 90.0
@@ -106,6 +110,10 @@ var _safe := Vector3.ZERO
 var _safe_clock := 0.0
 var _trail := 0.0
 var _just_left := false
+var _from_z := 0.0               ## height of the ground last stood on
+var _floor_z := -1000.0          ## what is straight below, see _look_down
+var _spot: Node2D
+var _spot_at := Vector3.INF      ## where the current jump will land
 var _spike_clock := 0.0
 var _actions := {}
 
@@ -114,6 +122,12 @@ func _init() -> void:
 	shadow = "shadow_m"
 	radius = 0.45
 	always_tick = true
+	_spot = Node2D.new()
+	_spot.material = Sprites.material()
+	_spot.z_as_relative = false
+	_spot.z_index = 4090
+	_spot.draw.connect(_draw_spot)
+	add_child(_spot)
 
 func configure(id: int) -> void:
 	player_id = id
@@ -148,6 +162,7 @@ func tick(delta: float) -> void:
 		sync()
 		return
 	_timers(delta)
+	step_up = STEP_UP if on_ground else AIR_STEP
 	if cart:
 		_ride_cart(delta)
 		_finish(delta)
@@ -205,9 +220,46 @@ func _finish(delta: float) -> void:
 
 func sync() -> void:
 	super.sync()
-	# Standing on something wide: draw after it even when at its far corner.
-	if ride and is_instance_valid(ride):
-		z_index = maxi(z_index, ride.z_index + 1 + player_id)
+	if level == null or level.terrain == null:
+		return
+	# On or above something wide: draw after it even when over its far corner, shadow included.
+	_floor_z = level.floor_at(world_pos.x, world_pos.y, world_pos.z, self, step_up)
+	if level.floor_box:
+		z_index = maxi(z_index, level.floor_box.z_index + 1 + player_id)
+	_spot_at = _landing_spot()
+	_spot.queue_redraw()
+
+## Where the jump in progress will come down if the stick stays as it is. INF when that is no ground.
+func _landing_spot() -> Vector3:
+	if on_ground or is_dead or is_homing or is_dashing or cart:
+		return Vector3.INF
+	var p := world_pos
+	var v := hvel
+	var vz := vel.z
+	var dir := IsoUtils.input_to_world_direction(input_vector())
+	var dt := 0.04
+	for i in 45:
+		var goal := dir * speed()
+		var rate := ACCELERATION * AIR_ACCEL if dir != Vector2.ZERO else DECELERATION * AIR_DECEL
+		if boost_time <= 0.0 and v.length() > goal.length() and v.length() > 15.0:
+			rate *= 0.35 if dir != Vector2.ZERO else 0.2
+		if spring_time > i * dt:
+			rate *= 0.12
+		v = v.move_toward(goal, rate * dt)
+		vz -= GRAVITY * _data("gravity") * dt
+		if form == "serpent" and _down("jump"):
+			vz = maxf(vz, -45.0)
+		if not level.blocked_at(p.x + v.x * dt, p.y, p.z, body_height, self, AIR_STEP):
+			p.x += v.x * dt
+		if not level.blocked_at(p.x, p.y + v.y * dt, p.z, body_height, self, AIR_STEP):
+			p.y += v.y * dt
+		p.z += vz * dt
+		if vz <= 0.0:
+			var f := level.floor_at(p.x, p.y, p.z - vz * dt, self, AIR_STEP)
+			if p.z <= f:
+				p.z = f
+				return p
+	return Vector3.INF
 
 func _timers(delta: float) -> void:
 	_coyote = maxf(_coyote - delta, 0.0)
@@ -358,15 +410,31 @@ func _pick_target() -> void:
 	var face := IsoUtils.world_to_screen(Vector3(facing.x, facing.y, 0)).normalized()
 	var best := HOMING_RANGE * (1.15 if form == "phocid" else 1.0)
 	for e in level.homing_targets():
+		if not _can_home(e):
+			continue
 		var to := IsoUtils.world_to_screen(e.aim_point()) - me
 		var d := to.length()
 		if d > 14.0 and to.normalized().dot(face) < -0.25:
 			d *= 1.6            # prefer what we are heading toward
-		if d < best and e.world_pos.z < world_pos.z + 44.0:
+		if d < best and level.clear_path(world_pos, e.aim_point(), e):
 			best = d
 			target = e
 	if target and target != old and target.on_screen():
 		AudioManager.play_sfx("lock", -8.0)
+
+## Really within reach, not just close on the flat screen, and not a shortcut up a cliff.
+func _can_home(e: Entity) -> bool:
+	var up := e.world_pos.z - world_pos.z
+	if e == level.boss:
+		return up < 44.0             # an open arena, nothing to skip
+	if Vector2(e.world_pos.x - world_pos.x, e.world_pos.y - world_pos.y).length() > HOMING_REACH + e.radius or up < -HOMING_DROP:
+		return false
+	if up >= 44.0:
+		return false
+	if up < 4.0 or e is HomingLantern:           # lanterns are made for climbing
+		return true
+	# What counts is the ground it is on or above, so leaping and flying enemies stay fair game.
+	return minf(level.floor_at(e.world_pos.x, e.world_pos.y, e.world_pos.z, e), e.world_pos.z) <= _from_z + HOMING_CLIMB
 
 func _home(delta: float) -> void:
 	_homing_time += delta
@@ -394,7 +462,11 @@ func _home(delta: float) -> void:
 		if state == State.HOMING:      # springs and lanterns may already have launched us
 			_end_homing(ok)
 	else:
-		world_pos += to * minf(step / maxf(dist, 0.001), 1.0)
+		var next := world_pos + to * minf(step / maxf(dist, 0.001), 1.0)
+		if level.blocked_at(next.x, next.y, next.z, 8.0, target) and not level.blocked_at(world_pos.x, world_pos.y, world_pos.z, 8.0, target):
+			_end_homing(false)       # something moved into the way
+			return
+		world_pos = next
 
 func _end_homing(landed: bool) -> void:
 	is_homing = false
@@ -582,7 +654,8 @@ func _ground(delta: float) -> void:
 	if is_homing:
 		return
 	var was := on_ground
-	var floor_z := level.floor_at(world_pos.x, world_pos.y, world_pos.z, self)
+	# Falling: look from where this frame started, so nothing thin is ever skipped.
+	var floor_z := level.floor_at(world_pos.x, world_pos.y, maxf(world_pos.z - minf(vel.z, 0.0) * delta, world_pos.z), self, step_up + 2.0)
 	var box := level.floor_box
 	var snap := 5.0 if was and vel.z <= 0.0 else 0.0     # stay glued when running down ramps
 	if world_pos.z <= floor_z + snap and vel.z <= 0.0:
@@ -590,6 +663,7 @@ func _ground(delta: float) -> void:
 		world_pos.z = floor_z
 		vel.z = 0.0
 		on_ground = true
+		_from_z = floor_z
 		ride = box
 		_coyote = COYOTE
 		if not was:
@@ -691,6 +765,7 @@ func respawn_at(p: Vector3) -> void:
 	vel = Vector3.ZERO
 	world_pos = p
 	_safe = p
+	_from_z = p.z
 	on_ground = true
 	state = State.IDLE
 	_hurt_time = 0.0
@@ -817,12 +892,35 @@ func anim_name() -> String:
 		State.DOUBLE_JUMP: return "double_jump"
 	return "walk" if on_ground and hvel.length() > 6.0 else "idle"
 
+## Shadow straight below, always. In the air it gets a ring: yellow over ground, red over a pit or
+## something that hurts. Over a pit it stays level with the ground you jumped from, to line up the far side.
+func _draw_marker() -> void:
+	var pit := _floor_z < -100.0
+	var z := minf(_from_z, world_pos.z) if pit else _floor_z
+	var at := Vector2(0, world_pos.z - z).round()
+	var c := Sprites.ctx(z, depth(), Sprites.Fx.MARK)
+	Sprites.draw(self, shadow, at, Sprites.ctx(z, depth(), Sprites.Fx.MARK, 0.5 if pit else 1.0))
+	if not on_ground:
+		Sprites.draw(self, "mark_bad" if pit or _hurts() else ("mark_1" if player_id == 1 else "mark_2"), at, c)
+
+func _hurts() -> bool:
+	if level.floor_at(world_pos.x, world_pos.y, world_pos.z, self, step_up) > level.terrain.height_at(world_pos.x, world_pos.y):
+		return false             # a platform covers it
+	var t := level.tile_under(self)
+	return (t == Tiles.LAVA and star_time <= 0.0) or (t in [Tiles.SPIKES] and form != "metal") or (t == Tiles.WATER and form == "metal")
+
+## Dotted ring where this jump comes down, once that is somewhere else than straight below.
+func _draw_spot() -> void:
+	if _spot_at == Vector3.INF or is_dead or Vector2(_spot_at.x - world_pos.x, _spot_at.y - world_pos.y).length() < 1.2:
+		return
+	Sprites.draw(_spot, "mark_land", IsoUtils.world_to_screen(_spot_at).round() - position, Sprites.ctx(_spot_at.z, _spot_at.x + _spot_at.y, Sprites.Fx.MARK))
+
 func _draw() -> void:
 	if not is_dead and cart == null:
 		if in_water:
 			Sprites.draw(self, "ring", Vector2.ZERO, ctx())
 		else:
-			draw_shadow()
+			_draw_marker()
 	var dir := Puppet.facing(facing)
 	if is_dead:
 		dir = int(pose.time * 14.0) % 8

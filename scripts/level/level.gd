@@ -285,28 +285,38 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # ------------------------------------------------------------------ collision queries
 ## Highest surface that something with its feet at z can stand on. Sets floor_box.
-func floor_at(x: float, y: float, z: float, ignore: Entity = null) -> float:
+## step: how far above the feet a surface may be and still be stepped onto.
+func floor_at(x: float, y: float, z: float, ignore: Entity = null, step: float = 7.0) -> float:
 	floor_box = null
 	var best := terrain.height_at(x, y)
 	for b in _boxes:
 		if b == ignore or not is_instance_valid(b) or not b.is_box or not b.box_contains(x, y, 0.25):
 			continue
 		var top := b.box_top()
-		if top > best and top <= z + 7.0:
+		if top > best and top <= z + step:
 			best = top
 			floor_box = b
 	return best
 
 ## Would a body with its feet at z bump into something at (x, y)?
-func blocked_at(x: float, y: float, z: float, tall: float, ignore: Entity = null) -> bool:
-	if terrain.height_at(x, y) > z + 7.0:
+func blocked_at(x: float, y: float, z: float, tall: float, ignore: Entity = null, step: float = 7.0) -> bool:
+	if terrain.height_at(x, y) > z + step:
 		return true
 	for b in _boxes:
 		if not is_instance_valid(b) or b == ignore or b.one_way or not b.is_box or not b.box_contains(x, y):
 			continue
-		if b.box_top() > z + 7.0 and b.world_pos.z < z + tall:
+		if b.box_top() > z + step and b.world_pos.z < z + tall:
 			return true
 	return false
+
+## Can something fly straight from one point to another without passing through walls or crates?
+func clear_path(from: Vector3, to: Vector3, ignore: Entity = null) -> bool:
+	var n := maxi(ceili(Vector2(to.x - from.x, to.y - from.y).length() / 0.4), 1)
+	for i in range(1, n):
+		var p := from.lerp(to, float(i) / n)
+		if blocked_at(p.x, p.y, p.z, 8.0, ignore):
+			return false
+	return true
 
 func tile_under(e: Entity) -> int:
 	return terrain.tile_at(e.world_pos.x, e.world_pos.y)

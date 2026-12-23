@@ -1,0 +1,348 @@
+# Return of Helio: state and direction of the project
+
+Last updated: 2026-12-23. Game version 0.2.0, Godot 4.8.
+
+This document is for everyone working on the game, and for any AI assistant helping them. It says what the game is meant to be, what exists today, what has been decided and why, and what comes next.
+
+**If you are an AI assistant, read this whole file before changing anything.** Then read `README.md` for controls and how-to steps.
+
+---
+
+## 1. Which document to trust
+
+When sources disagree, trust them in this order:
+
+1. The people working on the project, in the current conversation
+2. The game itself (code and data)
+3. This file
+4. `README.md`
+5. The design documents, `documents/GDD_Part*.md`
+
+The design documents (GDD) date from March 2026. The game was rebuilt from scratch on 2026-12-21, so **their file names, class names, code samples and level counts no longer match the project**. They are still useful for ideas, story and long-term ambition. Section 9 goes through them part by part.
+
+---
+
+## 2. The game in short
+
+Return of Helio is a fast isometric platformer with an NES look. You play Helio, a small round dragon, through levels made of several connected rooms. A homing attack makes isometric jumping manageable: jump near an enemy, jump again, and Helio flies into it.
+
+Between levels you walk around a small world map. Enemies patrol its paths, and touching one starts a short turn-based battle, as with the wandering enemies in *Super Mario Bros. 3*.
+
+**The current goal is a vertical slice:** a small, complete and polished version of the whole game that can be played in the browser on itch.io. The project then grows from there.
+
+### What it should feel like
+
+| Influence | What we take from it |
+|---|---|
+| *Snake Rattle 'n' Roll* | **The most important one.** Checkerboard isometric worlds, height, reaching the end of a tricky level |
+| *Sonic 3D Blast*, *SegaSonic*, *Sonic Labyrinth* | Speed, springs, momentum, isometric action |
+| *Wario Land* | Levels that reward exploring, with secrets and more than one way out |
+| Metroidvania games | Rooms that connect and loop back, with a map screen |
+| *Super Mario Bros. 3* | World map with wandering enemies |
+| *Fire Emblem* | The turn-based battles, much shorter and simpler |
+| *Mario Maker* | The level editor: pick something, click, play |
+| *Rayman* | Characters built from separate floating parts |
+
+### Principles
+
+- **The aim is to reach the end of long, interesting levels.** This is not a collect-a-thon, and collecting is never required to progress. Keys and locked doors are fine now and then.
+- **Movement is free in all directions.** Do not lock it to diagonals.
+- **Exploring is rewarded** with secret exits, shortcuts, hidden doors and relics.
+- **It looks and sounds like an NES game but plays like a modern one:** limited palettes, 8-bit pixel art, chiptune music, along with forgiving jumps, checkpoints and comfort options.
+- **The battles must work for people who do not play tactical RPGs.** See section 5.
+
+---
+
+## 3. How we got here
+
+| When | What happened |
+|---|---|
+| January to March 2026 | First prototype: movement, homing attack, co-op, a boss, many World 1 levels. The GDD was written in March. |
+| 2026-12-21 | **Full rebuild** as a four-level demo with new art, music, editor, menus and world map. The movement numbers from the first prototype were kept. |
+| 2026-12-22 | Secret character Tiera Vulpes added. First tactical battle added. |
+| 2026-12-23 | Battles made friendlier for beginners: difficulty choice, hints, undo, danger colors. |
+| 2026-12-23 | Fixed unintended level skips, menus racing with an analogue stick, and the missing landing shadow over gaps. |
+| 2026-12-23 | Two more battles, so every stretch of the world map has one. Units now gain levels. |
+
+---
+
+## 4. What exists today: platforming
+
+### Levels
+
+Four levels, 18 rooms, three relics per level (12 in total).
+
+| Level | Rooms | Main idea | Normal exit leads to | Secret exit leads to |
+|---|---|---|---|---|
+| Higuera Hills | Checker Meadow, Old Burrow, Serpent Hollow, Windmill Rise | Teaches jumping, homing, swimming and keys | Copperline Mine | Frostbell Peaks |
+| Copperline Mine | Station Yard, Flooded Cut, The Long Rail, Deep Works, Lift Shaft, Crystal Vault | Minecart ride, conveyors, crushers, Metalsaur | Frostbell Peaks | Tempura Keep |
+| Frostbell Peaks | Frostbell Slopes, Echo Grotto, Frostbell Tower, Hearth Room | Ice, swimming as Phocid, updraft fans | Tempura Keep | none |
+| Tempura Keep | Burning Gate, Grinding Halls, Sun Tower, Throne of Ribbit | Hazards, then the boss King Ribbit | Ending and credits | none |
+
+### Moves
+
+Jump, double jump, homing attack, stomp, three-hit punch combo, charged blast, dash. Helio has three hearts and five lives, and rooms have checkpoints.
+
+### Forms and power-ups
+
+| Pickup | Effect |
+|---|---|
+| Serpent | Jumps higher; hold jump to glide |
+| Burning Bush | Attack throws fire; burns bramble and melts ice |
+| Phocid | Swims freely, never slips; attack freezes enemies |
+| Metalsaur | Spike-proof, dash smashes cracked rock, but it is slow and sinks |
+| Rock Dust | Short invincibility |
+| Dash Dust | Short speed boost |
+
+### Enemies
+
+Nibbler, Hopper, Buzzfly, Spitter, Spikeback and Shield Knight, plus the boss **King Ribbit** (three phases, three hits each).
+
+### Everything else
+
+- **World map** you walk around on, with paths that open as you find exits.
+- **Two-player co-op**, on the same screen: player 2 is Anigi and can join or leave at any time. An elastic tether pulls the players together, and a player left far behind is brought back. Lives are shared.
+- **Level editor** with playtesting, a problem checker and share codes.
+- **Room map, options, key rebinding**, results screen, game over screen, credits.
+- **Secret character:** Tiera Vulpes, a white fox, unlocked with a code on the title screen. She plays exactly like Helio.
+
+### Movement and level rules
+
+Treat these as promises to the level designer. Check them again after any change to jumping, homing or ledges.
+
+| Rule | Value |
+|---|---|
+| Single jump clears | 1 block |
+| Double jump clears | 2 blocks (Serpent: 4) |
+| Comfortable gap | 3 cells |
+| Widest gap to ask for | 5 cells |
+| What a running double jump can really cross | about 8 cells |
+
+- **Use height, not gaps, to keep players out of somewhere.**
+- An enemy on a ledge must not let the player climb higher than a double jump would. The homing attack only locks on to things that are close, not behind a wall, and on ground a double jump could reach.
+- Two exceptions: **lanterns** are made for climbing, and the **boss** has no homing limits, because limiting it seemed to make the fight harder.
+- In the air there is always a shadow with a ring: yellow over ground, red over a pit or something that hurts. A smaller ring shows where the jump will land.
+
+### Intentional shortcut: do not "fix" it
+
+In Tempura Keep's first room, Burning Gate, a ledge with a hidden door (cell 31, 14) can be reached with ordinary jumps. The door leads to the key in Grinding Halls without using the switch. **This is a deliberate secret, and the decision is to keep it.**
+
+---
+
+## 5. What exists today: tactical battles
+
+Once a path opens on the world map, an enemy patrols it. The player can jump over it, turn back, or touch it to fight.
+
+| Battle | Where | Goal | Your side |
+|---|---|---|---|
+| Bridge Ambush | Paths out of Higuera Hills | Defeat the Shield Knight | Helio, Anigi, Fire Dragon, Ice Dragon |
+| Tunnel Brawl | Paths out of Copperline Mine | Defeat everyone | The same, plus Stone Dragon |
+| Frozen Stand | Frostbell Peaks to Tempura Keep | Hold out for 5 turns (defeating everyone also wins) | The same, plus Wind Dragon |
+
+### Rules
+
+- 8 by 8 board. Each unit moves once per turn, then acts. Your side goes first.
+- **There is no luck.** Attacks always hit, and the forecast shows exactly what will happen.
+- Fire beats ice, ice beats wind, wind beats fire (1.5 times the damage; 0.75 times the other way round).
+- A target that survives and can reach the attacker hits back at half strength. Spikeback hits back at full strength when attacked from the next cell.
+- Forests and forts protect, and forts also heal. Flying units cross anything but get no protection.
+- Anigi can rally: a neighbor that has already acted may act again. The Ice Dragon freezes what it hits, so the target misses a turn.
+- **Losing Anigi loses the battle.**
+
+### Experience
+
+- 12 points for a hit or a rally, 25 more for defeating someone (50 for a leader), 30 for still standing at the end of a won battle.
+- 100 points make a level, up to level 5. That is roughly one level per won battle.
+- Levels add health, attack and defense. They are saved with the game and cleared by New Game.
+- A unit that joins later starts at the army's average.
+
+### Help for beginners
+
+- Easy, Normal and Hard under *Options > Battles*. Normal is the default.
+- A hint button, unlimited undo, cells colored by danger, and a retry of the last turn after a defeat.
+- Losing or retreating costs nothing.
+
+**Why it is like this:** the first version was judged decent and true to the genre, but too hard for someone who rarely plays these games. The easier version was received much better. Design new battles for a newcomer, and leave the difficulty for experts to Hard.
+
+### Rewards
+
+The winner picks a form to start the next level with. A defeated enemy stays away until a level is finished.
+
+### How the balance was checked
+
+By simulated players of different skill, not by people. The two new battles in particular have **not been played by a person yet**. Win rates on Normal:
+
+| Battle | Follows the hints | Careless player | Army at that point |
+|---|---|---|---|
+| Bridge Ambush | 98% | 83% | Level 1 |
+| Tunnel Brawl | 100% | 85% | Level 2 |
+| Frozen Stand | 100% | 96% | Level 3 |
+| Frozen Stand, earlier battles skipped | 94% | 31% | Level 1 |
+
+---
+
+## 6. Decisions and why they were made
+
+"Decided" means the project owner said so. "Working choice" means it was picked during development and nobody has objected; it can be changed, but talk about it first.
+
+| Decision | Status | Reason |
+|---|---|---|
+| Release on itch.io first, then grow the game over time | Decided | Get something playable out early |
+| Four full levels rather than 13 short ones | Decided | Long, connected levels suit the exploration idea |
+| Free movement in all directions | Decided | Feels better than diagonal-only movement |
+| Special stages are parked | Decided | Not now; may return later |
+| Battles are turn-based, a full tactical RPG mode | Decided | Chosen over short action fights |
+| Story is not a priority for the vertical slice | Decided | Gameplay comes first |
+| Beginner-friendly battles | Decided | See section 5 |
+| Keep the Tempura Keep shortcut | Decided | It is a good secret |
+| The fox is called Tiera Vulpes | Decided | Menus show "Tiera" |
+| Map enemies never block the only way forward | Decided (part of the approved plan) | Players who dislike battles can skip them |
+| Battle prizes are power-ups instead of coins | Decided (part of the approved plan) | Useful in the next level |
+| Enemies have elements too | Decided (part of the approved plan) | Makes the triangle matter |
+| Helio fights alongside Anigi | Decided (part of the approved plan) | The GDD has Anigi commanding only dragons |
+| Units level up, up to level 5 | Working choice | Gives battles a lasting reward |
+| Different goals per battle | Working choice | Keeps three battles from feeling the same |
+
+---
+
+## 7. How the project is built
+
+Godot 4.8, typed GDScript, Compatibility renderer, 426 x 240 pixels scaled up.
+
+| Folder | Contents |
+|---|---|
+| `scripts/core` | Saving, audio, input, transitions, base `Entity` class, character drawing |
+| `scripts/player`, `enemies`, `objects` | Everything that lives in a level |
+| `scripts/level` | Running a level, drawing terrain, file format, themes, object catalog |
+| `scripts/tactics` | Battles |
+| `scripts/editor`, `scripts/ui`, `scripts/fx` | Level editor, menus and world map, effects |
+| `data` | Levels, world map, campaign order, battles (all JSON) |
+| `assets` | Images and sound |
+| `tools` | Python scripts that generate art, audio and the four levels |
+
+Always loaded: `GameState` (progress, settings, changing scenes), `AudioManager`, `InputManager`, `TransitionManager`.
+
+### Ideas to understand first
+
+- **Coordinates.** A position is `(x, y, z)`. x and y are world units, with 2 units per cell. z is height in pixels, with 16 per block. On screen: `((x - y) * 8, (x + y) * 4 - z)`.
+- **Everything in a room is an `Entity`.** The level updates them in a fixed order through `tick()`.
+- **`scripts/level/object_db.gd` is the catalog.** An object listed there appears in levels and in the editor.
+- **Levels are JSON.** Rooms are grids with one character for the type and one for the height of each cell. Doors pair up by number.
+- **Characters are loose parts** posed in code (`puppet.gd`, `hero_pose.gd`). There are no frame-by-frame animation sheets.
+- **All sprites share one sheet,** `assets/gfx/sprites.png`, with positions in `sprites.json`.
+- **Battle rules are separate from the battle screen.** `tactics_board.gd` holds the rules and draws nothing, so whole battles can be simulated. `tactics_battle.gd` is the screen.
+
+### Where to change common things
+
+| To change | Go to |
+|---|---|
+| Jump, speed, homing, dash | Constants at the top of `scripts/player/player.gd` |
+| Level order, secret exits, map paths | `data/campaign.json` |
+| A battle's map, units, place or goal | `data/battles.json` |
+| Unit stats, experience, difficulty | Top of `scripts/tactics/tactics_board.gd` |
+| A new object or enemy | A script extending `Entity` or `Enemy`, plus an entry in `object_db.gd` |
+| Room themes and their music | `scripts/level/themes.gd` |
+| Menu options | `scripts/ui/options_panel.gd` |
+
+---
+
+## 8. Working together without breaking things
+
+### Traps
+
+1. **The generators overwrite their output.** `tools/levels/build.py` rewrites all four campaign levels, the world map and `campaign.json`, including edits made in the level editor. The art scripts do the same to images. Before running one, check whether the files were edited by hand. As of this writing, the sprite and level generators reproduce the shipped files exactly.
+2. **Testing can overwrite your save.** The save is `user://progress.json`, chosen by the project name. For automated tests, copy the project and change `config/name` in the copy's `project.godot`.
+3. **The fox is called `vixen` in code, sprites and saves.** Do not rename it, or existing saves lose her.
+4. **Do not follow file paths or class names from the GDD.** Things like `IsoEntity`, `level_loader.gd` and `GameManager` are gone.
+5. **`isometric_platformer_prototype/` and `resources/`** are empty leftovers.
+
+### Suggested habits for two people
+
+These are suggestions, not yet agreed.
+
+- Pull before starting, and commit and push in small steps.
+- **Tell each other before editing `sprites.png`, `sprites.json` or a level file.** Git cannot merge images, and merges of level grids are painful. One person at a time per file.
+- Decide per level whether it is maintained in the editor or in `build.py`. Mixing them loses work.
+- When something is decided, add it to section 6 in the same commit. When something is built, update sections 4, 5 and 10.
+
+### Notes for AI assistants
+
+- Read the code before proposing changes, and follow its style: typed GDScript, `class_name`, short comments that explain why.
+- Extend what is there. Do not add a second system for something that exists.
+- Do not rebuild or restructure without being asked.
+- Do not commit or push unless asked.
+- Say plainly what you tested and what you did not. Several things here have only been checked by automated play.
+- If a request conflicts with section 6, point it out before going ahead.
+
+---
+
+## 9. The design documents compared with today
+
+| Part | Still useful for | Outdated or changed |
+|---|---|---|
+| 1 Overview | Pillars, audience, comparable games | 9 worlds with 13 levels each, schedule, Godot 4.5, file list |
+| 2 Mechanics | The thinking behind homing, dash and forms | Code samples; some numbers |
+| 2-5 Tactical RPG | Overall idea and tone of the battles | Coin rewards, enemies without elements, Anigi commanding only dragons |
+| 3 Enemies | Enemy ideas for later worlds | Class structure and code |
+| 4 Levels | World themes and gimmick ideas | File format, segment sizes, 13-level structure |
+| 5 Progression | Accessibility ideas | Unlocking (secret exits now skip ahead), save format |
+| 6 Story | Characters and world; it links to a fuller story document | It says itself that parts may be inaccurate |
+| 7 Audio and visuals | Palettes and mood per world | Player design ("Pip"), particle scenes |
+| 8 Multiplayer | Tether idea; the slingshot move is not built | Architecture, console plans |
+| 9 Roadmap | Test checklists | Tasks and dates |
+
+### Story in brief
+
+The world of Yaqar is losing its water. The demon Lord Tempura wants to control what is left. Five elemental beings, the Godai, keep the balance; the water one, Lien, is young and has run away to stop him. **Helio**, a cocky treasure-loving dragon, and **Anigi**, a dragon priestess who leads the dragon armies, rescue Lien and travel to free the others. The tone is dark fantasy with humor.
+
+**Almost none of this is in the game yet.** The demo's own story (King Ribbit has swallowed the last Sun Shard) is a placeholder. Lien, Lord Tempura and the angel and demon armies do not appear. The dragons in battles use Helio's form sprites.
+
+---
+
+## 10. The vertical slice
+
+**Proposed definition, to be confirmed:** someone who has never seen the game opens it in a browser, understands it without help, plays four levels and three battles to the credits, and wants more.
+
+### Done
+
+- [x] Four levels with a boss, and an ending
+- [x] World map, secret exits, saving
+- [x] All core moves and four forms
+- [x] A battle on every stretch of the map, with lasting progress
+- [x] Difficulty choice and help for battles
+- [x] Co-op
+- [x] Level editor
+- [x] Music and sound for every screen
+- [x] Options, key rebinding, comfort settings
+- [x] Web version exports, runs smoothly and keeps settings after a reload (checked in Microsoft Edge)
+
+### Still open
+
+- [ ] **Played from start to finish by people who did not make it.** This matters most: difficulty and fun have hardly been judged by humans.
+- [ ] Tunnel Brawl, Frozen Stand and leveling played by a person
+- [ ] A physical gamepad tried in menus, levels and battles
+- [ ] Music and sound judged by ear
+- [ ] Web version tried in Firefox, Safari and Chrome, and on a slower computer
+- [ ] A short opening that says who Helio and Anigi are and why they set out
+- [ ] A proper look for the battle dragons, so they do not all look like Helio
+- [ ] itch.io page: description, screenshots, cover image
+- [ ] Automated tests moved into the project. They currently exist only outside it, so the other person cannot run them.
+
+### Suggested order
+
+1. Both of you play the whole thing once and write down what annoys you.
+2. Fix those things.
+3. Add the short opening.
+4. Upload to itch.io as a private page and let a few people try it.
+5. Then decide whether to deepen the battles or add levels.
+
+### Later, not for the slice
+
+Special stages, Lien as a companion, angel and demon enemies, more worlds, the co-op slingshot, consoles, translations.
+
+### Open questions
+
+- Is the definition above the right finish line?
+- Are the battles a side activity, or should they become half the game?
+- How closely should the slice follow the story in Part 6? For instance, should the opening be the rescue of Lien?
+- Will campaign levels be maintained in the editor or in `build.py` from now on?

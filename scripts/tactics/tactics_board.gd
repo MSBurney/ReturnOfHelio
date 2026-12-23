@@ -15,10 +15,13 @@ const CLASSES := {
 	"anigi": {"name": "Anigi", "hp": 14, "atk": 6, "def": 1, "move": 4, "range": [1, 2], "leader": true, "skill": "RALLY", "look": ["anigi", "default"]},
 	"fire_dragon": {"name": "Fire Dragon", "hp": 13, "atk": 8, "def": 1, "move": 4, "range": [1, 2], "element": "fire", "look": ["helio", "bush"]},
 	"ice_dragon": {"name": "Ice Dragon", "hp": 16, "atk": 7, "def": 2, "move": 4, "range": [1, 1], "element": "ice", "skill": "FREEZE", "look": ["helio", "phocid"]},
+	"stone_dragon": {"name": "Stone Dragon", "hp": 19, "atk": 7, "def": 3, "move": 3, "range": [1, 1], "look": ["helio", "metal"]},
+	"wind_dragon": {"name": "Wind Dragon", "hp": 12, "atk": 7, "def": 1, "move": 6, "range": [1, 1], "element": "wind", "flies": true, "skill": "FLIES", "look": ["helio", "serpent"]},
 	"knight": {"name": "Shield Knight", "hp": 18, "atk": 7, "def": 3, "move": 3, "range": [1, 1], "look": "knight"},
 	"buzzfly": {"name": "Buzzfly", "hp": 10, "atk": 6, "def": 1, "move": 5, "range": [1, 1], "element": "wind", "flies": true, "skill": "FLIES", "look": "buzzfly"},
 	"spitter": {"name": "Spitter", "hp": 10, "atk": 6, "def": 0, "move": 3, "range": [1, 2], "element": "fire", "look": "spitter"},
 	"hopper": {"name": "Hopper", "hp": 13, "atk": 6, "def": 1, "move": 4, "range": [1, 1], "element": "ice", "look": "hopper"},
+	"spikeback": {"name": "Spikeback", "hp": 13, "atk": 6, "def": 3, "move": 3, "range": [1, 1], "skill": "SPIKES", "look": "spikeback"},
 	"nibbler": {"name": "Nibbler", "hp": 10, "atk": 5, "def": 1, "move": 4, "range": [1, 1], "look": "nibbler"},
 }
 
@@ -34,6 +37,13 @@ const TERRAIN := {
 const BEATS := {"fire": "ice", "ice": "wind", "wind": "fire"}
 ## Enemy health multiplier and attack change for each choice under Options > Battles.
 const LEVELS := {"Easy": [0.7, -2], "Normal": [0.85, -1], "Hard": [1.0, 0]}
+## Experience. Everyone keeps what they earned; whoever is still standing at the end gets a bonus.
+const XP_LEVEL := 100
+const MAX_LEVEL := 5
+const XP_HIT := 12
+const XP_DEFEAT := 25              ## on top of the hit; twice that for a leader
+const XP_RALLY := 12
+const XP_WIN := 30
 const STRONG := 1.5
 const WEAK := 0.75
 
@@ -53,6 +63,8 @@ class Unit:
 	var flies := false
 	var leader := false
 	var holds := false            ## stays put until someone comes within reach
+	var level := 1
+	var xp := 0                   ## earned in this battle
 	var cell := Vector2i.ZERO
 	var acted := false
 	var frozen := false           ## loses its next turn and cannot strike back
@@ -66,15 +78,26 @@ var rows: Array = []
 var units: Array[Unit] = []
 var turn := 1
 var difficulty := "Hard"
+var usual := 0                    ## average experience of the army, for newcomers
+var survive := 0                  ## holding out this many turns also wins; 0 = no such goal
 
-func _init(battle: Dictionary, how_hard: String = "Hard") -> void:
+## army: unit kind -> experience earned so far, see GameState.army.
+func _init(battle: Dictionary, how_hard: String = "Hard", army: Dictionary = {}) -> void:
+	# Someone new joins with as much experience as the others have on average.
+	usual = 0
+	for n: int in army.values():
+		usual += n
+	usual /= maxi(army.size(), 1)
+	survive = int(battle.get("survive", 0))
 	difficulty = how_hard if LEVELS.has(how_hard) else "Normal"
 	rows = battle["map"]
 	h = rows.size()
 	w = str(rows[0]).length()
 	for side in 2:
 		for d: Dictionary in battle["party" if side == HERO else "foes"]:
-			add(d, side)
+			var u := add(d, side)
+			raise_to(u, int(d.get("level", 1)) if side == FOE else level_for(int(army.get(u.kind, usual))))
+			u.hp = u.max_hp
 
 func add(d: Dictionary, side: int) -> Unit:
 	var c: Dictionary = CLASSES[d["unit"]]
@@ -101,6 +124,21 @@ func add(d: Dictionary, side: int) -> Unit:
 	u.cell = Vector2i(int(d["at"][0]), int(d["at"][1]))
 	units.append(u)
 	return u
+
+static func level_for(xp: int) -> int:
+	return clampi(1 + xp / XP_LEVEL, 1, MAX_LEVEL)
+
+## What a level adds in total: [health, attack, defense]. The same for friend and foe.
+static func growth(level: int) -> Array[int]:
+	return [2 * (level - 1), level / 2, (level - 1) / 2]
+
+func raise_to(u: Unit, level: int) -> void:
+	var was := growth(u.level)
+	var now := growth(level)
+	u.level = level
+	u.max_hp += now[0] - was[0]
+	u.atk += now[1] - was[1]
+	u.def += now[2] - was[2]
 
 # ------------------------------------------------------------------ looking things up
 func inside(c: Vector2i) -> bool:
@@ -220,7 +258,8 @@ func forecast(a: Unit, from: Vector2i, d: Unit) -> Dictionary:
 	var kills := hit >= d.hp
 	var back := 0
 	if not kills and not d.frozen and in_reach(d, d.cell, from):
-		back = mini(ceili(damage(d, a, from) * 0.5), a.hp)
+		var full := d.skill == "SPIKES" and distance(from, d.cell) == 1
+		back = mini(ceili(damage(d, a, from) * (1.0 if full else 0.5)), a.hp)
 	return {"hit": hit, "kills": kills, "back": back, "dies": back >= a.hp, "edge": advantage(a, d),
 		"freezes": a.skill == "FREEZE" and not kills and back < a.hp and not d.thawed and not d.frozen}
 
@@ -235,6 +274,9 @@ func attack(a: Unit, d: Unit) -> Dictionary:
 func settle(a: Unit, d: Unit, f: Dictionary) -> void:
 	if f["freezes"]:
 		d.frozen = true
+	a.xp += XP_HIT + ((XP_DEFEAT * (2 if d.leader else 1)) if f["kills"] else 0)
+	if f["dies"]:
+		d.xp += XP_DEFEAT
 	a.acted = true
 
 ## Allies next to a cell that have already acted and could be sent out again.
@@ -249,6 +291,7 @@ func rally_targets(u: Unit, from: Vector2i) -> Array[Unit]:
 func rally(u: Unit, friend: Unit) -> void:
 	friend.acted = false
 	u.acted = true
+	u.xp += XP_RALLY
 
 # ------------------------------------------------------------------ turns
 ## Gets a side ready to move. Returns [unit, health gained] for everyone resting in a fort.
@@ -276,13 +319,14 @@ func all_done(side: int) -> bool:
 			return false
 	return true
 
-## Which side has won, or -1. A side loses when its leader falls or nobody is left.
+## Which side has won, or -1. A side loses when its leader falls or nobody is left. Some battles are
+## also won by holding out.
 func winner() -> int:
 	for side: int in [HERO, FOE]:
 		var l := leader(side)
 		if side_units(side).is_empty() or (l and not l.alive()):
 			return 1 - side
-	return -1
+	return HERO if survive > 0 and turn > survive else -1
 
 # ------------------------------------------------------------------ help for the player
 ## Which enemies could strike each cell next turn if a unit stood there: cell -> [Unit, ...]
@@ -312,7 +356,8 @@ func risk(u: Unit, c: Vector2i, dangers: Dictionary, spared: Unit = null) -> int
 func advise(side: int) -> Dictionary:
 	var best := {}
 	var best_score := -100000.0
-	var care := clampf(1.2 - turn * 0.2, 0.25, 1.0)          # let them come first, then press on
+	var care := clampf(1.2 - turn * 0.2, 0.25, 1.0) if survive == 0 else 1.0       # let them come first, then press on
+	var push := 0.2 + turn * 0.1 if survive == 0 else 0.05
 	for u in side_units(side):
 		if u.acted:
 			continue
@@ -325,7 +370,7 @@ func advise(side: int) -> Dictionary:
 			var options: Array = targets(u, c)
 			options.append(null)
 			for t: Unit in options:
-				var s: float = -near * (0.2 + turn * 0.1) - spots[c][0] * 0.01
+				var s: float = -near * push - spots[c][0] * 0.01
 				var hp: int = u.hp
 				var spared: Unit = null
 				if t:
@@ -349,7 +394,7 @@ func advise(side: int) -> Dictionary:
 func snapshot() -> Dictionary:
 	var state: Array = []
 	for u in units:
-		state.append([u.hp, u.cell, u.acted, u.frozen, u.thawed])
+		state.append([u.hp, u.cell, u.acted, u.frozen, u.thawed, u.xp])
 	return {"turn": turn, "units": state}
 
 func restore(s: Dictionary) -> void:
@@ -362,6 +407,7 @@ func restore(s: Dictionary) -> void:
 		u.acted = x[2]
 		u.frozen = x[3]
 		u.thawed = x[4]
+		u.xp = x[5]
 
 # ------------------------------------------------------------------ the enemy's decisions
 ## Best thing a unit can do now: {"to": cell, "target": Unit or null}

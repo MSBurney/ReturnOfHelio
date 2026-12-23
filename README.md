@@ -2,7 +2,9 @@
 
 A fast isometric platformer in the spirit of *Snake Rattle 'n' Roll*, *Sonic 3D Blast*, *SegaSonic the Hedgehog* and *Sonic Labyrinth*. Built with Godot 4.8 (Compatibility renderer).
 
-The demo has four levels, a boss, two secret exits, a walkable world map, two-player co-op and a built-in level editor.
+The demo has four levels, a boss, two secret exits, a walkable world map, three turn-based battles, two-player co-op and a built-in level editor.
+
+**Working on this project, or helping someone who is? Read [documents/PROJECT_STATE.md](documents/PROJECT_STATE.md) first.** It explains the goals, the decisions so far, and what is outdated in the older design documents.
 
 ## Controls
 
@@ -26,19 +28,20 @@ On the title screen, before pressing start, enter **↑ ↑ ↓ ↓ ← → ← 
 - **Change the code:** `SECRET_CODE` in `scripts/ui/title_screen.gd`, and the hint in `scripts/ui/demo_complete.gd`.
 - **Change her look:** `VIXEN` (colors) and `vixen()` (shapes) in `tools/art/gen_sprites.py`.
 
-## Tactical battles (prototype)
+## Tactical battles
 
-Once a path opens on the world map, a Shield Knight patrols it. Jump over it, turn back, or touch it to start a turn-based battle. Winning gives a power-up of your choice for the next campaign level, and the enemy stays away until you finish a level. Losing or retreating costs nothing.
+Once a path opens on the world map, an enemy patrols it. Jump over it, turn back, or touch it to start a turn-based battle. Winning gives a power-up of your choice for the next campaign level, and the enemy stays away until you finish a level. Losing or retreating costs nothing.
 
 - Move with the arrow keys, D-pad or mouse. **Jump** selects, **Attack** or right-click goes back. Hold **Jump** to speed up the enemy's turn.
-- Defeat the enemy leader (★) and keep Anigi alive. Attacks never miss, and the forecast shows the exact result.
+- There are three battles, one for each stretch of the map: defeat the leader (★), defeat everyone, or hold out for 5 turns. The goal is always at the top right, and losing Anigi loses the battle. Attacks never miss, and the forecast shows the exact result.
 - **Attack** opens a menu with *Hint* (suggests a unit, a place and a target) and *Undo* (as many moves as you like, even past an enemy turn). After a defeat you can redo the last turn.
 - While moving, blue cells are safe and purple ones can be attacked. The panel at the bottom right shows the most health you could lose there.
 - *Options > Battles* sets Easy, Normal or Hard. Hard uses the unit stats as written; the others weaken the enemies (`LEVELS` in `scripts/tactics/tactics_board.gd`).
+- Units earn experience for hitting, for defeating enemies and for still standing at the end, about one level per won battle, up to level 5. Levels are saved. A dragon that joins later starts at the army's average.
 - In co-op the players take turns commanding, one turn each.
 - **Try it straight away:** open `scenes/battle.tscn` in Godot and press **F6**.
-- **Change or add battles:** `data/battles.json` holds the map, both teams and the patrolled paths. Map letters: `.` plain, `f` forest, `h` fort, `b` bridge, `w` water, `r` rock.
-- **Change unit stats:** `CLASSES` in `scripts/tactics/tactics_board.gd`.
+- **Change or add battles:** `data/battles.json` holds the map, both teams, the patrolled paths, and `"survive"` for hold-out battles. Without a leader (★) on the enemy side, everyone must be beaten. Map letters: `.` plain, `f` forest, `h` fort, `b` bridge, `w` water, `r` rock.
+- **Change unit stats:** `CLASSES` in `scripts/tactics/tactics_board.gd`. Growth per level is in `growth()`, experience in the `XP_` values.
 
 ## Level editor
 
@@ -49,7 +52,9 @@ Title screen > Level Editor. Pick something at the bottom and click to place it.
 - **F5** plays from the start, **F6** from the cursor. **Esc** returns to the editor.
 - Doors pair up by number. Place two and they connect, in the same room or between rooms.
 - Switches open gates and start platforms that share their channel number.
-- A jump clears 1 block and a double jump clears 2. A gap of 3 cells is comfortable, 5 is the limit.
+- A jump clears 1 block and a double jump clears 2 (Serpent: 4). Nothing standing on a ledge adds to that: the homing attack only locks on to what is really within reach, with a clear path, on ground a double jump could get to. Lanterns are the exception; they are made for climbing.
+- A gap of 3 cells is comfortable and 5 is the most to ask for. A running double jump clears up to 8, and Serpent or Dash Dust even more, so use height rather than a gap to keep players out.
+- In the air the hero's shadow has a ring: yellow over ground, red over a pit or something that hurts. The smaller ring shows where the jump will land.
 - *Menu > Check for Problems* finds missing starts, unpaired doors and missing keys.
 - *Copy Share Code* turns a level into text that others can paste under *My Levels*.
 

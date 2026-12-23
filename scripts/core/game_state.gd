@@ -43,6 +43,7 @@ var battle_to := ""                 ## where the hero was walking when it began
 var beaten: Array = []              ## battles won since a level was last finished; those enemies stay away
 var stash := ""                     ## power-up waiting for the next campaign level
 var battle_help_seen := false
+var army: Dictionary = {}           ## unit kind -> experience, see TacticsBoard.XP_LEVEL
 
 var custom := false                 ## playing a user level, not the campaign
 var edit_path := ""                 ## level the editor should open
@@ -79,6 +80,7 @@ func _reset() -> void:
 	lives = START_LIVES
 	beaten = []
 	stash = ""
+	army = {}
 
 func has_progress() -> bool:
 	return not records.is_empty()
@@ -276,7 +278,7 @@ func apply_settings() -> void:
 func save_progress() -> void:
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"version": 1, "records": records, "unlocked": unlocked, "map_at": map_at, "lives": lives, "hero": hero, "secret_hero": secret_hero, "beaten": beaten, "stash": stash, "battle_help_seen": battle_help_seen, "settings": settings}, "\t"))
+		f.store_string(JSON.stringify({"version": 1, "records": records, "unlocked": unlocked, "map_at": map_at, "lives": lives, "hero": hero, "secret_hero": secret_hero, "beaten": beaten, "stash": stash, "battle_help_seen": battle_help_seen, "army": army, "settings": settings}, "\t"))
 
 func load_progress() -> void:
 	if not FileAccess.file_exists(SAVE_PATH):
@@ -300,5 +302,8 @@ func load_progress() -> void:
 	beaten = d.get("beaten", [])
 	stash = str(d.get("stash", ""))
 	battle_help_seen = bool(d.get("battle_help_seen", false))
+	army = {}
+	for k: String in d.get("army", {}):
+		army[k] = int(d["army"][k])
 	secret_hero = bool(d.get("secret_hero", false))
 	hero = "vixen" if secret_hero and str(d.get("hero", "")) == "vixen" else "helio"

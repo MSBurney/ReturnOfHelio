@@ -309,6 +309,12 @@ def fx():
     add("reticle",im,(12,12))
     for w,h,n in((14,7,"shadow_m"),(10,5,"shadow_s"),(20,10,"shadow_l"),(38,19,"shadow_xl")):
         y,x=np.mgrid[0:h,0:w]; m=((x+.5-w/2)/(w/2))**2+((y+.5-h/2)/(h/2))**2<=1; im=blank(w,h); im[m]=BLACK; add(n,im,(w//2,h//2))
+    def ring(c,w=20,h=10,dot=False):          # landing marks: a bright ring with a dark edge
+        y,x=np.mgrid[0:h+2,0:w+2]; u=(x+.5-w/2-1)/(w/2); v=(y+.5-h/2-1)/(h/2); r=u*u+v*v; m=(r<=1)&(r>.5)
+        if dot: m|=r<.06
+        im=blank(w+2,h+2); im[m]=rgba(c); return outline(im)
+    for n,c in(("mark_1",0x28),("mark_2",0x2A),("mark_bad",0x16)): add(n,ring(c),(11,6))
+    add("mark_land",ring(0x38,16,8,True),(9,5))
     add("star_3",from_rows(["....y....","....y....","...yyy...","yyyywyyyy",".yywwwyy.","..yywyy..","..yyyyy..",".yyy.yyy.",".y.....y."],{'y':0x28,'w':0x38}),(4,5))
     bb=from_rows([".wwwwwwwww.","wwwwwwwwwww","wwwwoowwwww","wwwwoowwwww","wwwwoowwwww","wwwwwwwwwww","wwwwoowwwww",".wwwwwwwww.","...ww......","..w........"],{'w':0x30,'o':0x16}); add("alert",outline(np.pad(bb,((1,1),(1,1),(0,0)))),(7,12))
     q=from_rows([".wwww.","ww..ww","....ww","...ww.","..ww..","......","..ww.."],{'w':0x28}); add("confused",outline(np.pad(q,((1,1),(1,1),(0,0)))),(4,9))

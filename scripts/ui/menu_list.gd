@@ -24,9 +24,11 @@ var framed := true
 var style := 0
 var title := ""
 var _t := 0.0
+var _stick := StickSteps.new()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_stick.hold(StickSteps.pad())
 
 func setup(list: Array, width: float, at: Vector2, heading: String = "", visible_rows: int = 12) -> MenuList:
 	items = list
@@ -62,9 +64,21 @@ func _step(d: int) -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	queue_redraw()
+	if not _listening():
+		_stick.hold(StickSteps.pad())
+		return
+	var d := _stick.step(StickSteps.pad(), delta)
+	if d.y != 0:
+		_step(d.y)
+		AudioManager.play_sfx("ui_move")
+	elif d.x != 0:
+		_adjust(d.x)
+
+func _listening() -> bool:
+	return active and not is_queued_for_deletion() and is_visible_in_tree() and not items.is_empty() and not TransitionManager.busy()
 
 func _input(event: InputEvent) -> void:
-	if not active or is_queued_for_deletion() or not is_visible_in_tree() or items.is_empty() or TransitionManager.busy():
+	if not _listening() or event is InputEventJoypadMotion:       # the stick is read in _process
 		return
 	if event is InputEventMouse:
 		_mouse(event)

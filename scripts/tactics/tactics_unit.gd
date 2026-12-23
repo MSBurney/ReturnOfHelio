@@ -49,6 +49,8 @@ func strike_pose(on: bool) -> void:
 		(model as ShieldKnight).s = ShieldKnight.S.SWING if on else ShieldKnight.S.MARCH
 	elif model is Nibbler:
 		(model as Nibbler).s = Nibbler.S.LUNGE if on else Nibbler.S.values()[0]
+	elif model is Spikeback:
+		(model as Spikeback).s = Spikeback.S.CURL if on else Spikeback.S.WALK
 	elif model is Spitter:
 		model.set("_puff", 1.0 if on else 0.0)
 

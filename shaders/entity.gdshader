@@ -50,8 +50,9 @@ void fragment() {
 	vec2 g = floor(world);
 	float check = mod(g.x + g.y, 2.0);
 	if (hidden(world, ctx.r * 1024.0 - 256.0, ctx.g * 1024.0)) {
-		if (mod(fx, 2.0) < 0.5 || check < 0.5) { discard; }       // odd effects belong to heroes: show a silhouette
-		c = vec4(0.235, 0.737, 0.988, 1.0);
+		bool mark = fx > 11.5 && fx < 12.5;                       // landing marks shine through walls
+		if ((mod(fx, 2.0) < 0.5 && !mark) || check < 0.5) { discard; }   // odd effects belong to heroes: show a silhouette
+		if (!mark) { c = vec4(0.235, 0.737, 0.988, 1.0); }
 	} else {
 		float k = floor(fx * 0.5);
 		if (k == 1.0) { c.rgb = vec3(0.988); }                                       // hit flash

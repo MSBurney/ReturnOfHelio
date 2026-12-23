@@ -30,6 +30,75 @@
     {"unit": "spitter", "at": [6, 0]},
     {"unit": "hopper", "at": [6, 3]}
    ]
+  },
+  {
+   "id": "tunnel_brawl",
+   "title": "Tunnel Brawl",
+   "paths": [["copperline_mine", "frostbell_peaks"], ["copperline_mine", "tempura_keep"]],
+   "look": "spikeback",
+   "theme": "mine",
+   "music": "keep",
+   "goal": "Defeat every enemy",
+   "map": [
+    "rr.f..h.",
+    "r.......",
+    "..rr..f.",
+    "f.rr....",
+    "....rr.f",
+    ".f..rr..",
+    ".......r",
+    ".h..f.rr"
+   ],
+   "party": [
+    {"unit": "hero", "at": [1, 5]},
+    {"unit": "anigi", "at": [0, 7]},
+    {"unit": "fire_dragon", "at": [2, 7]},
+    {"unit": "ice_dragon", "at": [0, 5]},
+    {"unit": "stone_dragon", "at": [2, 6]}
+   ],
+   "foes": [
+    {"unit": "spikeback", "at": [4, 1], "level": 2},
+    {"unit": "spikeback", "at": [6, 3], "level": 2},
+    {"unit": "spitter", "at": [6, 0], "level": 2},
+    {"unit": "nibbler", "at": [5, 0], "level": 2},
+    {"unit": "nibbler", "at": [7, 2], "level": 2}
+   ]
+  },
+  {
+   "id": "frozen_stand",
+   "title": "Frozen Stand",
+   "paths": [["frostbell_peaks", "tempura_keep"]],
+   "look": "hopper",
+   "theme": "ice",
+   "music": "boss",
+   "goal": "Hold out for 5 turns",
+   "survive": 5,
+   "map": [
+    "..f..w..",
+    ".....w.f",
+    "..r..b..",
+    ".h...ww.",
+    "...f..b.",
+    "wbw...w.",
+    "..ww.r..",
+    ".f..b..."
+   ],
+   "party": [
+    {"unit": "hero", "at": [2, 4]},
+    {"unit": "anigi", "at": [0, 2]},
+    {"unit": "fire_dragon", "at": [2, 3]},
+    {"unit": "ice_dragon", "at": [1, 4]},
+    {"unit": "stone_dragon", "at": [3, 3]},
+    {"unit": "wind_dragon", "at": [1, 3]}
+   ],
+   "foes": [
+    {"unit": "knight", "at": [7, 2], "level": 2},
+    {"unit": "hopper", "at": [6, 1], "level": 2},
+    {"unit": "hopper", "at": [3, 7], "level": 2},
+    {"unit": "buzzfly", "at": [7, 5], "level": 2},
+    {"unit": "buzzfly", "at": [7, 0], "level": 2},
+    {"unit": "spitter", "at": [6, 7], "level": 2}
+   ]
   }
  ]
 }
