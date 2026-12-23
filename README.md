@@ -18,6 +18,14 @@ Alone, you can use either set. In co-op, player 1 has the left set and player 2 
 | Pause | Esc or P | | Start |
 | Player 2 joins or leaves | F2 | | |
 
+## Secret character
+
+On the title screen, before pressing start, enter **↑ ↑ ↓ ↓ ← → ← → B A** (arrow keys and letters, or a gamepad). Vixen joins, and *Hero* appears in the main menu to switch between her and Helio. She plays exactly like Helio. Once found she stays unlocked, even after New Game. Until then, the end credits give the code away.
+
+- **Rename her:** `HEROES` in `scripts/core/game_state.gd`.
+- **Change the code:** `SECRET_CODE` in `scripts/ui/title_screen.gd`, and the hint in `scripts/ui/demo_complete.gd`.
+- **Change her look:** `VIXEN` (colors) and `vixen()` (shapes) in `tools/art/gen_sprites.py`.
+
 ## Level editor
 
 Title screen > Level Editor. Pick something at the bottom and click to place it. Right-click erases.

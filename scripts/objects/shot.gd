@@ -4,7 +4,8 @@ extends Entity
 ## Fireballs, iceballs and enemy spit.
 
 var kind := "spit"
-var shooter: Entity
+var shooter: Entity            ## may be gone by the time the shot lands
+var by_player := false         ## decided when fired, so it stays true or false whatever happens to the shooter
 var _t := 0.0
 
 func _init() -> void:
@@ -12,9 +13,6 @@ func _init() -> void:
 	shadow = "shadow_s"
 	radius = 0.25
 	always_tick = true
-
-func from_player() -> bool:
-	return shooter is Player
 
 func tick(delta: float) -> void:
 	_t += delta
@@ -36,10 +34,10 @@ func tick(delta: float) -> void:
 	elif kind == "spit" and world_pos.z <= ground:
 		_pop()
 		return
-	if _t > (1.0 if from_player() else 3.0):
+	if _t > (1.0 if by_player else 3.0):
 		_pop()
 		return
-	if from_player():
+	if by_player:
 		for e in level.active_entities():
 			if e == self or e is Player or not e.has_meta("punchable"):
 				continue

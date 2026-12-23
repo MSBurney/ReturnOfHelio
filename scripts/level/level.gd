@@ -125,7 +125,7 @@ func _place_players(p: Vector3) -> void:
 # ------------------------------------------------------------------ rooms
 func _load_room(r: RoomData) -> void:
 	for e in entities:
-		if not (e is Player):
+		if is_instance_valid(e) and not (e is Player):
 			e.queue_free()
 	entities.clear()
 	_crumbles.clear()
@@ -221,7 +221,7 @@ func _physics_process(delta: float) -> void:
 			chain = 0
 	_refresh_lists()
 	for e in _active:
-		if is_instance_valid(e) and not (e is Player):
+		if is_instance_valid(e) and not e.is_queued_for_deletion() and not (e is Player):
 			e.last_move = Vector3.ZERO
 			e.tick(delta)
 	for p in players:
@@ -295,7 +295,7 @@ func blocked_at(x: float, y: float, z: float, tall: float, ignore: Entity = null
 	if terrain.height_at(x, y) > z + 7.0:
 		return true
 	for b in _boxes:
-		if b == ignore or b.one_way or not is_instance_valid(b) or not b.is_box or not b.box_contains(x, y):
+		if not is_instance_valid(b) or b == ignore or b.one_way or not b.is_box or not b.box_contains(x, y):
 			continue
 		if b.box_top() > z + 7.0 and b.world_pos.z < z + tall:
 			return true
@@ -311,6 +311,7 @@ func shoot(kind: String, from: Vector3, velocity: Vector2, owner_entity: Entity,
 	s.world_pos = from
 	s.vel = Vector3(velocity.x, velocity.y, up)
 	s.shooter = owner_entity
+	s.by_player = owner_entity is Player
 	add_entity(s)
 
 func crumble(c: Vector2i) -> void:
@@ -458,6 +459,8 @@ func toggle_co_op() -> void:
 		var p: Player = players.pop_back()
 		entities.erase(p)
 		p.queue_free()
+		if players[0].is_dead and _dead_time <= 0.0:
+			_dead_time = RESPAWN_DELAY      # nobody left to keep the level going
 	hud.queue_redraw_all()
 
 func _co_op(delta: float) -> void:

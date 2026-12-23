@@ -10,6 +10,7 @@ const LEVEL := "res://scenes/level.tscn"
 const EDITOR := "res://scenes/level_editor.tscn"
 const DEMO_COMPLETE := "res://scenes/demo_complete.tscn"
 const START_LIVES := 5
+const HEROES := {"helio": "Helio", "anigi": "Anigi", "vixen": "Vixen"}     ## sprite prefix -> name shown in the game
 
 const DEFAULT_SETTINGS := {
 	"master": 8, "music": 7, "sfx": 8,
@@ -29,6 +30,8 @@ var map_at := ""                    ## node the hero stands on
 var fresh_path := ""                ## "a>b" when a path was just opened and still has to appear
 var lives := START_LIVES
 var player_count := 1
+var hero := "helio"                 ## who player one plays as
+var secret_hero := false            ## the title screen code has been entered; survives New Game
 
 var custom := false                 ## playing a user level, not the campaign
 var edit_path := ""                 ## level the editor should open
@@ -119,6 +122,14 @@ func add_lives(n: int) -> void:
 func lose_life() -> bool:
 	lives -= 1
 	return lives > 0
+
+func unlock_secret_hero() -> void:
+	secret_hero = true
+	set_hero("vixen")
+
+func set_hero(id: String) -> void:
+	hero = id if id == "helio" or (id == "vixen" and secret_hero) else "helio"
+	save_progress()
 
 func set_player_count(n: int) -> void:
 	player_count = clampi(n, 1, 2)
@@ -214,7 +225,7 @@ func apply_settings() -> void:
 func save_progress() -> void:
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"version": 1, "records": records, "unlocked": unlocked, "map_at": map_at, "lives": lives, "settings": settings}, "\t"))
+		f.store_string(JSON.stringify({"version": 1, "records": records, "unlocked": unlocked, "map_at": map_at, "lives": lives, "hero": hero, "secret_hero": secret_hero, "settings": settings}, "\t"))
 
 func load_progress() -> void:
 	if not FileAccess.file_exists(SAVE_PATH):
@@ -235,3 +246,5 @@ func load_progress() -> void:
 	if not entry(str(d.get("map_at", ""))).is_empty():
 		map_at = d["map_at"]
 	lives = maxi(int(d.get("lives", START_LIVES)), 1)
+	secret_hero = bool(d.get("secret_hero", false))
+	hero = "vixen" if secret_hero and str(d.get("hero", "")) == "vixen" else "helio"

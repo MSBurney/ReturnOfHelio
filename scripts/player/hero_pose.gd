@@ -1,7 +1,7 @@
 class_name HeroPose
 extends RefCounted
 
-## Poses Helio / Anigi. Shared by gameplay, menus and the world map.
+## Poses Helio, Anigi and the secret character. Shared by gameplay, menus and the world map.
 
 const FORMS: Array[String] = ["default", "serpent", "bush", "phocid", "metal"]
 
@@ -98,18 +98,29 @@ func draw(ci: CanvasItem, anim: String, dir: int, color: Color, speed: float = 0
 	for i in 2:
 		if punch[i] > 0.0:
 			hand[i] = (hand[i] as Vector3).lerp(Vector3(0.0, punch_reach, 9.0), punch[i])
+	var fox := who == "vixen"
+	if fox:                                  # a little taller than the others
+		body.z += 0.4
+		head.z += 1.0
+		if anim == "cheer":                  # keep those sleeves out of her face
+			for i in 2:
+				hand[i] += Vector3(-4.5 if i == 0 else 4.5, -1.0, 2.0)
 	puppet.clear()
 	if feet:
 		puppet.add(p + "foot", foot[0])
 		puppet.add(p + "foot", foot[1])
 	puppet.add(p + "body", body)
 	puppet.add(p + ("blink" if blink else "head"), head, true, 1.0)
-	puppet.add(p + "hand", hand[0], false, 0.5)
-	puppet.add(p + "hand", hand[1], false, 0.5)
+	puppet.add(p + "hand", hand[0], fox, 0.5)      # her sleeves have a front and a back
+	puppet.add(p + "hand", hand[1], fox, 0.5)
 	if who == "helio":
 		puppet.add(p + "wingl%d" % flap, body + Vector3(-3.0, -3.2, 3.4))
 		puppet.add(p + "wingr%d" % flap, body + Vector3(3.0, -3.2, 3.4))
-	if anim != "cart":
+	if anim == "cart":
+		pass
+	elif fox:                                # one big brush, drawn at three stages of its swish
+		puppet.add(p + "tail%d" % clampi(roundi(sin(t * 3.4 + w * 0.5) * 1.4) + 1, 0, 2), body + Vector3(0, -3.0, -2.4), true, -1.0)
+	else:
 		var sway := sin(t * 5.0 + w * 0.5) * 1.5
 		var root := (body + Vector3(0, 0, -2.6)) if who == "helio" else (head + Vector3(0, -3.4, 1.0))
 		var drop := 0.7 if who == "helio" else -1.8

@@ -65,6 +65,7 @@ func _ready() -> void:
 			if str(lv.get(k[0], "")) != "" and GameState.record(lv["id"]).get(k[2], false):
 				_edges.append({"a": lv["id"], "b": lv[k[0]], "cells": lv[k[1]]})
 	_hero = Walker.new()
+	_hero.pose.who = GameState.hero
 	var at: Array = GameState.entry(GameState.map_at).get("node", [0, 0])
 	_put(_hero, Tiles.cell_center(at[0], at[1]))
 	_camera = Camera2D.new()
@@ -215,7 +216,7 @@ func _draw_front() -> void:
 		if int(_t * 2.0) % 3 != 0:
 			UI.center(f, "JUMP TO ENTER", Vector2(213, 166), UI.WHITE)
 	f.draw_rect(Rect2(0, 0, 426, 18), Color.BLACK)
-	Sprites.draw_icon(f, "helio_default_head_1", Rect2(6, 0, 18, 17))
+	Sprites.draw_icon(f, GameState.hero + "_default_head_1", Rect2(6, 0, 18, 17))
 	UI.text(f, "×%d" % GameState.lives, Vector2(27, 5))
 	Sprites.draw_icon(f, "relic_0", Rect2(62, 3, 12, 12))
 	UI.text(f, "%d/%d" % [GameState.total_relics(), GameState.campaign.size() * 3], Vector2(78, 5))

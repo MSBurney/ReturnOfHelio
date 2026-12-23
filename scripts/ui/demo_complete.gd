@@ -10,9 +10,13 @@ const CREDITS := [
 	["MADE WITH GODOT ENGINE", 2], ["", 0], ["", 0],
 	["THE LEVEL EDITOR IS ON THE TITLE SCREEN.", 0], ["BUILD SOMETHING!", 0], ["", 0], ["", 0], ["THANK YOU FOR PLAYING!", 1],
 ]
+## Extra lines: how to find the secret character, or her place in the cast once found.
+const HINT := [["SOMEONE ELSE WANTS TO PLAY...", 2], ["ON THE TITLE SCREEN, PRESS", 0], ["↑ ↑ ↓ ↓ ← → ← → B A", 1], ["", 0], ["", 0]]
 const PARADE := ["helio", "anigi", "nibbler", "hopper", "buzzfly", "spikeback"]
 
 var _t := 0.0
+var _credits: Array = CREDITS.duplicate()
+var _parade: Array = PARADE.duplicate()
 var _poses: Array[HeroPose] = []
 var _bg: Texture2D = load("res://assets/gfx/bg_stars.png")
 var _best := 0.0
@@ -22,7 +26,15 @@ var _secrets := 0
 var _secrets_all := 0
 
 func _ready() -> void:
-	for w: String in ["helio", "anigi"]:
+	var heroes := ["helio", "anigi"]
+	if GameState.secret_hero:
+		heroes.append("vixen")
+		_parade.insert(2, "vixen")
+		_credits.insert(6, [str(GameState.HEROES["vixen"]).to_upper(), 0])
+	else:
+		for i in HINT.size():
+			_credits.insert(_credits.size() - 1, HINT[i])
+	for w: String in heroes:
 		var p := HeroPose.new()
 		p.who = w
 		_poses.append(p)
@@ -68,21 +80,21 @@ func _draw() -> void:
 			UI.center(self, "EVERYTHING FOUND. YOU ARE A STAR!" if all else "THERE ARE STILL SECRETS OUT THERE...", Vector2(213, 156), UI.GREEN if all else UI.PINK)
 	else:
 		var y := 250.0 - (_t - 9.0) * 22.0
-		y = maxf(y, 110.0 - (CREDITS.size() - 1) * 16.0)
-		for i in CREDITS.size():
+		y = maxf(y, 110.0 - (_credits.size() - 1) * 16.0)
+		for i in _credits.size():
 			var ly := y + i * 16.0
 			if ly > -10 and ly < 168:
-				UI.center(self, CREDITS[i][0], Vector2(213, ly), [UI.WHITE, UI.GOLD, UI.SKY][CREDITS[i][1]])
+				UI.center(self, _credits[i][0], Vector2(213, ly), [UI.WHITE, UI.GOLD, UI.SKY][_credits[i][1]])
 	draw_rect(Rect2(0, 196, 426, 44), Color.BLACK)
 	draw_rect(Rect2(0, 196, 426, 1), UI.GOLD)
-	for i in PARADE.size():
-		var x := fmod(_t * 34.0 + i * 74.0, 480.0) - 26.0
+	for i in _parade.size():
+		var x := fmod(_t * 34.0 + i * minf(74.0, 480.0 / _parade.size()), 480.0) - 26.0
 		draw_set_transform(Vector2(x, 232).round(), 0.0, Vector2(1, 1))
-		if i < 2:
+		if i < _poses.size():
 			_poses[i].draw(self, "walk", 2, Color.WHITE, 1.0)
 		else:
-			var hop := absf(sin(_t * 6.0 + i)) * (9.0 if PARADE[i] == "hopper" else 3.0)
-			Sprites.draw(self, "%s_2" % PARADE[i], Vector2(0, -9.0 - hop - (10.0 if PARADE[i] == "buzzfly" else 0.0)))
+			var hop := absf(sin(_t * 6.0 + i)) * (9.0 if _parade[i] == "hopper" else 3.0)
+			Sprites.draw(self, "%s_2" % _parade[i], Vector2(0, -9.0 - hop - (10.0 if _parade[i] == "buzzfly" else 0.0)))
 		draw_set_transform(Vector2.ZERO)
 	if _t > 9.0 and int(_t * 2.0) % 2 == 0:
 		UI.center(self, "ACCEPT: TITLE", Vector2(213, 184), UI.DIM)

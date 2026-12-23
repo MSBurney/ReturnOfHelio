@@ -165,7 +165,7 @@ func _draw() -> void:
 		var has_value := it.has("get") or it.has("value")
 		if on:
 			draw_rect(Rect2(6, y, size.x - 12, ROW - 1), Color("0058f8") if style == 0 else Color("404040"))
-			Sprites.draw_icon(self, "helio_default_head_1", Rect2(8 + absf(sin(_t * 6.0)) * 2.0, y - 2, 16, 16))
+			Sprites.draw_icon(self, GameState.hero + "_default_head_1", Rect2(8 + absf(sin(_t * 6.0)) * 2.0, y - 2, 16, 16))
 		if has_value or it.get("left", false):
 			UI.text(self, label, Vector2(27, y + 2), c)
 		else:

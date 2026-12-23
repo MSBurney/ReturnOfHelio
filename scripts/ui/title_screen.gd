@@ -3,6 +3,9 @@ extends Control
 
 ## Title, main menu and the player's own levels.
 
+## Entered on the "press start" screen with the arrow keys and letters, or with a gamepad.
+const SECRET_CODE := "UUDDLRLRBA"
+
 var _t := 0.0
 var _world: Node2D
 var _terrain: Terrain
@@ -16,8 +19,12 @@ var _started := false
 var _note := ""
 var _note_t := 0.0
 var _path := Vector2.ZERO
+var _typed := ""
+var _stick := ""
+var _cheer_t := 0.0
 
 func _ready() -> void:
+	_helio.who = GameState.hero
 	_anigi.who = "anigi"
 	_anigi.time = 1.3
 	_world = Node2D.new()
@@ -38,6 +45,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	_note_t = maxf(_note_t - delta, 0.0)
+	_cheer_t = maxf(_cheer_t - delta, 0.0)
 	_helio.time += delta
 	_anigi.time += delta
 	if _terrain.room:
@@ -51,11 +59,42 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _started or _t < 0.4:
 		return
+	if _secret_code(event):
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("ui_accept") or event.is_action_pressed("pause") or (event is InputEventMouseButton and event.pressed):
 		get_viewport().set_input_as_handled()
 		_started = true
+		_note_t = 0.0
 		AudioManager.play_sfx("ui_accept")
 		_main_menu()
+
+## Watches for the secret code. Returns true for the press that completes it.
+func _secret_code(event: InputEvent) -> bool:
+	var c := ""
+	if event is InputEventKey and event.pressed and not event.echo:
+		c = {KEY_UP: "U", KEY_DOWN: "D", KEY_LEFT: "L", KEY_RIGHT: "R", KEY_B: "B", KEY_A: "A"}.get(event.keycode, "?")
+	elif event is InputEventJoypadButton and event.pressed:
+		c = {JOY_BUTTON_DPAD_UP: "U", JOY_BUTTON_DPAD_DOWN: "D", JOY_BUTTON_DPAD_LEFT: "L", JOY_BUTTON_DPAD_RIGHT: "R", JOY_BUTTON_B: "B", JOY_BUTTON_A: "A"}.get(event.button_index, "?")
+	elif event is InputEventJoypadMotion and event.axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]:
+		var way := ("LR" if event.axis == JOY_AXIS_LEFT_X else "UD")[0 if event.axis_value < 0.0 else 1]
+		if absf(event.axis_value) > 0.6 and _stick == "":      # one letter per push of the stick
+			_stick = way
+			c = way
+		elif absf(event.axis_value) < 0.3 and _stick in (["L", "R"] if event.axis == JOY_AXIS_LEFT_X else ["U", "D"]):
+			_stick = ""
+	if c == "":
+		return false
+	_typed = (_typed + c).right(SECRET_CODE.length())
+	if _typed != SECRET_CODE:
+		return false
+	_typed = ""
+	GameState.unlock_secret_hero()
+	_helio.who = GameState.hero
+	_cheer_t = 3.5
+	_say("%s JOINS THE GAME!" % str(GameState.HEROES[GameState.hero]).to_upper())
+	AudioManager.play_jingle("secret", false)
+	return true
 
 func _swap(items: Array, width: float, y: float, title: String = "", rows: int = 7) -> MenuList:
 	if _menu:
@@ -72,13 +111,19 @@ func _main_menu(at: String = "") -> void:
 		items.append({"label": "New Game", "act": _confirm_new})
 	else:
 		items.append({"label": "Start Game", "act": GameState.new_game})
+	if GameState.secret_hero:
+		items.append({"label": "Hero", "get": func() -> String: return GameState.HEROES[GameState.hero], "set": _pick_hero, "options": [GameState.HEROES["helio"], GameState.HEROES["vixen"]]})
 	items.append({"label": "Players", "get": func() -> int: return GameState.player_count, "set": GameState.set_player_count, "options": [1, 2]})
 	items.append({"label": "Level Editor", "act": func() -> void: GameState.open_editor("")})
 	items.append({"label": "My Levels", "act": _my_levels})
 	items.append({"label": "Options", "act": _options})
 	if not OS.has_feature("web"):
 		items.append({"label": "Quit", "act": get_tree().quit})
-	_swap(items, 150, 126).select(at)
+	_swap(items, 150, 126 if items.size() < 8 else 117, "", 8).select(at)
+
+func _pick_hero(shown: String) -> void:
+	GameState.set_hero(GameState.HEROES.find_key(shown))
+	_helio.who = GameState.hero
 
 func _confirm_new() -> void:
 	_swap([{"label": "No", "act": _main_menu}, {"label": "Yes, start over", "act": GameState.new_game}], 220, 140, "Erase your saved progress?").cancelled.connect(_main_menu)
@@ -170,7 +215,7 @@ func _draw_front() -> void:
 	for h: Array in [[_helio, Vector2(66, 214), 1], [_anigi, Vector2(360, 214), 7]]:
 		f.draw_set_transform(h[1], 0.0, Vector2(3, 3))
 		Sprites.draw(f, "shadow_m", Vector2.ZERO, Color(0, 0, 0, 0.5))
-		(h[0] as HeroPose).draw(f, "cheer" if not _started and fmod(_t, 6.0) > 4.8 else "idle", h[2], Color.WHITE)
+		(h[0] as HeroPose).draw(f, "cheer" if (not _started and fmod(_t, 6.0) > 4.8) or (_cheer_t > 0.0 and h[0] == _helio) else "idle", h[2], Color.WHITE)
 		f.draw_set_transform(Vector2.ZERO)
 	if not _started and int(_t * 2.0) % 2 == 0:
 		UI.center(f, "PRESS START", Vector2(213, 150), UI.WHITE)

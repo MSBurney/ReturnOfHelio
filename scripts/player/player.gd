@@ -1,7 +1,7 @@
 class_name Player
 extends Entity
 
-## Helio (player 1) and Anigi (player 2).
+## Player 1 (Helio or the secret character, see GameState.hero) and player 2 (Anigi).
 ## Movement, homing, dash and combo numbers are carried over unchanged from the original prototype.
 
 const FORM_DATA := {
@@ -117,7 +117,7 @@ func _init() -> void:
 
 func configure(id: int) -> void:
 	player_id = id
-	pose.who = "helio" if id == 1 else "anigi"
+	pose.who = GameState.hero if id == 1 else "anigi"
 	for a: String in ["move_left", "move_right", "move_up", "move_down", "jump", "attack", "dash"]:
 		_actions[a] = StringName("p%d_%s" % [id, a])
 
@@ -712,7 +712,7 @@ func hurt_by(amount: int, dir: Vector2, kind: String = "contact") -> void:
 	hurt(amount, dir)
 
 func hurt(amount: int, dir: Vector2, unavoidable: bool = false) -> void:
-	if is_dead or (_invuln > 0.0 and not unavoidable) or (star_time > 0.0 and not unavoidable):
+	if is_dead or level._busy or (_invuln > 0.0 and not unavoidable) or (star_time > 0.0 and not unavoidable):
 		return
 	_end_dash()
 	is_homing = false
@@ -774,6 +774,7 @@ func _squash(s: Vector2, t: float) -> void:
 func enter_cart(c: Entity) -> void:
 	cart = c
 	is_homing = false
+	target = null
 	_end_dash()
 	boost_time = 0.0
 	hvel = Vector2.ZERO

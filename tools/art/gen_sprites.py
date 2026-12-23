@@ -85,6 +85,51 @@ def anigi():
         add(f"anigi_{fn}_hand",render([ell((0,0,0),(2.3,2.3,2.3),skin)],(16,16),(8,8),vs=.9),(8,8))
         for k,r in enumerate((2.7,2.3,1.8)): add(f"anigi_{fn}_tail{k}",render([ell((0,0,0),r,hair if k<2 else t)],(16,16),(8,8),vs=.9),(8,8))
 
+# ================================================================== VIXEN  (secret character)
+INK=[0x0F,0x0F,0x2D]
+# hair, outfit, belt, buckle and buttons
+VIXEN={"default":([0x05,0x16,0x16,0x26],INK,[0x05,0x16,0x26],GOLD),
+ "serpent":([0x0A,0x1A,0x2A,0x39],[0x0F,0x0B,0x0A],[0x15,0x25,0x35],GOLD),
+ "bush":([0x16,0x27,0x28,0x38],[0x0F,0x07,0x07],[0x17,0x28,0x38],GOLD),
+ "phocid":([0x11,0x21,0x31,0x30],[0x0F,0x01,0x12],[0x21,0x3C,0x30],[0x10,0x30,0x30]),
+ "metal":(STEEL,[0x0F,0x2D,0x00],[0x05,0x15,0x25],[0x10,0x30,0x30])}
+def vixen(only=None):
+    fur=[0x3D,0x30,0x30]; lid=[0x2D,0x2D,0x00]
+    for fn,(hair,suit,belt,gold) in VIXEN.items():
+        if only and fn!=only: continue
+        dark=hair[0]
+        def curl(q,n,lv):      # the swirl drawn into the big fringe
+            x,z=q[...,0]+.2,q[...,2]+.6; r=np.hypot(x,z); a=np.arctan2(z,x)
+            return np.where((np.abs(r-(1.1+(a+np.pi)*.42))<.42)&(q[...,1]>0)&(r<3.6),dark,-1)
+        def head(blink,m):     # m mirrors the hairstyle, see below
+            p=[ell((0,.6,-.6),(5.8,5.0,5.2),fur),ell((0,4.8,-2.7),(2.9,2.9,2.0),fur),ell((0,7.6,-1.9),(1.0,.8,.8),K)]
+            p+=[cap((m*-1.9,6.5,-3.7),(m*-.2,7.2,-4.1),.45,K)]                                # smile
+            if blink: p+=[cap((m*-4.2,4.6,-.6),(m*-1.5,5.6,-.6),.7,K)]
+            else:
+                p+=[ell((m*-3.0,4.6,-.2),(2.4,1.4,2.9),W),ell((m*-2.9,5.6,-.5),(1.35,.9,2.2),K)]
+                p+=[ell((m*-3.1,4.7,2.6),(2.3,1.5,.7),lid)]                                 # eyeshadow
+            p+=[cap((m*-5.0,4.4,1.6),(m*-6.8,3.8,3.0),.55,K,r2=.35)]                             # lash
+            p+=[ell((0,-2.0,1.4),(6.8,5.6,6.0),hair),ell((m*-3.6,1.2,4.9),(3.4,3.4,2.1),hair,rot=(0,m*-24,0))]
+            p+=[ell((m*3.7,2.8,1.9),(4.1,3.7,4.5),hair,tex=curl)]                            # fringe over one eye
+            p+=[ell((m*-6.6,-1.0,-2.5),(2.5,3.3,2.9),hair),ell((m*6.3,-.2,-3.0),(2.6,3.4,2.6),hair),ell((0,-4.2,-2.6),(5.2,2.9,3.4),hair)]
+            for s in(-1,1):                                                                # ears
+                p+=[cap((s*4.2,-.8,5.2),(s*6.4,-1.4,11.2),3.1,fur if fn!="metal" else [0x10,0x30,0x30],r2=.5),cap((s*4.8,1.7,7.2),(s*5.7,.3,9.4),.7,[belt[1]],r2=.3)]
+            if fn=="bush": p+=[cap((0,-1,6),(0,-3,11.5),2.4,[0x16,0x28,0x38],r2=.5)]
+            if fn=="serpent": p+=[cap((0,-1-3*k,7-k*1.2),(0,-2.6-3*k,9.6-k*1.6),1.5,belt,r2=.5) for k in range(2)]
+            if fn=="phocid": p+=[ell((0,-.6,7.0),(2.6,2.6,1.8),[0x3C,0x30,0x30])]
+            return p
+        for d in range(8):      # like the concept art, the fringe swaps sides so that her open eye always faces the camera
+            m=-1 if d in(1,2,3) else 1
+            for nm,b in(("head",False),("blink",True)): add(f"vixen_{fn}_{nm}_{d}",render(head(b,m),(44,48),(22,28),yaw=d,vs=.9),(22,28))
+        body=[ell((0,0,2.0),(3.6,3.0,3.2),suit),ell((0,-.1,-2.6),(4.2,3.5,2.8),suit),cyl((0,0,-.7),3.7,1.0,belt),
+              box((0,3.7,-.7),(.9,.5,.8),gold),ell((0,2.3,4.2),(1.2,1.2,1.5),fur)]
+        body+=[ell((s*1.8,2.5,2.0),(.5,.6,.5),[gold[1]]) for s in(-1,1)]
+        turn(f"vixen_{fn}_body",body)
+        turn(f"vixen_{fn}_foot",[ell((0,1.6,-.6),(2.2,3.4,1.5),INK),ell((0,2.9,.5),(1.0,1.0,.5),[0x10,0x30,0x30]),cyl((0,-.4,2.4),3.1,1.9,suit,r2=2.1)])
+        turn(f"vixen_{fn}_hand",[ell((0,.6,-.4),(2.2,2.2,2.2),fur),cyl((0,-1.0,1.8),3.0,1.3,suit,r2=1.8,rot=(-28,0,0))],(20,20),(10,11))
+        for k,a in enumerate((-1,0,1)):                                                    # one brush, three stages of the swish
+            turn(f"vixen_{fn}_tail{k}",[cap((0,0,0),(a*1.4,-4.4,.6),1.7,fur,r2=3.2),ell((a*2.9,-7.6,3.6),(3.9,4.2,4.8),fur),cap((a*3.7,-8.8,6.6),(a*4.6,-7.6,12.4),3.3,fur,r2=.5)],(48,48),(24,30))
+
 # ================================================================== ENEMIES
 def enemies():
     # Nibbler: all jaw, two feet
@@ -289,12 +334,13 @@ def _job(j):
     global FORMS
     SPR.clear(); kind,arg=j
     if kind=="helio": keep=FORMS; FORMS={arg:keep[arg]}; helio(); FORMS=keep
+    elif kind=="vixen": vixen(arg)
     else: globals()[kind]()
     return dict(SPR)
 
 if __name__=="__main__":
     from concurrent.futures import ProcessPoolExecutor
-    jobs=[("props",0),("enemies",0),("anigi",0)]+[("helio",f) for f in FORMS]+[("fx",0)]
+    jobs=[("props",0),("enemies",0),("anigi",0)]+[("helio",f) for f in FORMS]+[("vixen",f) for f in VIXEN]+[("fx",0)]
     with ProcessPoolExecutor(max_workers=min(6,max(1,(__import__("os").cpu_count() or 2)-2))) as ex:
         done=list(ex.map(_job,jobs))
     SPR.clear()

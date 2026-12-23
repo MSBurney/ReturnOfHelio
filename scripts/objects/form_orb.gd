@@ -33,7 +33,7 @@ func _take(p: Player) -> void:
 	p.set_form(f)
 	AudioManager.play_sfx("powerup" if f != "default" else "powerdown")
 	GameState.request_hit_stop(0.12, 0.05)
-	level.pops.pop(world_pos + Vector3(0, 0, 24), str(Player.FORM_DATA[f]["name"]).to_upper() + "!", Color("a4e4fc"))
+	level.pops.pop(world_pos + Vector3(0, 0, 24), str(Player.FORM_DATA[f]["name"] if f != "default" else GameState.HEROES[p.pose.who]).to_upper() + "!", Color("a4e4fc"))
 	level.hud.hint(FORM_HINTS[f])
 
 const FORM_HINTS := {
