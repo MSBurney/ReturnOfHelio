@@ -10,7 +10,7 @@ extends Node2D
 ##   burst | sfx | shake | flash | music | flood (the river bed fills up) | wait.     "with": true lets the next step start at once.
 
 const FILE := "res://data/story.json"
-const NAMES := {"anigi": "Anigi", "lien": "Lien", "gaunt": "Gaunt", "grapple": "Grapple", "ribbit": "King Ribbit", "tempura": "Lord Tempura"}
+const NAMES := {"anigi": "Anigi", "lien": "Lien", "gaunt": "Gaunt", "grapple": "Grapple", "ribbit": "King Ribbit", "tempura": "Lord Tempura", "happyday": "Happyday"}
 const TEXT_SPEED := 45.0           ## letters per second
 
 class Actor extends Entity:
@@ -19,6 +19,7 @@ class Actor extends Entity:
 	var frog: KingRibbit = null        ## borrowed for its pose, never added to the scene
 	var face := Vector2(1, 1)
 	var anim := "idle"
+	var dragon: LienDragon = null
 	var t := 0.0
 
 	func dress(what: String) -> void:
@@ -28,6 +29,8 @@ class Actor extends Entity:
 		if what == "hero" or what == "anigi":
 			pose = HeroPose.new()
 			pose.who = GameState.hero if what == "hero" else what
+		if what == "dragon":
+			dragon = LienDragon.new()
 		if what.begins_with("ribbit") and frog == null:
 			frog = ObjectDB.create("boss") as KingRibbit
 			frog.setup({})
@@ -44,6 +47,8 @@ class Actor extends Entity:
 			pose.time = t
 			pose.stride += delta * 20.0
 			pose.punch[1] = move_toward(pose.punch[1], 0.0, delta * 4.0)
+		if dragon:
+			dragon.follow(Vector2(world_pos.x, world_pos.y), -face.normalized() * 11.0, delta)
 		sync()
 
 	func _draw() -> void:
@@ -67,6 +72,20 @@ class Actor extends Entity:
 				if look == "happyday_loot":
 					spr("lien_%d" % (int(t * 8.0) % 4), at + Vector2(0, 21))
 					spr("cage", at + Vector2(0, 34))
+			"dragon":
+				draw_set_transform(Vector2(0, bob - 8))
+				dragon.draw(self, world_pos, Puppet.facing(face))
+				draw_set_transform(Vector2.ZERO)
+			"blimp", "blimp_empty":                 # Happyday from any side, with her crew or with the two of them in hiding
+				var d := Puppet.facing(face)
+				spr("happyday_%d" % d, Vector2(0, bob))
+				if look == "blimp":
+					for i in 2:
+						var s := Puppet.to_screen(Vector3(-6 if i == 0 else 6, 3, 23), d)
+						Sprites.draw(self, "%s_%s_%d" % ["gaunt" if i == 0 else "grapple", "blink" if fmod(t + i * 1.3, 3.0) > 2.85 else "head", d], Vector2(s.x, s.y + bob).round(), ctx())
+			"portal":
+				var k := minf(t * 2.0, 1.0)
+				Sprites.draw(self, "portal_%d" % (int(t * 9.0) % 3), Vector2.ZERO, ctx(), Vector2(k, k))
 			"ribbit", "ribbit_dizzy", "ribbit_leap":
 				Sprites.draw(self, "shadow_xl", Vector2.ZERO, Sprites.ctx(world_pos.z, depth(), Sprites.Fx.SHADOW))
 				frog.clock = t
@@ -259,7 +278,7 @@ func _move(a: Actor, s: Dictionary) -> void:
 	var time := maxf(float(s.get("time", 1.0)), 0.01)
 	var walks := a.pose != null
 	to.z = from.z if walks else _spot(s["to"], float(s.get("z", 0))).z
-	if walks or a.look.begins_with("happyday"):
+	if a.look != "portal" and not s.get("backwards", false):
 		a.face = Vector2(to.x - from.x, to.y - from.y).normalized()
 	if walks:
 		a.anim = "walk"
@@ -337,6 +356,7 @@ func _portrait(who: String) -> String:
 	match who:
 		"hero": return "%s_default_%s_1" % [GameState.hero, part]
 		"anigi": return "anigi_default_%s_1" % part
+		"happyday": return "happyday_fly_0"
 		"ribbit": return "ribbit_open_1" if talking and int(_t * 7.0) % 2 == 0 else "ribbit_1"
 		"tempura": return "tempura_wink_1" if part == "blink" else "tempura_face_1"
 	return "%s_%s_1" % [who, part]
@@ -360,7 +380,7 @@ func _draw_front() -> void:
 	UI.window(f, box, 1)
 	f.draw_rect(Rect2(36, 168, 46, 46), Color("0000bc"))
 	var n := _portrait(_speaker)
-	var zoom := 1.0 if Sprites.region(n).size.x > 36.0 else 2.0        # the big ones are bosses
+	var zoom := 1.0 if Sprites.region(n).size.y > 36.0 else 2.0        # the big ones are bosses, and Happyday
 	var size := Sprites.region(n).size * zoom
 	var bob := 1.0 if _shown < _line.length() and int(_t * 10.0) % 2 == 0 else 0.0
 	var art := Rect2(Vector2(59, 192 + bob) - (size * 0.5).round(), size)

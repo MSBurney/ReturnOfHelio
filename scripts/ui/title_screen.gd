@@ -115,6 +115,7 @@ func _main_menu(at: String = "") -> void:
 	if GameState.secret_hero:
 		items.append({"label": "Hero", "get": func() -> String: return GameState.HEROES[GameState.hero], "set": _pick_hero, "options": [GameState.HEROES["helio"], GameState.HEROES["vixen"]]})
 	items.append({"label": "Players", "get": func() -> int: return GameState.player_count, "set": GameState.set_player_count, "options": [1, 2]})
+	items.append({"label": "Omoa Skies (Test)", "act": GameState.play_flight.bind("omoa_skies")})
 	items.append({"label": "Level Editor", "act": func() -> void: GameState.open_editor("")})
 	items.append({"label": "My Levels", "act": _my_levels})
 	items.append({"label": "Options", "act": _options})

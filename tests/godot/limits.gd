@@ -116,7 +116,7 @@ func levels(name: String) -> void:
 		await fr()
 		if lv.finished: break
 		if p.is_dead or p.cart or car or lv._busy: homing = p.is_homing; continue
-		if at.distance_to(p.world_pos) > 60 or p.world_pos.is_equal_approx(safe): continue
+		if at.distance_to(p.world_pos) > 60 or Vector2(at.x - p.world_pos.x, at.y - p.world_pos.y).length() > 4.0 or p.world_pos.is_equal_approx(safe): continue
 		var up := p.world_pos.z - z - maxf(vz, 0.0) / 60.0
 		if not was and p.on_ground and not hom and up > 3.0:
 			n["snap"] += 1; n["worst"] = maxf(n["worst"], up); if up > 9.0: print("SNAP ", lv.room.id, " ", at, " -> ", p.world_pos, " vz ", vz, " ", p.anim_name(), " box ", p.ride)

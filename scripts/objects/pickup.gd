@@ -7,6 +7,15 @@ var type := "coin"
 var _t := 0.0
 var _pop := Vector3.ZERO      ## thrown out of a box or barrel
 var _loose := false
+var _hunter: Player = null    ## who is pulling it in
+var _pull := 0.0              ## how fast it flies
+
+## Everything collectible flies to a hero who comes near: judging the exact spot is hard in this view.
+const MAGNET := 6.0           ## world units, so 3 cells
+const MAGNET_UP := 40.0       ## pixels: how far above ...
+const MAGNET_DOWN := 48.0     ## ... and below the hero
+const RARE_UP := 20.0         ## keys and relics above still have to be climbed to
+const LET_GO := 16.0
 
 func setup(o: Dictionary) -> void:
 	super.setup(o)
@@ -24,7 +33,10 @@ func toss() -> void:
 
 func tick(delta: float) -> void:
 	_t += delta
-	if _loose:
+	_magnet(delta)
+	if _hunter:
+		pass
+	elif _loose:
 		_pop.z -= 350.0 * delta
 		slide(_pop.x * delta, _pop.y * delta)
 		world_pos.z += _pop.z * delta
@@ -40,6 +52,39 @@ func tick(delta: float) -> void:
 				_collect(p)
 				return
 	sync()
+
+func _magnet(delta: float) -> void:
+	if _hunter and (not is_instance_valid(_hunter) or _hunter.is_dead or _flat_distance(_hunter) > LET_GO):
+		_hunter = null
+		_pull = 0.0
+	if _hunter == null:
+		if not _loose and world_pos != home:          # let go on the way: back to its place
+			world_pos = world_pos.move_toward(home, 60.0 * delta)
+		if _t < 0.35 or (_loose and _pop.z > 0.0):    # show what came out of the box first
+			return
+		var best := MAGNET
+		for p in level.players:
+			if _flat_distance(p) < best and _wants(p):
+				best = _flat_distance(p)
+				_hunter = p
+	if _hunter:
+		_pull = minf(_pull + 90.0 * delta, 44.0)
+		var goal := _hunter.world_pos + Vector3(0, 0, 2)
+		var flat := Vector2(goal.x - world_pos.x, goal.y - world_pos.y)
+		var share := minf(_pull * delta / maxf(flat.length(), 0.01), 1.0)
+		world_pos = world_pos.lerp(goal, share)
+
+func _flat_distance(p: Player) -> float:
+	return Vector2(p.world_pos.x - world_pos.x, p.world_pos.y - world_pos.y).length()
+
+## Within reach and not behind a wall, a gate or a cliff. Hearts wait until they are needed.
+func _wants(p: Player) -> bool:
+	if p.is_dead or p.control_locked or (type == "heart" and p.hp >= p.max_hp):
+		return false
+	var up := world_pos.z - p.world_pos.z
+	if up > (RARE_UP if type in ["key", "relic"] else MAGNET_UP) or up < -MAGNET_DOWN:
+		return false
+	return level.clear_path(p.world_pos + Vector3(0, 0, 4), world_pos + Vector3(0, 0, 4), self)
 
 func _collect(p: Player) -> void:
 	var c := world_pos + Vector3(0, 0, 8)

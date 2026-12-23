@@ -18,6 +18,7 @@ var time := 0.0
 var stride := 0.0
 var punch: Array[float] = [0.0, 0.0]      ## 0..1 extension of each fist
 var punch_reach := 40.0
+var punch_at := Vector3.ZERO               ## where the fist flies (right, forward, up), or zero for straight ahead
 
 func draw(ci: CanvasItem, anim: String, dir: int, color: Color, speed: float = 0.0, origin: Vector2 = Vector2.ZERO, squash: Vector2 = Vector2.ONE) -> void:
 	var p := "%s_%s_" % [who, form]
@@ -103,7 +104,7 @@ func draw(ci: CanvasItem, anim: String, dir: int, color: Color, speed: float = 0
 			flap = int(t * 10.0) % 2
 	for i in 2:
 		if punch[i] > 0.0:
-			hand[i] = (hand[i] as Vector3).lerp(Vector3(0.0, punch_reach, 9.0), punch[i])
+			hand[i] = (hand[i] as Vector3).lerp(punch_at if punch_at != Vector3.ZERO else Vector3(0.0, punch_reach, 9.0), punch[i])
 	var fox := who == "vixen"
 	if fox:                                  # a little taller than the others
 		body.z += 0.4

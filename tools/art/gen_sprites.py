@@ -391,12 +391,6 @@ def story():
     gaunt=lambda b:[ell((0,0,0),(4.4,4.6,6.6),ash),cap((0,4,-.6),(0,8.6,-2.2),1.4,ash,r2=.8),cyl((0,-1.0,6.6),6.4,.7,[0x0F,0x2D,0x00]),cyl((0,-1.2,10.2),3.9,3.4,[0x0F,0x2D,0x00],r2=3.5),torus((0,-1.2,7.8),4.0,.8,RED[:3])]+[cap((s*3.8,-.6,1.6),(s*8.6,-1.4,3.4),1.5,ash,r2=.3) for s in(-1,1)]+eyes(2.0,4.0,1.6,1.8,2.2,iris=[0x16]*3,closed=b)
     grap=lambda b:[ell((0,0,-.6),(7.6,6.8,6.0),blu),ell((0,4.2,-3.0),(5.6,3.4,2.8),[0x12,0x22,0x32])]+[cyl((s*3.0,7.0,-1.6),1.0,1.6,W,r2=.2) for s in(-1,1)]+[cap((s*4.4,0,4),(s*7.4,.4,8.4),1.9,[0x2D,0x10,0x30],r2=.4) for s in(-1,1)]+[ell((0,-1,4.4),(6.4,5.6,2.6),[0x07,0x16,0x26]),cap((0,-4,4),(3,-8,1),1.6,[0x07,0x16,0x26],r2=.6)]+eyes(3.0,5.2,1.0,1.8,2.0,iris=[0x16]*3,closed=b)
     for n,f in(("gaunt",gaunt),("grapple",grap)): turn(n+"_head",f(False)); turn(n+"_blink",f(True))
-    pk=[0x05,0x15,0x25,0x35]
-    for nm,yw in(("e",1),("s",7)):                    # Happyday, a grinning blimp, with a basket for two
-        one(f"happyday_{nm}",[ell((0,0,52),(17,22,15),pk,tex=lambda q,n,lv:np.where((np.abs(((np.arctan2(q[...,0],q[...,2])+6.283)%.785)-.39)<.035)&(q[...,1]<12),0x05,-1))]
-            +[ell((s*7.5,17.5,57),(4.6,3.4,5.0),W) for s in(-1,1)]+[ell((s*7.0,20.6,56.4),(1.9,1.4,2.6),K) for s in(-1,1)]+[cap((s*9,6,64),(s*15,8,73),3.0,[0x2D,0x10,0x30],r2=.5) for s in(-1,1)]
-            +[ell((0,19.0,47),(9.4,3.4,3.6),K),box((0,20.2,47.4),(7.0,1.6,1.2),W)]+[ell((s*4,-23,52+a),(2.2,6,6),[0x07,0x05,0x15]) for s,a in((-1,4),(1,-4))]
-            +[cap((x,y,14),(x*1.3,y*1.4,40),.6,WOOD) for x in(-7,7) for y in(-9,9)]+[box((0,0,8),(8,11,5.4),WOOD,rd=1,tex=lambda q,n,lv:np.where((np.abs((q[...,2]+20)%3.6)<.7),0x07,-1)),box((0,0,13.6),(8.8,11.8,1.0),[0x07,0x17,0x27]),box((0,0,14.4),(6.8,9.8,.8),K)],(104,112),(52,96),yaw=yw)
     bars=[cyl((np.cos(a)*9,np.sin(a)*9,13),.6,11,STEEL) for a in np.arange(.2,6.4,1.257)]
     one("cage",[cyl((0,0,1.4),10.4,1.4,GREY),cyl((0,0,25),10.4,1.4,GREY,r2=8),torus((0,0,29),2.4,.8,GOLD,rot=(90,0,0))]+bars,(48,64),(24,48),inner=0)
     one("cage_open",[cyl((0,0,1.4),10.4,1.4,GREY)]+[cyl((np.cos(a)*9,np.sin(a)*9,4.5),.9,2.5,STEEL) for a in np.arange(.2,6.4,.785)],(48,64),(24,48))
@@ -485,6 +479,70 @@ def finale():
         o[(np.abs(np.abs(u)-7.3)<1.0)&(np.abs(np.abs(z)-5.6)<1.0)]=0x38; o[(np.abs(u-z)<.8)|(np.abs(u+z)<.8)]=0x07; return o
     one("block_bolted",[box((0,0,7.6),(S,S,7.4),[0x08,0x17,0x27],tex=bolts)]+[box((0,0,z),(S+.7,S+.7,1.3),STEEL) for z in(1.4,14.7)]+[box((0,0,16),(S-2.4,S-2.4,.6),[0x08,0x17,0x27])]+[ell((0,S,8),(2.8,1.0,2.8),[0x05,0x15,0x25]),ell((S,0,8),(1.0,2.8,2.8),[0x05,0x15,0x25])],(48,64),(24,44),yaw=1,bands=(-.2,.6),inner=0)
 
+# ================================================================== FLIGHT  (the Lien levels)
+def flight():
+    """Lien's dragon body, her false friend, and Tempura's flying demons. Happyday and Buzzlebub follow references/concept-art/Demons."""
+    teal=[0x0C,0x1C,0x2C,0x3C]; light=[0x31,0x30,0x30]; blue=[0x02,0x11,0x21,0x31]
+    for k,r in enumerate((4.9,5.3,5.0,4.5,3.8,3.0)):                 # a string of these follows her head
+        turn(f"lien_coil{k}",[ell((0,0,0),(r,r+.8,r),teal),ell((0,.6,-r*.45),(r*.72,r*.9,r*.7),light),cap((0,-.4,r*.7),(0,-3.0,r+3.4-.3*k),1.7-.15*k,blue,r2=.3)],(32,32),(16,18))
+    turn("lien_leg",[cap((0,0,1),(0,1.4,-2.4),1.7,teal,r2=1.3),ell((0,2.6,-2.8),(1.7,2.2,1.1),light)],(20,20),(10,10))
+    turn("lien_tip",[ell((s*1.9,-2.6,.4),(1.5,4.4,1.0),teal,rot=(0,0,s*26)) for s in(-1,1)]+[ell((0,-3.6,.4),(1.4,5.2,1.1),light),ell((0,1,0),(2.0,2.4,2.0),teal)],(28,28),(14,14))
+    # Happyday, a grinning blimp, with a basket for two
+    hide=[0x07,0x17,0x27,0x37]; dark=[0x0F,0x08,0x07]
+    def seams(q,n,lv):
+        a=(np.arctan2(q[...,0],q[...,2])+6.283)%1.257; o=np.full(q.shape[:-1],-1); mid=q[...,1]<14
+        o[(a<.628)&mid&(lv>=1)]=0x17; o[(np.abs(a-.628)<.05)&mid]=0x08; o[(np.minimum(a,1.257-a)<.05)&mid]=0x08; return o
+    def blimp(g,flying):                                               # g: scale. The small one is what player two steers
+        v=lambda *p:tuple(c*g for c in p)
+        up=lambda x,y,z:v(x,y,z-(16 if flying else 0))                 # its basket hangs closer
+        tex=lambda q,n,lv:seams(q/g,n,lv)
+        out=[ell(up(0,0,52),v(17,23,15),hide,tex=tex)]
+        out+=[ell(up(s*7.2,17.8,56.5),v(5.4,3.4,6.4),W) for s in(-1,1)]+[ell(up(s*6.4,20.8,55.4),v(3.0,1.5,4.0),K) for s in(-1,1)]+[box(up(s*7.6,17.6,65.4),v(3.8,1.4,1.0),dark,rot=(0,s*12,0)) for s in(-1,1)]
+        out+=[ell(up(0,19.4,46.6),v(9.6,3.4,4.2),K)]+[box(up(x,21.4-abs(x)*.14,46.9),v(1.5,1.2,2.8-abs(x)*.12),W) for x in(-7,-3.6,3.6,7)]+[box(up(0,21.6,45.4),v(1.5,1.2,1.2),W)]
+        out+=[ell(up(0,-23,52+a),v(1.5,6,6),dark) for a in(9,-9)]+[ell(up(s*9,-22,52),v(6,6,1.5),dark) for s in(-1,1)]
+        out+=[cap(v(x,y,14),up(x*1.3,y*1.4,40),.6,WOOD) for x in(-7,7) for y in(-9,9)]
+        return out+[box(v(0,0,8),v(8,11,5.4),WOOD,rd=1,tex=lambda q,n,lv:np.where((np.abs((q[...,2]/g+20)%3.6)<.7),0x07,-1)),box(v(0,0,13.6),v(8.8,11.8,1.0),[0x07,0x17,0x27]),box(v(0,0,14.4),v(6.8,9.8,.8),K)]
+    for d in range(8):
+        im=render(blimp(1.0,False),(104,112),(52,96),yaw=d,vs=1.0)
+        add(f"happyday_{d}",im,(52,96))
+        if d in(1,7): add("happyday_"+("e" if d==1 else "s"),im,(52,96))          # the names the story scenes use
+        add(f"happyday_fly_{d}",render(blimp(.62,True),(72,72),(36,54),yaw=d,vs=1.0),(36,38))
+    # Buzzlebub, Tempura's spy: a fat fly with a trumpet for a tongue
+    olive=[0x0F,0x08,0x18,0x28]; moss=[0x0F,0x0A,0x08]
+    def facet(q,n,lv): return np.where((np.sin(q[...,0]*3.1)*np.sin(q[...,2]*3.1))>.55,0x16,np.where((np.sin(q[...,0]*3.1+1.6)*np.sin(q[...,2]*3.1+1.6))>.7,0x12,-1))
+    for nm,o in(("",0),("_open",2.2)):
+        turn("bub"+nm,[ell((0,2,2),(12.5,11.0,11.0),olive),ell((0,-15,1),(11.0,14.0,10.0),moss,tex=lambda q,n,lv:np.where((np.abs((q[...,1]+40)%6.2)<1.2)&(lv>0),0x08,-1)),cap((0,-28,0),(0,-36,-2),2.2,K,r2=.2)]
+            +[ell((s*6.6,9.0,7.0),(5.2,3.6,5.2),[0x28,0x38,0x30],tex=facet) for s in(-1,1)]+[ell((0,10.4,-3.4-o*.5),(9.6,3.8,3.6+o),K)]
+            +[cyl((x,14.0-abs(x)*.26,-.8-o*.1),1.5,2.0,W,r2=.1,rot=(180,0,0)) for x in(-6.6,-2.3,2.3,6.6)]+[cyl((x,13.8-abs(x)*.26,-6.4-o*1.2),1.4,1.8,W,r2=.1) for x in(-4.4,0,4.4)]
+            +[cap((0,12,-4.4-o*.6),(0,20+o*2,-6.4),1.8,RED,r2=2.0),cyl((0,22+o*2,-6.6),2.4,2.0,RED,r2=4.0,rot=(-90,0,0)),cyl((0,24.4+o*2,-6.6),2.8,.5,K,rot=(-90,0,0))]
+            +[cap((s*8,y,-5),(s*13,y+2,-12),1.4,olive,r2=.7) for s in(-1,1) for y in(-6,0,5)],(96,96),(48,56))
+    for flap,(a,z) in enumerate(((42,5),(-8,-1))):
+        for sd,s in(("l",-1),("r",1)): turn(f"bub_wing{sd}{flap}",[ell((s*11,-5,z),(12,5.4,1.2),[0x31,0x30,0x30],rot=(0,-s*a,s*16))],(72,72),(36,40))
+    # Imp: a small winged demon that throws fire
+    plum=[0x04,0x14,0x24,0x34]
+    for nm,b in(("",False),("_blink",True)):
+        turn("imp"+nm,[ell((0,0,0),(6.2,5.8,5.6),plum),ell((0,3.4,-2.6),(4.0,3.0,2.0),[0x13,0x23,0x33])]+[cap((s*3.4,-.6,4),(s*5.4,-1.4,9.4),1.7,[0x2D,0x10,0x30],r2=.2) for s in(-1,1)]+eyes(2.5,4.7,.8,1.8,2.2,iris=[0x16]*3,closed=b)+[box((s*2.7,5.3,3.2),(2.4,1.0,.8),K,rot=(0,s*22,0)) for s in(-1,1)]
+            +[cap((0,-4,-2),(0,-10,-4),1.4,plum,r2=.8),ell((0,-11.4,-4),(2.0,2.2,1.2),[0x07,0x16,0x26])],(44,44),(22,26))
+    for flap,(a,z) in enumerate(((34,3),(-22,-2))):
+        for sd,s in(("l",-1),("r",1)): turn(f"imp_wing{sd}{flap}",[ell((s*(3.4+3.4*k),-.6*k,z*(.3+.35*k)-k*.6),(3.0,1.0,3.8-.8*k),[0x0F,0x05,0x15],rot=(0,-s*a,0)) for k in range(3)],(48,48),(24,26))
+    # Cannon: sits on the towers of the fort
+    turn("cannon",[cyl((0,0,0),7.0,3.4,GREY,r2=6.0),ell((0,0,5.6),(5.6,5.6,4.6),STEEL),cyl((0,8,6.4),2.6,6.0,[0x0F,0x2D,0x00],rot=(-90,0,0)),cyl((0,14.6,6.4),3.4,1.0,STEEL,rot=(-90,0,0)),cyl((0,15.8,6.4),2.2,.5,K,rot=(-90,0,0)),ell((0,0,10),(1.6,1.6,1.2),RED[:3])],(48,48),(24,30))
+    one("mine",[ell((0,0,9),(6.4,6.4,6.4),[0x0F,0x2D,0x00,0x10]),ell((0,6.0,9),(2.0,1.2,2.0),RED[:3])]+[cap((x*5,y*5,9+z*5),(x*10,y*10,9+z*9),1.7,STEEL,r2=.3) for x,y,z in((1,0,0),(-1,0,0),(0,1,0),(0,0,1),(0,0,-1),(.7,.5,.7),(-.7,.5,.7),(.7,.5,-.7),(-.7,.5,-.7))],(40,40),(20,30))
+    for k in range(2):
+        add(f"shot_foe{k}",render([ell((0,0,0),(3.9-.5*k,)*3,[0x16,0x26,0x37]),ell((0,2.4,.4),(1.9,1.4,1.9),W)],(16,16),(8,8),vs=.9),(8,8))
+        turn(f"shot_water{k}",[ell((0,1,0),(2.6,3.4,2.6),[0x11,0x21,0x31,0x30]),ell((0,-3.4-k,0),(1.7,2.6,1.7),[0x21,0x31,0x30])],(24,24),(12,12))
+        add(f"shot_candy{k}",render([ell((0,0,0),(3.4,3.4,3.4),[0x15,0x25,0x35]),cap((-2.5+k,0,2.5-k),(2.5-k,0,-2.5+k),1.0,W)],(16,16),(8,8),vs=.9),(8,8))
+    add("orb_power",render([ell((0,0,0),(5.0,5.0,5.0),[0x17,0x27,0x37]),cyl((0,4.6,0),2.4,3.6,W,r2=.2),box((0,4.8,-1.6),(1.0,1.0,1.8),W)]+[cap((x*4,0,z*4),(x*7.4,0,z*7.4),1.5,GOLD,r2=.2) for x,z in((1,0),(-1,0),(0,1),(0,-1),(.7,.7),(-.7,.7),(.7,-.7),(-.7,-.7))],(24,24),(12,14),vs=.9),(12,8))
+    add("orb_water",render([ell((0,0,0),(5.0,5.0,5.0),[0x11,0x21,0x31]),ell((-1.6,3.2,1.8),(1.5,1.2,1.7),W),cap((0,0,4),(0,-1,8.2),2.6,[0x11,0x21,0x31],r2=.3)],(24,24),(12,14),vs=.9),(12,8))
+    # The portal in Grapple's gauntlet: arms of dark light that wind into a hole
+    yy,xx=np.mgrid[0:80,0:80]-39.5; r=np.hypot(xx,yy)
+    for k in range(3):
+        a=(np.arctan2(yy,xx)+r*.13+k*2.0944/3)%(2.0944); im=np.zeros((80,80,4),np.uint8)
+        for on,c in((r<38,0x04),((r<36)&(a<1.2),0x14),((r<33)&(a<.7),0x24),((r<29)&(a<.25),0x34),(r<13+a*2,0x0F)): im[on]=rgba(c)
+        add(f"portal_{k}",im,(40,40))
+    for k,parts in enumerate((((-18,0,9),(-6,3,13),(8,1,11),(20,-1,8)),((-11,0,8),(2,2,11),(13,0,7)))):
+        add(f"cloud_{k}",render([ell((x,0,z),(r,r*.7,r*.62),[0x31,0x30,0x30,0x30]) for x,z,r in parts],(80,40),(40,24),vs=.9),(40,24))
+
 def pack():
     items=sorted(SPR.items(),key=lambda k:(-k[1][0].shape[0],-k[1][0].shape[1],k[0])); W_=1024; x=y=1; rowh=0; pos={}; seen={}
     for n,(im,ox,oy) in items:
@@ -509,7 +567,7 @@ def _job(j):
 
 if __name__=="__main__":
     from concurrent.futures import ProcessPoolExecutor
-    jobs=[("props",0),("enemies",0),("anigi",0)]+[("helio",f) for f in FORMS]+[("vixen",f) for f in VIXEN]+[("fx",0),("folk",0),("story",0),("dragons",0),("finale",0)]
+    jobs=[("props",0),("enemies",0),("anigi",0)]+[("helio",f) for f in FORMS]+[("vixen",f) for f in VIXEN]+[("fx",0),("folk",0),("story",0),("dragons",0),("finale",0),("flight",0)]
     with ProcessPoolExecutor(max_workers=min(6,max(1,(__import__("os").cpu_count() or 2)-2))) as ex:
         done=list(ex.map(_job,jobs))
     SPR.clear()

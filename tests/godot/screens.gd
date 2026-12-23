@@ -510,7 +510,7 @@ func newplay() -> void:
 	for a: String in ["p2_move_right", "p2_move_down"]: Input.action_release(a)
 func tour(name: String, spots: Array) -> void:
 	GameState._reset(); GameState.player_count = 1
-	GameState.play_campaign(name); await wait(1.2); var lv := get_tree().current_scene as Level; var i := 0
+	GameState.play_campaign(name); await until(func() -> bool: return get_tree().current_scene is Level and (get_tree().current_scene as Level).room != null and not TransitionManager.busy()); await wait(0.4); var lv := get_tree().current_scene as Level; var i := 0
 	for s: Array in spots:
 		if lv.room.id != s[0]: lv._load_room(lv.data.room(s[0]))
 		lv.hud._hud.banner_t = 9.0; lv.players[0].respawn_at(Tiles.cell_center(s[1], s[2], lv.terrain.height_at(s[1] * 2 + 1, s[2] * 2 + 1))); lv.players[0]._invuln = 0.0; lv.players[0].hp = 3
@@ -595,3 +595,23 @@ func modesui() -> void:
 	await shot("md_options"); GameState.settings["battles"] = "Normal"
 func newspots() -> void:
 	await tour("higuera_hills", [["meadow", 9, 21], ["meadow", 9, 33], ["meadow", 41, 20]]); await tour("copperline_mine", [["deep", 30, 30], ["yard", 7, 22]]); await tour("frostbell_peaks", [["icehouse", 9, 8], ["icehouse", 16, 9], ["slopes", 13, 31], ["grotto", 7, 25]]); await tour("tempura_keep", [["gate", 27, 29], ["gate", 42, 27]])
+func sky() -> Flight: return get_tree().current_scene as Flight
+func flight() -> void:
+	GameState._reset(); var t := await title_fresh(); await key(KEY_ENTER); await wait(0.3); t._menu.select("Omoa Skies (Test)"); await wait(0.1); await shot("fl_menu"); await act("ui_accept"); await until(func() -> bool: return sky() != null); await wait(0.6); ck("opens from the title", sky() != null); await wait(1.5); await shot("fl_start")
+	await key(KEY_ESCAPE); await wait(0.2); await shot("fl_pause"); ck("pause", get_tree().paused); var d := sky().dist; await wait(0.4); ck("nothing moves", sky().dist == d); await act("ui_down"); await act("ui_accept"); await wait(0.2); await shot("fl_options"); await act("ui_cancel"); await wait(0.2); await key(KEY_ESCAPE); await wait(0.2); ck("goes on", not get_tree().paused and sky().dist > d)
+	await key(KEY_F2); await wait(0.5); await shot("fl_duo"); ck("F2 joins", sky().heroes.size() == 2); await key(KEY_F2); await wait(0.2); ck("F2 leaves", sky().heroes.size() == 1)
+	sky().heroes[0].hp = 1; sky().heroes[0].safe = 0.0; sky().heroes[0].hurt(); await wait(2.4); await shot("fl_failed"); await act("ui_accept"); await wait(0.4); ck("try again", not get_tree().paused and sky().heroes[0].hp > 1)
+	sky().heroes[0].safe = 999.0; sky().dist = 469.0; sky()._next = 9999; await wait(0.7); await shot("fl_cloud1"); await wait(0.35); await shot("fl_cloud2"); await wait(1.5); await shot("fl_fort"); ck("second section", sky().section == 1)
+	sky().begin(1, true); await wait(3.5); sky().boss.hit(99, sky().heroes[0]); await wait(0.7); await shot("fl_flee"); await until(func() -> bool: return sky().finished, 8.0); await wait(3.0); await shot("fl_results"); sky().hud._panel._menu.select("Continue"); await act("ui_accept"); await until(func() -> bool: return get_tree().current_scene is StoryScene); ck("ending", GameState.story == "omoa_solo")
+	var seen := GameState.story_seen.duplicate(); await key(KEY_ESCAPE); await until(func() -> bool: return get_tree().current_scene is TitleScreen); ck("back at the title, campaign untouched", get_tree().current_scene is TitleScreen and GameState.story_seen == seen and GameState.story == "")
+func omoa(which: String) -> void:
+	GameState.play_story(which, GameState.TITLE); await until(func() -> bool: return get_tree().current_scene is StoryScene); var i := 0; var lines := 0; var last := ""
+	while get_tree().current_scene is StoryScene and i < 900:
+		var s := get_tree().current_scene as StoryScene
+		if s._speaker != "":
+			if s._shown < s._line.length(): await act("ui_accept")
+			await wait(0.03); await shot("%s_%02d" % [which, lines]); lines += int(s._line != last); last = s._line; await act("ui_accept")
+		await wait(0.1); i += 1
+	ck("all lines", lines == (9 if which == "omoa_solo" else 11), lines); await wait(0.5); ck("title", get_tree().current_scene is TitleScreen)
+func omoa1() -> void: await omoa("omoa_solo")
+func omoa2() -> void: await omoa("omoa_duo")

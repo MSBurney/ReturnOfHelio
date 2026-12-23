@@ -1,7 +1,7 @@
 extends Node
 
-## Movement, combat, objects, the level editor, new moves, level spots and difficulty, checked in small test rooms.
-## argument: name of a group below (moves, combat, things, edit, flow, fresh, spots, modes)
+## Movement, combat, objects, the level editor, new moves, level spots, difficulty, the magnet, aimed punches and the flying level, checked in small test rooms.
+## argument: name of a group below (moves, combat, things, edit, flow, fresh, spots, modes, magnet, fists, flight)
 
 var lv: Level
 var ok := 0
@@ -391,3 +391,93 @@ func modes() -> void:
 		GameState.lives = 1; check(d + " last life", GameState.lose_life() == (d == "Easy"))
 	GameState.lives = 3; GameState.settings["levels"] = "Normal"; GameState.settings["no_damage"] = true
 	var p := await start(room([])); p.hurt(1, Vector2.ZERO); p._fell(); check("no damage", p.hp == 3, p.hp); GameState.settings["no_damage"] = false
+func magnet() -> void:
+	var types := ["coin", "heart", "oneup", "key", "relic", "rockdust", "dashdust"]
+	for t: String in types:
+		var p := await start(room([{"t": t, "x": 9, "y": 12}])); at(p, 4, 12); await fr(40); check(t + " waits far away", ent(t) != null and ent(t).world_pos == ent(t).home)
+		at(p, 6.6, 12); p.hp = p.max_hp; await fr(60)
+		if t == "heart": check("heart waits for the hurt", ent(t) != null); p.hp = 1; await fr(60)
+		check(t + " flies to the hero", ent(t) == null, ent(t).world_pos if ent(t) else "")
+	var walls := {"wall": func(_l: LevelData, r: RoomData) -> void: r.put(8, 12, 4, Tiles.GROUND); r.put(8, 11, 4, Tiles.GROUND); r.put(8, 13, 4, Tiles.GROUND), "ledge": func(_l: LevelData, r: RoomData) -> void:
+		for y in 24:
+			for x in range(8, 24): r.put(x, y, 4, Tiles.GROUND)}
+	for w: String in walls:
+		for t: String in ["coin", "key", "relic"]:
+			var p := await start(room([{"t": t, "x": 9, "y": 12}], walls[w])); at(p, 6.9, 12); await fr(60); check("%s stays behind a %s" % [t, w], ent(t) != null)
+	var p := await start(room([{"t": "key", "x": 9, "y": 12}, {"t": "gate", "x": 8, "y": 12, "ch": 1, "face": 1}])); at(p, 7, 12); await fr(60); check("key stays behind a gate", ent("key") != null)
+	p = await start(room([{"t": "coin", "x": 9, "y": 12}])); at(p, 7, 12); await fr(24); var c := ent("coin")
+	if c: at(p, 20, 20); await fr(60); check("goes home when left", ent("coin") != null and c.world_pos == c.home, c.world_pos)
+	# boxes: everything they throw out ends up with the hero
+	p = await start(room([{"t": "itembox", "x": 8, "y": 12, "holds": "coin"}])); at(p, 6, 12); var had := lv.coins; ent("itembox").hit(1, Vector2(1, 0), "punch", p); await fr(150); check("box coins come along", lv.coins == had + 5, lv.coins - had)
+func fists() -> void:
+	# distance: hits at 3.5 cells, not at 5
+	for q: Array in [[7.4, true], [9.2, false]]:
+		var p := await start(room([{"t": "barrel", "x": 10, "y": 12}])); at(p, 10 - q[0] / 2.0, 12); p.facing = Vector2(1, 0); await fr(3); p.facing = Vector2(1, 0); await press("attack", 2); await fr(4); check("reach %.1f" % q[0], (ent("barrel") == null) == q[1])
+	# aim: 60 degrees off still hits, behind does not
+	for q: Array in [[Vector2(1, 0), 70, true], [Vector2(1, 0), 120, false]]:
+		var p := await start(room([{"t": "spitter", "x": 10, "y": 12}])); var e := ent("spitter") as Enemy; e.hp = 9; var d := Vector2(1, 0).rotated(deg_to_rad(q[1])); p.respawn_at(e.world_pos - Vector3(d.x, d.y, 0) * 5.0); await fr(3); p.facing = q[0]; await press("attack", 2); await fr(4); check("aim %d" % q[1], (e.hp < 9) == q[2], e.hp)
+		if q[2]: check("turns to it", p.facing.dot(d) > 0.99); check("fist flies there", Vector2(p.pose.punch_at.x, p.pose.punch_at.y).length() > 40.0, p.pose.punch_at)
+	# choice: the enemy, not the nearer crate; the one ahead, not the nearer one at the side
+	var p := await start(room([{"t": "spitter", "x": 12, "y": 12}, {"t": "barrel", "x": 11, "y": 14}])); at(p, 9, 12); await fr(3); p.facing = Vector2(1, 0.2).normalized(); await press("attack", 2); await fr(4); check("enemy before crate", ent("barrel") != null and (ent("spitter") as Enemy).hp < 2)
+	p = await start(room([{"t": "spitter", "x": 12, "y": 12}, {"t": "hopper", "x": 9, "y": 14}])); var side := ent("hopper") as Enemy; side.hp = 5; at(p, 9, 12); await fr(1); side.world_pos = p.world_pos + Vector3(0.9, 4.0, 0); (ent("spitter") as Enemy).hp = 5; p.facing = Vector2(1, 0); var s := ent("spitter") as Enemy; await press("attack", 2); await fr(3); check("the one ahead", s.hp < 5 and side.hp == 5, [s.hp, side.hp])
+	# not through walls
+	p = await start(room([{"t": "spitter", "x": 10, "y": 12}], func(_l: LevelData, r: RoomData) -> void: r.put(9, 12, 4, Tiles.GROUND))); at(p, 8, 12); await fr(3); p.facing = Vector2(1, 0); var hp := (ent("spitter") as Enemy).hp; await press("attack", 2); await fr(4); check("not through a wall", (ent("spitter") as Enemy).hp == hp)
+var fl: Flight
+func sky(players := 1, level := "Normal") -> Flight:
+	if fl: fl.queue_free(); await fr(2)
+	GameState.settings["levels"] = level; GameState.set_player_count(players); GameState.flight = "omoa_skies"
+	fl = Flight.new(); fl.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(fl); fl._events.clear(); fl._next = 0
+	for y in fl.terrain.room.h:
+		for x in fl.terrain.room.w: fl.terrain.room.put(x, y, 0, Tiles.VOID)
+	fl.terrain.rebuild()
+	await fr(2); return fl
+func flight() -> void:
+	var f := await sky(); var h := f.heroes[0]
+	# steering stays on the screen and on the way, equally fast in all directions
+	for a: String in ["move_left", "move_right", "move_up", "move_down"]:
+		h.go_to(Vector2(0, -8)); var from := Flight.to_screen(h.spot); Input.action_press("p1_" + a); await fr(12); var moved := Flight.to_screen(h.spot).distance_to(from); check("speed " + a, absf(moved - 30.0) < 4.0, moved)
+		await fr(200); Input.action_release("p1_" + a); var s := Flight.to_screen(h.spot); check("stays in view " + a, FlightHero.BOUNDS.grow(1).has_point(s) and absf(h.spot.x) <= FlightHero.LANE + 0.01, [s, h.spot])
+	check("places convert back", Flight.from_screen(Flight.to_screen(Vector2(3.5, -7))).is_equal_approx(Vector2(3.5, -7)))
+	# shots: a target a little off the line is still hit, one far to the side is not
+	for q: Array in [[0.0, true], [3.0, true], [9.0, false]]:
+		h.go_to(Vector2(-2, -12)); f.shots.list.clear(); var e := f._foe("mine", Vector2(-2 + q[0], 6)); e.hp = 50; e.grounded = false; f.pace = 0.0
+		Input.action_press("p1_attack"); await fr(50); Input.action_release("p1_attack"); check("aim %.0f" % q[0], (e.hp < 50) == q[1], e.hp); e.leave(); await fr(2)
+	# everything worth having comes along from a distance
+	for k: String in ["coin", "heart", "orb_water", "orb_power"]:
+		h.go_to(Vector2(0, -8)); h.hp = 1; h.power = 1; h.gauge = 0.0; var c := f.coins; f.drop(k, Vector2(6, -5)); await fr(40)
+		check(k + " comes along", {"coin": f.coins == c + 1, "heart": h.hp == 2, "orb_water": h.gauge == 25.0, "orb_power": h.power == 2}[k])
+	# a hit costs a heart and a shot, then there is a moment of safety; dodging avoids it
+	h.hp = 3; h.power = 3; h.safe = 0.0; f.shoot(h.spot + Vector2(0, 2), Vector2(0, -1)); await fr(20); check("a hit", h.hp == 2 and h.power == 3 and h.safe > 0.5, [h.hp, h.power]); f.shoot(h.spot + Vector2(0, 2), Vector2(0, -1)); await fr(20); check("safe after it", h.hp == 2)
+	h.safe = 0.0; f.shots.list.clear(); f.shoot(h.spot + Vector2(0, 2.5), Vector2(0, -1)); await press("dash", 2); await fr(30); check("dodged", h.hp == 2 and h.dodge <= 0.0, [h.hp, h.dodge])
+	GameState.settings["levels"] = "Hard"; h.safe = 0.0; h.hurt(); check("Hard takes a shot away too", h.power == 2); h.hp = 2; GameState.settings["levels"] = "Normal"
+	GameState.settings["no_damage"] = true; h.safe = 0.0; h.hurt(); check("no damage option", h.hp == 2); GameState.settings["no_damage"] = false
+	# steering sideways into a wall only stops there
+	var cw := Tiles.to_cell(f.to_world(Vector2(5, -8), 0)); f.pace = 0.0; h.go_to(Vector2(0, -8)); f.terrain.set_cell(cw.x, cw.y, 6, Tiles.GROUND); h.safe = 0.0; h.hp = 3; Input.action_press("p1_move_right"); Input.action_press("p1_move_down"); await fr(30); Input.action_release("p1_move_right"); Input.action_release("p1_move_down"); check("walls stop, without harm", h.hp == 3 and not f.is_wall(h.spot), [h.hp, h.spot]); f.terrain.set_cell(cw.x, cw.y, 0, Tiles.VOID); h.hp = 2
+	# the big wave needs a full gauge
+	f.shots.list.clear(); f.shoot(Vector2(9, 5), Vector2(0, -0.1)); var imp := f._foe("imp", Vector2(5, 5)); imp.path = "hover"; imp.hold = 5.0; h.gauge = 50.0; await press("jump"); check("not yet", is_instance_valid(imp) and not imp.gone); h.gauge = 100.0; await press("jump"); await fr(2); check("big wave", not is_instance_valid(imp) and f.shots.list.is_empty() and h.gauge < 20.0, h.gauge)
+	# walls: bumping into one hurts and sets the hero down beside it, shots stop at it
+	f = await sky(); h = f.heroes[0]; f.pace = 11.0; h.go_to(Vector2(0, -8)); h.safe = 0.0
+	var c0 := Tiles.to_cell(f.to_world(Vector2(0, 2), 0)); for y in 3:
+		for x in 3: f.terrain.set_cell(c0.x - 1 + x, c0.y - y, 6, Tiles.GROUND)
+	await fr(2); check("sees the wall coming", h.clear_ahead < 12.0, h.clear_ahead); f.shots.fire(h.spot, Vector2(0, 44), "shot_water", h); await fr(20); check("wall stops shots", f.shots.list.is_empty()); await fr(70); check("bumped once", h.hp == h.max_hp - 1 and not f.is_wall(h.spot), [h.hp, h.spot])
+	# groups and what they carry
+	f = await sky(); f.spawn_wave({"foe": "imp", "n": 5, "path": "line", "u": 0, "gap": 0.1, "drop": "heart"}); await fr(45); check("five came", f.foes.size() == 5, f.foes.size()); for i in 3: f.foes[i].spot.y = 20.0; f.foes[i].hit(9, f.heroes[0])
+	check("most of a group is enough", f.things.any(func(t: Flyer) -> bool: return t is FlightPickup and (t as FlightPickup).kind == "heart"))
+	# falling and trying again
+	h = f.heroes[0]; h.hp = 1; h.safe = 0.0; h.hurt(); check("out of hearts", f.failed); await fr(100); check("asks to try again", get_tree().paused and f.hud._panel != null); var lives := GameState.lives; f.retry(); await fr(3); check("again from the section", not f.failed and h.hp == h.max_hp and f.dist < 2.0 and GameState.lives == lives and h.visible)
+	# the boss: retry goes back to it, beating it ends the flight
+	f = await sky(); f.begin(1, true); await fr(200); check("boss arrives", f.boss != null and f.boss.can_be_hit()); h = f.heroes[0]; h.hp = 1; h.safe = 0.0; h.hurt(); await fr(100); f.retry(); await fr(200); check("back at the boss", f.boss != null and f.boss.hp == Buzzlebub.FULL and f.section == 1)
+	h.safe = 99.0; f.boss.hit(40, h); check("angry", f.boss.angry()); f.boss.hit(99, h); check("flees", f.boss.s == Buzzlebub.S.FLEE); await fr(300); check("flight complete", f.finished and get_tree().paused); get_tree().paused = false
+	# co-op: Happyday joins with F2's function, a fallen partner comes back, both down means try again
+	f = await sky(); f.toggle_co_op(); check("Happyday joins", f.heroes.size() == 2 and f.heroes[1].dragon == null); var b := f.heroes[1]; b.hp = 1; b.safe = 0.0; b.hurt(); check("partner down", b.is_down() and not f.failed); await fr(260); check("partner back", not b.is_down() and b.hp == 2, b.hp); check("other ending", f.end_scene() == "omoa_duo")
+	for q in f.heroes: q.hp = 1; q.safe = 0.0; q.hurt()
+	check("both down", f.failed); await fr(100); f.retry(); f.toggle_co_op(); check("leaves again", f.heroes.size() == 1 and f.end_scene() == "omoa_solo")
+	for d: String in GameState.DIFFICULTY: f = await sky(1, d); check("hearts " + d, f.heroes[0].max_hp == GameState.DIFFICULTY[d]["hearts"])
+	# every section: sorted events, every tower leaves a way past, the first ground is free
+	for i in f.info["sections"].size():
+		f = await sky(); f.begin(i); var narrow := []
+		for d in int(f.info["sections"][i]["length"]):
+			f.dist = d; var free := 0; for x in range(-11, 12): free += 0 if f.is_wall(Vector2(x, 0)) else 1
+			if free < 8: narrow.append([d, free])
+		check("section %d has a way through" % i, narrow.is_empty(), narrow.slice(0, 4))
+	GameState.settings["levels"] = "Normal"; GameState.set_player_count(1)

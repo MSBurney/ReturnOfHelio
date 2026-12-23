@@ -65,6 +65,7 @@ Between levels you walk around a small world map. Enemies patrol its paths, and 
 | 2026-12-23 | Two more battles, so every stretch of the world map has one. Units now gain levels. |
 | 2026-12-23 | Compared the game with the design documents and added what was missing most: air dash, co-op band and slingshot, story opening with Lien, angels and demons in battles, ice blocks, extra lives for coins. Also hidden things showing through walls, and quick switching between party members. |
 | 2026-12-23 | Gave the new moves a place in the levels, wrote an ending that matches the opening, added difficulty for the platforming, gave the battle dragons their own look, and moved the automated tests into the project. |
+| 2026-12-23 | Pickups now fly to the hero and punches reach farther and aim. First flying level, *Omoa Skies*, built as an experiment. |
 
 ---
 
@@ -104,6 +105,15 @@ New Game asks for Easy, Normal or Hard, for levels and battles alike. Both can b
 | Hard | 2 | 5 | Costs a heart | 0.8 s | 1.5 s |
 
 There is also *No Damage in Levels*, and "Try Again on Easy" after a game over. The levels themselves are the same on every setting.
+
+### Collecting and hitting are generous on purpose
+
+Judging distance is hard in this view, so the game helps:
+
+- **Magnet:** every pickup flies to a hero within about 3 cells, like the lightning shield in *Sonic 3*. It does not work through walls or gates, and keys and relics must be on about the same level as the hero. Hearts wait until one is needed. Form orbs are left out, because changing form by accident can be a nuisance.
+- **Punches** reach almost 4 cells (3 before) and turn toward the nearest enemy in front, up to 80 degrees to each side. Enemies come before crates. Punches do not go through walls. The charged blast is wider too.
+
+It was checked by calculation that the magnet opens nothing that was locked before.
 
 ### Moves
 
@@ -180,6 +190,21 @@ In Tempura Keep's first room, Burning Gate, a ledge with a hidden door (cell 31,
 
 ---
 
+### Omoa Skies: the first Lien level, an experiment
+
+Title screen > *Omoa Skies (Test)*. It is not part of the campaign yet and saves nothing.
+
+![Omoa Skies](images/omoa_skies.png)
+
+- **What it is:** an isometric shoot-em-up at one flight height, about two minutes long: islands, then Fort Omoa with its cannons, then the boss Buzzlebub, who flees when beaten. It ends with Lien's capture, following the story draft.
+- **Controls:** hold Attack to shoot, Dash to dodge, Jump for a big wave when the blue bar is full. Shots lean toward targets.
+- **Players:** Lien, and in co-op Happyday, who turns out to be a traitor. A fallen partner returns after four seconds. Alone, Happyday appears only at the end. Pitlio is not in it.
+- **Difficulty** follows *Options > Difficulty > Levels*. Falling means starting again from the section or the boss, and costs no lives.
+- **Where it is:** `scripts/flight`, `data/flights/omoa_skies.json`, and the scenes `omoa_solo` and `omoa_duo` in `data/story.json`.
+- **State:** automated pilots finish it on every setting. **No person has judged yet whether it is fun.** If it is not, the fallback is the behind-the-camera view.
+
+---
+
 ## 5. What exists today: tactical battles
 
 Once a path opens on the world map, an enemy patrols it. The player can jump over it, turn back, or touch it to fight.
@@ -253,7 +278,10 @@ By simulated players of different skill, not by people. Tunnel Brawl and Frozen 
 | Four full levels rather than 13 short ones | Decided | Long, connected levels suit the exploration idea |
 | Free movement in all directions | Decided | Feels better than diagonal-only movement |
 | **Lien levels are shoot-em-ups between worlds.** You fly Lien's dragon form like a spaceship and survive to the end. There are only a few, and they can be replayed from the world map | Decided | They are the transitions between worlds |
-| Isometric or behind-the-camera view for them | **Open** | Compared in [LIEN_LEVELS_ANALYSIS.md](LIEN_LEVELS_ANALYSIS.md), which recommends isometric with one flight height. Nothing is built |
+| **Isometric view for them, as an experiment.** If it does not work out, they become behind-the-camera levels like *Space Harrier* or *Star Fox* | Decided | See *Omoa Skies* in section 4 and [LIEN_LEVELS_ANALYSIS.md](LIEN_LEVELS_ANALYSIS.md) |
+| All pickups are magnetic, and punches reach farther and aim at the nearest enemy in front | Decided | Precision is hard in an isometric view |
+| Form orbs are not magnetic | Working choice | Changing form by accident can be a nuisance |
+| Buzzlebub is the boss of Omoa Skies and flees | Working choice | The story draft has him later on, so he had to get away |
 | **Happyday and Pitlio are player 2 characters, in co-op only.** They fool Lien, betray her and lead her to capture. They exist in a few levels and then never again | Decided | Part of the story. The GDD gives this role to Happyday alone; this decision replaces it |
 | Some characters can be played only in certain levels | Decided | As in *Shrek 2* on GameCube and PS2 |
 | No web page or release work yet | Decided | The prototype is not at that stage |
@@ -288,9 +316,10 @@ Godot 4.8, typed GDScript, Compatibility renderer, 426 x 240 pixels scaled up.
 | `scripts/core` | Saving, audio, input, transitions, base `Entity` class, character drawing |
 | `scripts/player`, `enemies`, `objects` | Everything that lives in a level |
 | `scripts/level` | Running a level, drawing terrain, file format, themes, object catalog |
+| `scripts/flight` | The flying level |
 | `scripts/tactics` | Battles |
 | `scripts/editor`, `scripts/ui`, `scripts/fx` | Level editor, menus and world map, effects |
-| `data` | Levels, world map, campaign order, battles, story scenes (all JSON) |
+| `data` | Levels, world map, campaign order, battles, flying levels, story scenes (all JSON) |
 | `assets` | Images and sound |
 | `tools` | Python scripts that generate art, audio and the four levels |
 | `tests` | Automated tests; `tests/README.md` explains them |
@@ -319,6 +348,8 @@ Always loaded: `GameState` (progress, settings, changing scenes), `AudioManager`
 | Difficulty of the levels | `DIFFICULTY` in `scripts/core/game_state.gd` |
 | How the battle dragons look | `dragons()` in `tools/art/gen_sprites.py`, posed by `scripts/player/dragon_pose.gd` |
 | What shows through walls | `REVEAL` in `scripts/level/object_db.gd`, `shaders/entity.gdshader` |
+| Magnet reach | Constants at the top of `scripts/objects/pickup.gd` |
+| A flying level: enemies, land, text | `data/flights/omoa_skies.json`; its format is explained at the top of `scripts/flight/flight.gd` |
 | Unit stats, experience, difficulty | Top of `scripts/tactics/tactics_board.gd` |
 | A new object or enemy | A script extending `Entity` or `Enemy`, plus an entry in `object_db.gd` |
 | Room themes and their music | `scripts/level/themes.gd` |
@@ -379,13 +410,24 @@ These are suggestions, not yet agreed.
 
 The world of Yaqar is losing its water. The demon Lord Tempura wants to control what is left. Five elemental beings, the Godai, keep the balance; the water one, Lien, is young and has run away to stop him. **Helio**, a cocky treasure-loving dragon, and **Anigi**, a dragon priestess who leads the dragon armies, rescue Lien and travel to free the others. The tone is dark fantasy with humor.
 
+**A newer story draft** is in `references/Documents` (*Return of Helio - Story Draft.pdf*, with a database of the Godai). The game does not follow it everywhere yet:
+
+| Story draft | Game today |
+|---|---|
+| Starts with *Omoa Skies*, where Lien is captured at Fort Omoa | Starts with a scene in which three crooks catch Lien in a storm. *Omoa Skies* exists as a test only, so there are two versions of the capture |
+| Helio's first level is Fort Omoa, where Lien is rescued | The first level is Higuera Hills, and Lien is rescued after it |
+| Lien also has a human form | Lien is a dragon or a small ball of light |
+| Regions can be played in any order, with Space Gates between them guarded by Witches | One path with secret exits |
+| Certain levels have playable characters of their own | Only *Omoa Skies* does |
+
 **Only the beginning is in the game:** the opening, the rescue of Lien, the first angels and demons in battles, and an ending in which Lord Tempura shows himself. The other Godai are only mentioned. The battle dragons follow the concept art: Fire is modelled on Seraph, Ice on Wyvern, Stone on Hydrone and Wind on Yacuwawa.
 
 ### In the design documents but not in the game
 
 | Area | Missing |
 |---|---|
-| **Lien levels** | What they are is decided (section 6); the view is not. They also need Happyday and Pitlio as playable characters, and a way to limit characters to certain levels |
+| **Lien levels** | One exists as an experiment. Missing: a place for it in the campaign and on the world map, Pitlio, the levels between later worlds |
+| Playable characters | Characters who belong to certain levels, beyond Omoa Skies |
 | Moves and co-op | Camera zoom in co-op; fire and ice bursts when dashing as Burning Bush or Phocid |
 | Pickups | Silver coins, gems and anything to spend them on. |
 | Comfort options | Colorblind and high-contrast modes, HUD size, aim assist |
@@ -411,6 +453,8 @@ The world of Yaqar is losing its water. The demon Lord Tempura wants to control 
 - [x] An ending that closes the story begun in the opening
 - [x] Battle dragons with a look of their own
 - [x] Automated tests in the project
+- [x] Magnetic pickups and aimed punches
+- [x] A first flying level to judge the idea by
 - [x] Co-op with a visible band and a slingshot
 - [x] A short opening, and Lien joining after the first level
 - [x] First angels and demons in battles
@@ -425,7 +469,8 @@ The world of Yaqar is losing its water. The demon Lord Tempura wants to control 
 - [ ] **Played from start to finish by people who did not make it.** This matters most: difficulty and fun have hardly been judged by humans.
 - [ ] Tunnel Brawl, Frozen Stand and leveling played by a person
 - [ ] The additions of 2026-12-23 tried by people: air dash, slingshot (two players), ice blocks, story scenes, seeing through walls, Easy and Hard, the new spots in the levels
-- [ ] A decision on the view of the Lien levels, and whether one belongs in the slice. See [LIEN_LEVELS_ANALYSIS.md](LIEN_LEVELS_ANALYSIS.md)
+- [ ] **Omoa Skies played by both of you, alone and together:** does it feel like flying, and does the isometric view stay?
+- [ ] If it stays: make it the start of the game in place of the present opening, and put it on the world map
 - [ ] A physical gamepad tried in menus, levels and battles
 - [ ] Music and sound judged by ear
 - [ ] Web version tried in Firefox, Safari and Chrome, and on a slower computer
@@ -435,7 +480,7 @@ The world of Yaqar is losing its water. The demon Lord Tempura wants to control 
 
 1. Both of you play the whole thing once and write down what annoys you.
 2. Fix those things.
-3. Decide how Lien levels look, and try a short rough version.
+3. Decide whether *Omoa Skies* stays isometric. If so, make it the beginning of the game.
 4. Upload to itch.io as a private page and let a few people try it.
 5. Then decide whether to deepen the battles or add levels.
 
@@ -447,5 +492,6 @@ Special stages, the remaining angels and demons, more worlds and bosses, lore co
 
 - Is the definition above the right finish line?
 - Are the battles a side activity, or should they become half the game?
-- Isometric or behind the camera for Lien levels, and is one part of the slice? See [LIEN_LEVELS_ANALYSIS.md](LIEN_LEVELS_ANALYSIS.md) for five short questions.
+- Does the isometric Lien level work, and is it part of the slice?
+- Should the first Helio level become Fort Omoa, as in the story draft, or does the draft adapt to Higuera Hills?
 - Will campaign levels be maintained in the editor or in `build.py` from now on?

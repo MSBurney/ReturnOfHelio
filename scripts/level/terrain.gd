@@ -46,8 +46,8 @@ func _ready() -> void:
 func show_room(r: RoomData, room_theme: String) -> void:
 	room = r
 	theme = room_theme if Themes.ALL.has(room_theme) else "grass"
-	_tex = load("res://assets/gfx/terrain_%s.png" % theme)
 	var info := Themes.info(theme)
+	_tex = load("res://assets/gfx/terrain_%s.png" % info.get("tiles", theme))
 	_sea = info["void"] == "sea"
 	if _backdrop == null:
 		_backdrop = Backdrop.new()
@@ -85,6 +85,13 @@ func set_camera(center: Vector2) -> void:
 	if _backdrop:
 		_backdrop.position = center.round()
 		_bg_mat.set_shader_parameter("scroll", center.round())
+
+## For very long rooms: only the chunks within reach (in cells) of a cell are shown, and so drawn.
+func show_only_near(cell: Vector2i, reach: int) -> void:
+	for o: Vector2i in _chunks:
+		var near := absi(o.y * CHUNK + CHUNK / 2 - cell.y) <= reach + CHUNK / 2
+		if (_chunks[o] as Node2D).visible != near:
+			(_chunks[o] as Node2D).visible = near
 
 ## Change one cell during play or while editing.
 func set_cell(x: int, y: int, h: int, t: int) -> void:

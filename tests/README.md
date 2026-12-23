@@ -22,9 +22,10 @@ If Godot is not found, set the `GODOT` environment variable to the full path of 
 |---|---|
 | scripts compile | Loads every script and shader. If this fails, the rest is skipped |
 | locks | Calculates whether anything behind a lock can be reached without its key, using the longest jumps |
-| checks | Movement, fighting, objects, level editor, newer moves, level spots, difficulty |
+| checks | Movement, fighting, objects, level editor, newer moves, level spots, difficulty, the magnet, aimed punches, the rules of the flying level |
 | routes | A bot finishes every level through every exit, with real button presses |
-| random | Mashes buttons in levels and battles, looking for errors and dead ends |
+| flight | A simple pilot flies Omoa Skies alone and as two, on each difficulty. It must reach the end, with at most three falls on Easy and Normal |
+| random | Mashes buttons in levels, battles and the flying level, looking for errors and dead ends |
 | odds | Simulates each battle many times. Following the hints must win at least 85% on Easy and Normal |
 | limits | Measures how high and far each form gets, and looks for climbing that should not work |
 | screens | Drives the menus, stories, map and battles, and saves pictures to look through |

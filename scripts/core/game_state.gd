@@ -9,6 +9,7 @@ const WORLD_MAP := "res://scenes/world_map.tscn"
 const LEVEL := "res://scenes/level.tscn"
 const BATTLE := "res://scenes/battle.tscn"
 const STORY := "res://scenes/story.tscn"
+const FLIGHT := "res://scenes/flight.tscn"
 const BATTLES_PATH := "res://data/battles.json"
 const EDITOR := "res://scenes/level_editor.tscn"
 const DEMO_COMPLETE := "res://scenes/demo_complete.tscn"
@@ -56,6 +57,7 @@ var battle_to := ""                 ## where the hero was walking when it began
 var beaten: Array = []              ## battles won since a level was last finished; those enemies stay away
 var stash := ""                     ## power-up waiting for the next campaign level
 var battle_help_seen := false
+var flight := "omoa_skies"          ## the flying level being played, see data/flights
 var story := ""                     ## the scene being shown, see data/story.json
 var story_seen: Array = []          ## "rescue" in here means that Lien has joined
 var army: Dictionary = {}           ## unit kind -> experience, see TacticsBoard.XP_LEVEL
@@ -66,6 +68,7 @@ var _pending: LevelData = null
 var _current: LevelData = null
 var _hit_stop_until := 0
 var _hit_stop := false
+var _story_then := ""
 var _finale := false
 var _return_to := WORLD_MAP
 
@@ -113,11 +116,17 @@ func new_game(difficulty: String = "") -> void:
 	play_story("opening")
 
 # ------------------------------------------------------------------ story
-func play_story(id: String) -> void:
+## then: the scene that follows. Only stories without one are part of the campaign and get remembered.
+func play_story(id: String, then: String = "") -> void:
 	story = id
+	_story_then = then
 	go(STORY)
 
 func end_story() -> void:
+	if _story_then != "":
+		story = ""
+		go(_story_then)
+		return
 	if story not in story_seen:
 		story_seen.append(story)
 	var next := DEMO_COMPLETE if story == "finale" else WORLD_MAP
@@ -253,6 +262,11 @@ func go(scene: String) -> void:
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	TransitionManager.change_scene(scene)
+
+## A flying level. Nothing in it touches the campaign: no lives, no records.
+func play_flight(id: String) -> void:
+	flight = id
+	go(FLIGHT)
 
 func play_campaign(id: String) -> void:
 	var e := entry(id)

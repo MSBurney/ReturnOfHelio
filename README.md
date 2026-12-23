@@ -39,6 +39,17 @@ New Game asks for Easy, Normal or Hard. It sets the levels and the battles, and 
 
 *No Damage in Levels* is for looking around without any risk. After a game over you can also continue on Easy. The numbers are in `DIFFICULTY` in `scripts/core/game_state.gd`.
 
+Coins, hearts, keys and other pickups fly to a hero who comes within about three cells. Punches turn toward the nearest enemy in front.
+
+## Omoa Skies: a flying level to try out
+
+Title screen > *Omoa Skies (Test)*. Lien flies to Fort Omoa in dragon form. It is an experiment and does not touch your saved progress.
+
+- **Hold Attack** to shoot. **Dash** dodges, even through shots. **Jump** lets a big wave go when the blue bar is full.
+- The dotted line shows where shots go. A red cross marks a wall in the way.
+- With two players, or after **F2**, player 2 flies as Happyday.
+- **Change the level:** `data/flights/omoa_skies.json`. The top of `scripts/flight/flight.gd` explains the format.
+
 ## Secret character
 
 On the title screen, before pressing start, enter **↑ ↑ ↓ ↓ ← → ← → B A** (arrow keys and letters, or a gamepad). Tiera Vulpes joins, and *Hero* appears in the main menu to switch between her and Helio. She plays exactly like Helio. Once found she stays unlocked, even after New Game. Until then, the end credits give the code away.
@@ -93,9 +104,10 @@ Your levels are saved in `user://levels`. When the game is started from the Godo
 | `scripts/core` | Game state and saving, audio, input, transitions, base `Entity`, character puppets |
 | `scripts/player`, `enemies`, `objects` | Everything that lives in a level |
 | `scripts/level` | Level runtime, terrain drawing, file format, themes, object catalogue |
+| `scripts/flight` | The flying level |
 | `scripts/tactics` | Tactical battles: rules (`tactics_board.gd`), units and the battle screen |
 | `scripts/editor`, `scripts/ui` | Level editor, menus, HUD, world map |
-| `data` | Levels, world map, `campaign.json` (level order and secret exits), `battles.json` (tactical battles), `story.json` (story scenes) |
+| `data` | Levels, world map, `campaign.json` (level order and secret exits), `flights` (flying levels), `battles.json` (tactical battles), `story.json` (story scenes) |
 | `tools` | Python scripts that generate the art, audio and the four levels |
 | `tests` | Automated tests, see below |
 

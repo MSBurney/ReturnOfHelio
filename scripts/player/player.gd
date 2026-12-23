@@ -32,14 +32,16 @@ const AIR_DECEL := 0.8
 const COYOTE := 0.12
 const JUMP_BUFFER := 0.12
 const STEP_UP := 7.0
-# --- combat (original tuning)
-const ATTACK_RANGE := 6.0
-const ATTACK_CONE := 90.0
+# --- combat
+const ATTACK_RANGE := 7.5          ## the fists fly to whatever they hit
+const ATTACK_CONE := 160.0         ## generous, but what is straight ahead comes first
+const SHOT_RANGE := 14.0
+const SHOT_CONE := 110.0
 const COMBO_WINDOW := 0.5
 const COMBO_RECOVERY := 0.2
 const CHARGE_TIME := 1.0
 const CHARGE_DAMAGE := 3
-const CHARGE_RADIUS := 3.0
+const CHARGE_RADIUS := 4.0
 const PUNCH_TIME := 0.18
 const DASH_DISTANCE := 9.0
 const DASH_TIME := 0.18
@@ -637,9 +639,11 @@ func _punch() -> void:
 		_hand = 1 - _hand
 		_cooldown = 0.28
 		var aim := facing
-		var near := _attack_target(ATTACK_RANGE * 2.0, 70.0)
+		var near := _attack_target(SHOT_RANGE, SHOT_CONE)
 		if near:
 			aim = Vector2(near.world_pos.x - world_pos.x, near.world_pos.y - world_pos.y).normalized()
+			facing = aim
+		_aim_fist(near)
 		level.shoot("fireball" if form == "bush" else "iceball", world_pos + Vector3(facing.x, facing.y, 6), aim * 19.0, self)
 		AudioManager.play_sfx("fire" if form == "bush" else "freeze", -4.0)
 		return
@@ -656,22 +660,44 @@ func _punch() -> void:
 	_hand = 1 - _hand
 	var dmg := (3 if finisher else 1) + int(_data("attack"))
 	var e := _attack_target(ATTACK_RANGE, ATTACK_CONE)
+	if e and Vector2(e.world_pos.x - world_pos.x, e.world_pos.y - world_pos.y).length() > 0.01:
+		facing = Vector2(e.world_pos.x - world_pos.x, e.world_pos.y - world_pos.y).normalized()
+	_aim_fist(e)
 	if e:
 		var dir := Vector2(e.world_pos.x - world_pos.x, e.world_pos.y - world_pos.y)
-		facing = dir.normalized()
 		if e.hit(dmg, dir, "punch", self):
 			_impact(0.9)
 
+## Sends the fist exactly to the target; the hero himself only turns in eight steps.
+func _aim_fist(e: Entity) -> void:
+	pose.punch_at = Vector3.ZERO
+	pose.punch_reach = 52.0
+	if e == null:
+		return
+	var to := e.world_pos - world_pos
+	var f: Vector2 = Puppet.YAW[Puppet.facing(facing)]
+	var g := Vector2(to.x - to.y, to.x + to.y) * 8.0
+	g -= g.normalized() * minf(5.0, g.length() * 0.5)          # stop at its skin
+	pose.punch_at = Vector3(g.y * f.x - g.x * f.y, g.x * f.x + g.y * f.y, to.z + 9.0)
+
+## The nearest thing worth hitting that the hero looks at. Enemies come before crates and boxes, and
+## something a little further away wins if it is much closer to where the hero looks.
 func _attack_target(reach: float, cone: float) -> Entity:
 	var best: Entity = null
-	var best_d := reach
+	var best_d := INF
 	var cos_half := cos(deg_to_rad(cone * 0.5))
 	for e in level.active_entities():
 		if e == self or not e.has_meta("punchable") or absf(e.world_pos.z - world_pos.z) > 22.0:
 			continue
 		var to := Vector2(e.world_pos.x - world_pos.x, e.world_pos.y - world_pos.y)
 		var d := to.length()
-		if d >= best_d or (d > 0.8 and to.normalized().dot(facing) < cos_half):
+		var ahead := to.normalized().dot(facing)
+		if d - e.radius > reach or (d > 1.6 and ahead < cos_half):
+			continue
+		d *= 1.6 - 0.6 * ahead
+		if not e is Enemy:
+			d += 4.0
+		if d >= best_d or not level.clear_path(world_pos + Vector3(0, 0, 4), e.world_pos + Vector3(0, 0, 4), e):
 			continue
 		best_d = d
 		best = e

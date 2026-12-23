@@ -1,6 +1,12 @@
 # Lien levels: isometric or behind the camera?
 
-Written 2026-12-23 to help the owners decide. Nothing of this is built yet.
+Written 2026-12-23 to help the owners decide.
+
+> **Update, 2026-12-23:** the owners chose the isometric version as an experiment, with the behind-the-camera view as the fallback. It is built: title screen > *Omoa Skies (Test)*. What it contains is described in section 4 of [PROJECT_STATE.md](PROJECT_STATE.md). The rest of this document is the analysis from before.
+>
+> **How to judge it:** play it once alone and once together, then answer three questions. Did you always know what would hit you? Did it feel like flying? Would you play it again?
+>
+> The story draft in `references/Documents` answers part of question 3 below: *Omoa Skies* opens the game. It names Happyday as player 2 there and lists Pitlio as unconfirmed. The test follows it, and Pitlio is not built.
 
 ## What is already decided
 
