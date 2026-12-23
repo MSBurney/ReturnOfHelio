@@ -66,6 +66,15 @@ const ALL := {
 	"banner": {"name": "Banner", "cat": "Scenery", "icon": "deco_banner", "script": "scenery"},
 }
 const CATEGORIES: Array[String] = ["Basics", "Items", "Enemies", "Gimmicks", "Hazards", "Scenery"]
+## How things show up behind walls. Scenery is left out, and enemies set it themselves.
+const REVEAL := {
+	"goal": Sprites.Reveal.WAY, "checkpoint": Sprites.Reveal.WAY, "door": Sprites.Reveal.WAY, "gate": Sprites.Reveal.WAY, "sign": Sprites.Reveal.WAY, "switch": Sprites.Reveal.WAY,
+	"coin": Sprites.Reveal.TREASURE, "heart": Sprites.Reveal.TREASURE, "oneup": Sprites.Reveal.TREASURE, "relic": Sprites.Reveal.TREASURE, "form": Sprites.Reveal.TREASURE,
+	"rockdust": Sprites.Reveal.TREASURE, "dashdust": Sprites.Reveal.TREASURE, "itembox": Sprites.Reveal.TREASURE, "key": Sprites.Reveal.TREASURE,
+	"spring": Sprites.Reveal.GIMMICK, "lantern": Sprites.Reveal.GIMMICK, "platform": Sprites.Reveal.GIMMICK, "cart": Sprites.Reveal.GIMMICK, "fan": Sprites.Reveal.GIMMICK,
+	"cracked": Sprites.Reveal.GIMMICK, "bramble": Sprites.Reveal.HAZARD, "iceblock": Sprites.Reveal.GIMMICK,
+	"spiketrap": Sprites.Reveal.HAZARD, "flame": Sprites.Reveal.HAZARD, "crusher": Sprites.Reveal.HAZARD, "boulder": Sprites.Reveal.HAZARD,
+}
 const ENEMY_SCRIPTS := ["nibbler", "hopper", "buzzfly", "spitter", "spikeback", "knight", "king_ribbit"]
 
 static func info(type: String) -> Dictionary:
@@ -91,4 +100,6 @@ static func create(type: String) -> Entity:
 	if s == "":
 		return null
 	var folder := "enemies" if s in ENEMY_SCRIPTS else "objects"
-	return (load("res://scripts/%s/%s.gd" % [folder, s]) as GDScript).new()
+	var e: Entity = (load("res://scripts/%s/%s.gd" % [folder, s]) as GDScript).new()
+	e.reveal = REVEAL.get(type, Sprites.Reveal.NONE)
+	return e

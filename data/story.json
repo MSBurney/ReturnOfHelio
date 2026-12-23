@@ -1,0 +1,103 @@
+{
+ "scenes": {
+  "opening": [
+   {
+    "theme": "grass", "music": "boss", "weather": "storm",
+    "map": ["        ", "        ", "        ", "        ", "        ", "        ", "        ", "        "],
+    "camera": [4, 4, 30],
+    "actors": {
+     "lien": {"look": "lien", "at": [-1, 9], "z": 40},
+     "trio": {"look": "happyday", "at": [13, 0], "z": 20}
+    },
+    "steps": [
+     {"move": "lien", "to": [3.2, 5], "z": 40, "time": 1.6},
+     {"say": "lien", "text": "The Godai refused to help. So I went alone to stop Tempura."},
+     {"move": "trio", "to": [6, 2.6], "z": 4, "time": 1.8},
+     {"say": "gaunt", "text": "Lost, little light? In this weather? We know a shortcut."},
+     {"say": "lien", "text": "Really? You two are so nice!"},
+     {"say": "grapple", "text": "Very nice. Mind your head."},
+     {"show": "cage", "look": "cage_full", "at": [3.2, 5], "z": 90},
+     {"hide": "lien"},
+     {"sfx": "gate"},
+     {"move": "cage", "to": [3.2, 5], "z": 30, "time": 0.25},
+     {"shake": 4},
+     {"flash": true},
+     {"wait": 0.5},
+     {"say": "lien", "text": "That... didn't go well."}
+    ]
+   },
+   {
+    "theme": "grass", "music": "grass",
+    "map": ["33....ww", "3.....ww", "......ww", "..===...", "===.====", "........", "2.......", "22......"],
+    "props": [["tree", 2, 1], ["palm", 4, 0], ["bush", 5, 6], ["tree", 7, 6], ["bush", 0, 5], ["palm", 1, 7]],
+    "camera": [4, 4, 48],
+    "actors": {
+     "hero": {"look": "hero", "at": [3, 4], "face": [1, 1]},
+     "anigi": {"look": "anigi", "at": [4, 3], "face": [1, 1]},
+     "trio": {"look": "happyday_loot", "at": [-6, 1], "z": 44}
+    },
+    "steps": [
+     {"wait": 0.6},
+     {"sfx": "blast"},
+     {"shake": 3},
+     {"face": "anigi", "to": [0, -1]},
+     {"say": "anigi", "text": "Did you hear something?"},
+     {"face": "hero", "to": [-1, 0]},
+     {"move": "trio", "to": [12, -3], "z": 44, "time": 3.4, "with": true},
+     {"wait": 1.4},
+     {"say": "lien", "text": "Heeelp! Somebody! Anybody!"},
+     {"face": "hero", "to": [1, 0]},
+     {"say": "hero", "text": "Sounds like trouble. And trouble means treasure."},
+     {"say": "anigi", "text": "Somebody is in that cage! After them!"},
+     {"move": "hero", "to": [7, 4], "time": 0.8, "with": true},
+     {"move": "anigi", "to": [7, 3], "time": 0.7}
+    ]
+   }
+  ],
+  "rescue": [
+   {
+    "theme": "grass", "music": "grass",
+    "map": ["44444433", "4......3", "4.......", "....==..", "=====...", "........", "........", "......22"],
+    "props": [["tree", 1, 2], ["bush", 6, 1], ["palm", 7, 5], ["bush", 2, 6], ["tree", 0, 6]],
+    "camera": [4, 4, 16],
+    "actors": {
+     "cage": {"look": "cage_full", "at": [4, 3]},
+     "trio": {"look": "happyday", "at": [5.6, 1.6], "z": 14},
+     "hero": {"look": "hero", "at": [0, 4], "face": [1, 0], "hidden": true},
+     "anigi": {"look": "anigi", "at": [0, 5], "face": [1, 0], "hidden": true}
+    },
+    "steps": [
+     {"say": "gaunt", "text": "One young Godai, hardly used. Tempura will pay a fortune!"},
+     {"show": "hero", "look": "hero", "at": [0, 4]},
+     {"show": "anigi", "look": "anigi", "at": [0, 5]},
+     {"move": "anigi", "to": [2, 5], "time": 1.0, "with": true},
+     {"move": "hero", "to": [2.4, 4], "time": 1.0},
+     {"say": "hero", "text": "Nice cage. It's mine now."},
+     {"say": "grapple", "text": "Er, Gaunt? He beat everyone on the way here."},
+     {"say": "gaunt", "text": "Then business hours are over. Happyday, up!"},
+     {"sfx": "wind"},
+     {"move": "trio", "to": [12, -4], "z": 110, "time": 1.8},
+     {"punch": "hero", "to": [1, -1]},
+     {"sfx": "break"},
+     {"shake": 3},
+     {"burst": "cage"},
+     {"show": "cage", "look": "cage_open", "at": [4, 3]},
+     {"show": "lien", "look": "lien", "at": [4, 3], "z": 14},
+     {"move": "lien", "to": [4, 3.4], "z": 34, "time": 0.7},
+     {"cheer": "anigi"},
+     {"say": "lien", "text": "You saved me! I'm Lien! I'm the Water Godai! I'm new at it."},
+     {"say": "anigi", "text": "Lien, why were they after you?"},
+     {"say": "lien", "text": "Lord Tempura wants all the water in Yaqar, and he needs me for that. His keep is past the mountains, and King Ribbit guards it."},
+     {"say": "hero", "text": "A keep. With a king. So, with treasure."},
+     {"move": "lien", "to": [2.6, 3.2], "z": 26, "time": 0.8},
+     {"say": "lien", "text": "I can help! Touch a form orb and I'll do the rest. It's called Angelcraft!"},
+     {"say": "anigi", "text": "Then come with us. We'll get you home."},
+     {"cheer": "hero"},
+     {"sfx": "powerup"},
+     {"burst": "lien"},
+     {"say": "lien", "text": "Best! Day! Ever!"}
+    ]
+   }
+  ]
+ }
+}

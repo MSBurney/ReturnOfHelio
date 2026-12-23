@@ -11,6 +11,7 @@ func tick(delta: float) -> void:
 	if _t >= float(prop("every", 3)):
 		_t = 0.0
 		var b := Boulder.new()
+		b.reveal = reveal
 		b.world_pos = world_pos + Vector3(0, 0, 4)
 		b.roll = Vector2(Tiles.DIRS[int(prop("face", 1))])
 		level.add_entity(b)

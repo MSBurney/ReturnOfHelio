@@ -10,6 +10,8 @@ const VIEW := Vector2(426, 240)
 const RESPAWN_DELAY := 1.0
 const TETHER_REST := 8.0
 const TETHER_MAX := 13.0
+const SLING_STRETCH := 10.0           ## both pulling this far apart winds the band up
+const SLING_CHARGE := 0.5             ## seconds
 
 var data: LevelData
 var room: RoomData
@@ -54,7 +56,10 @@ var _cam := Vector2.ZERO
 var _look := Vector2.ZERO
 var _busy := false
 var _dead_time := 0.0
-var _tether_tense := false
+var lien: Companion = null             ## follows player one once she has joined
+var _band: CoopBand
+var _floor_marks: HiddenFloor
+var _charge := 0.0                     ## 0..1, how far the band is wound up
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -66,6 +71,10 @@ func _ready() -> void:
 	world.add_child(effects)
 	pops = TextPops.new()
 	world.add_child(pops)
+	_band = CoopBand.new()
+	world.add_child(_band)
+	_floor_marks = HiddenFloor.new()
+	world.add_child(_floor_marks)
 	camera = Camera2D.new()
 	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	world.add_child(camera)
@@ -100,6 +109,11 @@ func begin(level: LevelData, at_room: String = "", at_cell: Vector2i = Vector2i(
 	set_checkpoint(p)
 	hud.show_banner(data.title, r.title)
 	if not GameState.custom and not playtest:
+		if GameState.has_lien():
+			lien = Companion.new()
+			lien.level = self
+			world.add_child(lien)
+			lien.jump_to(p)
 		var prize := GameState.take_stash()          # won in a battle on the world map
 		if Player.FORM_DATA.has(prize):
 			for q in players:
@@ -125,6 +139,8 @@ func _place_players(p: Vector3) -> void:
 					q = c
 					break
 		players[i].respawn_at(q)
+	if lien:
+		lien.jump_to(p)
 	_cam = _camera_goal()
 	_look = Vector2.ZERO
 	_move_camera(0.0, true)
@@ -234,10 +250,13 @@ func _physics_process(delta: float) -> void:
 	for p in players:
 		p.tick(delta)
 	_co_op(delta)
+	if lien:
+		lien.follow(players[0].world_pos, players[0].facing, delta, _nearest_orb())
 	_update_crumbles(delta)
 	effects.tick(delta)
 	pops.tick(delta)
 	_explore()
+	_floor_marks.update(self)
 	_move_camera(delta)
 	if _dead_time > 0.0:
 		_dead_time -= delta
@@ -329,6 +348,7 @@ func shoot(kind: String, from: Vector3, velocity: Vector2, owner_entity: Entity,
 	s.vel = Vector3(velocity.x, velocity.y, up)
 	s.shooter = owner_entity
 	s.by_player = owner_entity is Player
+	s.reveal = Sprites.Reveal.NONE if s.by_player else Sprites.Reveal.HAZARD
 	add_entity(s)
 
 func crumble(c: Vector2i) -> void:
@@ -364,6 +384,9 @@ func _update_crumbles(delta: float) -> void:
 func add_coin(n: int = 1) -> void:
 	coins += n
 	add_score(10 * n)
+	if not playtest and not GameState.custom and GameState.add_to_purse(n):
+		AudioManager.play_sfx("oneup")
+		pops.pop(players[0].world_pos + Vector3(0, 0, 26), "100 COINS: 1UP", Color("58d854"))
 
 func add_key() -> void:
 	keys += 1
@@ -374,6 +397,18 @@ func add_relic(i: int) -> void:
 
 func add_score(n: int) -> void:
 	score += n
+
+## A form orb that Lien would fly ahead to.
+func _nearest_orb() -> Entity:
+	var best: Entity = null
+	var best_d := Companion.CURIOUS
+	for e in _active:
+		if is_instance_valid(e) and e is FormOrb and not (e as FormOrb).used_up() and str(e.prop("form", "")) != players[0].form:
+			var d := e.world_pos.distance_to(players[0].world_pos)
+			if d < best_d:
+				best_d = d
+				best = e
+	return best
 
 ## Enemy defeats chain into bigger scores while you keep bouncing.
 func award(n: int, at: Vector3) -> void:
@@ -451,6 +486,8 @@ func finish(exit: String, at: Vector3) -> void:
 		p.hvel = Vector2.ZERO
 		p.cheer = not p.is_dead
 	effects.sparkle(at + Vector3(0, 0, 20), 24, 2.0)
+	if lien:
+		lien.cheer()
 	AudioManager.play_jingle("secret" if exit == "secret" else "clear", true)
 	await get_tree().create_timer(2.2, false).timeout
 	if not is_inside_tree():
@@ -481,28 +518,49 @@ func toggle_co_op() -> void:
 	hud.queue_redraw_all()
 
 func _co_op(delta: float) -> void:
-	if players.size() < 2 or players[0].is_dead or players[1].is_dead or _busy:
+	if players.size() < 2 or players[0].is_dead or players[1].is_dead or _busy or finished:
+		_charge = 0.0
+		_band.slack()
 		return
 	var a := players[0]
 	var b := players[1]
 	var to := Vector2(b.world_pos.x - a.world_pos.x, b.world_pos.y - a.world_pos.y)
 	var d := to.length()
-	if d < 0.01:
-		return
-	var dir := to / d
+	var dir := to / maxf(d, 0.01)
+	_wind_up(a, b, dir, d, delta)
+	_band.stretch(self, a, b, d, _charge)
 	if d > TETHER_REST and not a.cart and not b.cart:
 		var pull := dir * (d - TETHER_REST) * 5.0 * delta
 		a.slide(pull.x, pull.y)
 		b.slide(-pull.x, -pull.y)
-	if d > TETHER_MAX + 1.0:
-		_tether_tense = true
-	elif _tether_tense and d < TETHER_REST:
-		_tether_tense = false
 	if d > TETHER_MAX * 2.2:      # left far behind: rejoin the leader
 		var lead := a if a.position.distance_to(_cam) < b.position.distance_to(_cam) else b
 		var tail := b if lead == a else a
 		tail.respawn_at(lead._safe if lead._safe != Vector3.ZERO else lead.world_pos)
 		effects.puff(tail.world_pos, 8)
+
+## Slingshot: both run apart until the band is wound up, then whoever stops pulling is shot across.
+func _wind_up(a: Player, b: Player, dir: Vector2, d: float, delta: float) -> void:
+	if a.cart or b.cart:
+		_charge = 0.0
+		return
+	var pulls: Array[bool] = [_pulls(a, -dir), _pulls(b, dir)]
+	if d >= SLING_STRETCH and pulls[0] and pulls[1]:
+		var was := _charge
+		_charge = minf(_charge + delta / SLING_CHARGE, 1.0)
+		if was < 1.0 and _charge >= 1.0:
+			AudioManager.play_sfx("lock")
+		return
+	if _charge >= 1.0 and d > TETHER_REST and pulls[0] != pulls[1]:
+		_charge = 0.0
+		if pulls[1]:
+			a.sling(dir)
+		else:
+			b.sling(-dir)
+	_charge = maxf(_charge - delta * 4.0, 0.0)
+
+func _pulls(p: Player, away: Vector2) -> bool:
+	return IsoUtils.input_to_world_direction(p.input_vector()).normalized().dot(away) > 0.4 and p._hurt_time <= 0.0
 
 # ------------------------------------------------------------------ camera and exploration
 func view_rect() -> Rect2:
@@ -538,6 +596,9 @@ func _move_camera(delta: float, snap: bool = false) -> void:
 	camera.position = at.round()
 	camera.force_update_scroll()
 	terrain.set_camera(camera.position)
+	for i in 2:
+		var on: bool = i < players.size() and not players[i].is_dead
+		Sprites.material().set_shader_parameter("hero_a" if i == 0 else "hero_b", players[i].position if on else Vector2(-9999, -9999))
 
 var _explored_from: Dictionary = {}     ## player -> last cell, so nothing is redone while standing still
 

@@ -4,8 +4,10 @@ extends RefCounted
 ## The shared sprite sheet. Every sprite is stored with its own origin, so callers only give a point.
 ## Regenerate the sheet with tools/art/gen_sprites.py, or paint over assets/gfx/sprites.png directly.
 
-enum Fx { NONE = 0, FLASH = 2, FROZEN = 4, STAR = 6, SHADOW = 8, GREY = 10, MARK = 12 }   ## add HERO to show through walls
-const HERO := 1
+enum Fx { NONE = 0, FLASH = 2, FROZEN = 4, STAR = 6, SHADOW = 8, GREY = 10, MARK = 12, BEHIND = 14 }   ## BEHIND: only shows behind walls
+const HERO := 1                    ## add to an effect to show a blue silhouette through walls
+## Things worth knowing about shine through walls in the colour of their kind. Times 16, on top of the effect.
+enum Reveal { NONE, FOE, TREASURE, WAY, GIMMICK, HAZARD }
 
 static var _tex: Texture2D
 static var _map: Dictionary = {}
@@ -36,6 +38,12 @@ static func region(n: String) -> Rect2:
 	texture()
 	var m: Array = _map.get(n, [0, 0, 1, 1, 0, 0])
 	return Rect2(m[0], m[1], m[2], m[3])
+
+## Where a sprite lies around the point it is drawn at.
+static func area(n: String) -> Rect2:
+	texture()
+	var m: Array = _map.get(n, [0, 0, 1, 1, 0, 0])
+	return Rect2(m[4], m[5], m[2], m[3])
 
 static func draw(ci: CanvasItem, n: String, at: Vector2, color: Color = Color.WHITE, scale: Vector2 = Vector2.ONE) -> void:
 	texture()

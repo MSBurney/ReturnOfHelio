@@ -61,7 +61,7 @@ func think(delta: float) -> void:
 				_go(S.STALK)
 
 func hit(amount: int, dir: Vector2, kind: String, source: Entity = null) -> bool:
-	if guarding() and kind in ["punch", "dash", "fire", "ice", "homing"] and dir.normalized().dot(face) < -0.35:
+	if _frozen <= 0.0 and guarding() and kind in ["punch", "dash", "fire", "ice", "homing"] and dir.normalized().dot(face) < -0.35:
 		_block = 0.2
 		sfx("locked")
 		_knock = dir.normalized() * (16.0 if kind == "dash" else 6.0)

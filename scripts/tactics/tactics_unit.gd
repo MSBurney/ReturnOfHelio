@@ -72,7 +72,7 @@ func _process(delta: float) -> void:
 	if flash > 0.0:
 		fx = Sprites.Fx.FLASH
 	elif unit.frozen:
-		fx = Sprites.Fx.FROZEN
+		fx = Sprites.Fx.FROZEN if unit.trouble != "ASLEEP" else Sprites.Fx.GREY
 	elif unit.acted:
 		fx = Sprites.Fx.GREY
 	opacity = fade
@@ -82,7 +82,7 @@ func _draw() -> void:
 	if unit == null:
 		return
 	Sprites.draw(self, "shadow_m", Vector2.ZERO, Sprites.ctx(world_pos.z, depth(), Sprites.Fx.SHADOW))
-	var up := lift + (HOVER + sin(_t * 4.0) * 1.5 if model and unit.flies else 0.0)
+	var up := lift + (HOVER + sin(_t * 4.0) * 1.5 if (model or unit.side == TacticsBoard.FOE) and unit.flies else 0.0)
 	var at := Vector2(0, -up).round()
 	if hero:
 		hero.draw(self, anim, Puppet.facing(face), ctx(), 1.0, at, squash)

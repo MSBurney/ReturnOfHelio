@@ -8,7 +8,7 @@ extends RefCounted
 const HERO := 0
 const FOE := 1
 
-## Everyone who can take part. "look": [HeroPose name, form] for heroes, or an enemy from ObjectDB.
+## Everyone who can take part. "look": [HeroPose name, form], or an enemy from ObjectDB.
 ## The hero's name and look are replaced by whoever player one plays as.
 const CLASSES := {
 	"hero": {"name": "Helio", "hp": 16, "atk": 7, "def": 2, "move": 5, "range": [1, 1], "flies": true, "skill": "FLIES", "look": ["helio", "default"]},
@@ -23,7 +23,17 @@ const CLASSES := {
 	"hopper": {"name": "Hopper", "hp": 13, "atk": 6, "def": 1, "move": 4, "range": [1, 1], "element": "ice", "look": "hopper"},
 	"spikeback": {"name": "Spikeback", "hp": 13, "atk": 6, "def": 3, "move": 3, "range": [1, 1], "skill": "SPIKES", "look": "spikeback"},
 	"nibbler": {"name": "Nibbler", "hp": 10, "atk": 5, "def": 1, "move": 4, "range": [1, 1], "look": "nibbler"},
+	# --- angels
+	"guardian": {"name": "Guardian Angel", "hp": 14, "atk": 6, "def": 2, "move": 3, "range": [1, 1], "look": ["guardian", "default"]},
+	"archangel": {"name": "Archangel", "hp": 17, "atk": 7, "def": 2, "move": 4, "range": [1, 2], "element": "wind", "look": ["archangel", "default"]},
+	"cherub": {"name": "Cherub", "hp": 9, "atk": 5, "def": 0, "move": 5, "range": [2, 2], "flies": true, "skill": "HEAL", "look": ["cherub", "default"]},
+	# --- demons
+	"wrath_demon": {"name": "Wrath Demon", "hp": 14, "atk": 6, "def": 1, "move": 4, "range": [1, 1], "element": "fire", "skill": "RAGE", "look": ["wrath", "default"]},
+	"sloth_demon": {"name": "Sloth Demon", "hp": 18, "atk": 5, "def": 1, "move": 2, "range": [1, 1], "skill": "SLEEP", "look": ["sloth", "default"]},
 }
+const HEALS := 6                   ## what one HEAL gives back
+const RAGE := 3                    ## extra attack below half health
+const STOPS := {"FREEZE": "FROZEN", "SLEEP": "ASLEEP"}     ## skills that cost the target its next turn
 
 ## One character per cell in data/battles.json. cost 0 = only flying units can enter.
 const TERRAIN := {
@@ -68,9 +78,14 @@ class Unit:
 	var cell := Vector2i.ZERO
 	var acted := false
 	var frozen := false           ## loses its next turn and cannot strike back
-	var thawed := false           ## cannot be frozen again right away
+	var thawed := false           ## cannot be stopped again right away
+	var trouble := ""             ## what stopped it: FROZEN or ASLEEP
 	func alive() -> bool:
 		return hp > 0
+	func raging() -> bool:
+		return skill == "RAGE" and hp * 2 < max_hp
+	func power() -> int:
+		return atk + (RAGE if raging() else 0)
 
 var w := 0
 var h := 0
@@ -250,7 +265,7 @@ static func advantage(a: Unit, d: Unit) -> float:
 	return WEAK if BEATS[d.element] == a.element else 1.0
 
 func damage(a: Unit, d: Unit, d_cell: Vector2i) -> int:
-	return maxi(roundi(maxi(a.atk - d.def - cover(d, d_cell), 1) * advantage(a, d)), 1)
+	return maxi(roundi(maxi(a.power() - d.def - cover(d, d_cell), 1) * advantage(a, d)), 1)
 
 ## What will happen if a attacks d from a cell. Attacks always land.
 func forecast(a: Unit, from: Vector2i, d: Unit) -> Dictionary:
@@ -261,7 +276,7 @@ func forecast(a: Unit, from: Vector2i, d: Unit) -> Dictionary:
 		var full := d.skill == "SPIKES" and distance(from, d.cell) == 1
 		back = mini(ceili(damage(d, a, from) * (1.0 if full else 0.5)), a.hp)
 	return {"hit": hit, "kills": kills, "back": back, "dies": back >= a.hp, "edge": advantage(a, d),
-		"freezes": a.skill == "FREEZE" and not kills and back < a.hp and not d.thawed and not d.frozen}
+		"freezes": STOPS.has(a.skill) and not kills and back < a.hp and not d.thawed and not d.frozen}
 
 func attack(a: Unit, d: Unit) -> Dictionary:
 	var f := forecast(a, a.cell, d)
@@ -274,6 +289,7 @@ func attack(a: Unit, d: Unit) -> Dictionary:
 func settle(a: Unit, d: Unit, f: Dictionary) -> void:
 	if f["freezes"]:
 		d.frozen = true
+		d.trouble = STOPS[a.skill]
 	a.xp += XP_HIT + ((XP_DEFEAT * (2 if d.leader else 1)) if f["kills"] else 0)
 	if f["dies"]:
 		d.xp += XP_DEFEAT
@@ -292,6 +308,23 @@ func rally(u: Unit, friend: Unit) -> void:
 	friend.acted = false
 	u.acted = true
 	u.xp += XP_RALLY
+
+## Hurt allies a healer could reach from a cell.
+func heal_targets(u: Unit, from: Vector2i) -> Array[Unit]:
+	var out: Array[Unit] = []
+	if u.skill == "HEAL":
+		for o in side_units(u.side):
+			if o != u and o.hp < o.max_hp and in_reach(u, from, o.cell):
+				out.append(o)
+	return out
+
+## Returns how much health came back.
+func heal(u: Unit, friend: Unit) -> int:
+	var n := mini(HEALS, friend.max_hp - friend.hp)
+	friend.hp += n
+	u.acted = true
+	u.xp += XP_RALLY
+	return n
 
 # ------------------------------------------------------------------ turns
 ## Gets a side ready to move. Returns [unit, health gained] for everyone resting in a fort.
@@ -394,7 +427,7 @@ func advise(side: int) -> Dictionary:
 func snapshot() -> Dictionary:
 	var state: Array = []
 	for u in units:
-		state.append([u.hp, u.cell, u.acted, u.frozen, u.thawed, u.xp])
+		state.append([u.hp, u.cell, u.acted, u.frozen, u.thawed, u.xp, u.trouble])
 	return {"turn": turn, "units": state}
 
 func restore(s: Dictionary) -> void:
@@ -408,9 +441,10 @@ func restore(s: Dictionary) -> void:
 		u.frozen = x[3]
 		u.thawed = x[4]
 		u.xp = x[5]
+		u.trouble = x[6]
 
 # ------------------------------------------------------------------ the enemy's decisions
-## Best thing a unit can do now: {"to": cell, "target": Unit or null}
+## Best thing a unit can do now: {"to": cell, "target": Unit or null}. The target of a healer may be a friend.
 func plan(u: Unit) -> Dictionary:
 	var spots := destinations(u)
 	var best := {"to": u.cell, "target": null}
@@ -423,6 +457,14 @@ func plan(u: Unit) -> Dictionary:
 			if s > best_score:
 				best_score = s
 				best = {"to": c, "target": t}
+		for o in heal_targets(u, c):
+			var lost := o.max_hp - o.hp
+			if lost < 4:
+				continue                  # not worth a turn
+			var s: float = mini(lost, HEALS) * 1.4 + (4.0 if o.leader else 0.0) - spots[c][0] * 0.01
+			if s > best_score:
+				best_score = s
+				best = {"to": c, "target": o}
 	if best["target"] or u.holds:
 		return best
 	# Nobody in reach: walk toward whoever is closest on foot.

@@ -17,6 +17,8 @@ const MENU := {
 	"ui_cancel": [[KEY_ESCAPE, KEY_X, KEY_K, KEY_BACKSPACE], [JOY_BUTTON_B], []],
 	"pause": [[KEY_ESCAPE, KEY_P], [JOY_BUTTON_START], []],
 	"map": [[KEY_TAB, KEY_M], [JOY_BUTTON_BACK], []],
+	"unit_prev": [[KEY_Q, KEY_PAGEUP], [JOY_BUTTON_LEFT_SHOULDER], []],         # battles: previous and next party member
+	"unit_next": [[KEY_E, KEY_PAGEDOWN, KEY_TAB], [JOY_BUTTON_RIGHT_SHOULDER], []],
 	"coop_toggle": [[KEY_F2], [], []],
 }
 const GAME_ACTIONS: Array[String] = ["move_up", "move_down", "move_left", "move_right", "jump", "attack", "dash"]

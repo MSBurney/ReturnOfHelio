@@ -64,3 +64,4 @@ func _draw() -> void:
 	puppet.clear()
 	pose()
 	puppet.draw(self, Puppet.facing(face), ctx(), Vector2.ZERO, squash)
+	draw_ice()

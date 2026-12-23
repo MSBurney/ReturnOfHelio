@@ -47,6 +47,9 @@ const DASH_RECOVERY := 0.1
 const DASH_DAMAGE := 2
 const DASH_HIT_RADIUS := 1.3
 const DASH_WINDOW := 0.12
+const AIR_DASH := 0.6              ## share of the ground dash; one per jump, keeps its height
+const AIR_DASH_WINDOW := 0.06      ## jump + attack have to come this close together in the air
+const SLING_SPEED := 27.0          ## co-op slingshot, see Level._co_op
 const INVULN_TIME := 1.1
 # --- new surfaces
 const BELT_SPEED := 6.0
@@ -66,6 +69,7 @@ var is_dead := false
 var is_homing := false
 var is_dashing := false
 var can_double_jump := false
+var can_air_dash := true
 var target: Entity = null
 var hp := 3
 var max_hp := 3
@@ -83,6 +87,7 @@ var speed_time := 0.0            ## Dash Dust: faster
 var boost_time := 0.0
 var lift := 0.0                  ## upward push from fans this frame
 var spring_time := 0.0
+var sling_time := 0.0            ## shot off by the elastic band: rams enemies on the way
 
 var _coyote := 0.0
 var _jump_buffer := 0.0
@@ -104,7 +109,9 @@ var _charge_done := false
 var _dash_left := 0.0
 var _dash_t := 0.0
 var _dash_dir := Vector2.ZERO
+var _dash_length := 0.0
 var _dash_hits := {}
+var _slick := 0.0                ## how far a frozen enemy lifts us above the real ground
 var _squash_time := 0.0
 var _safe := Vector3.ZERO
 var _safe_clock := 0.0
@@ -178,9 +185,12 @@ func tick(delta: float) -> void:
 	elif is_homing:
 		_home(delta)
 	else:
+		var from := world_pos
 		_move(delta)
 		_jump()
 		_gravity(delta)
+		if sling_time > 0.0:
+			_ram(from, facing)
 	_ground(delta)
 	if not is_homing:
 		_stomp()
@@ -199,7 +209,7 @@ func _finish(delta: float) -> void:
 		_squash_time -= delta
 		if _squash_time <= 0.0:
 			squash = Vector2.ONE
-	if star_time > 0.0 or speed_time > 0.0 or boost_time > 0.0 or is_dashing or is_homing:
+	if star_time > 0.0 or speed_time > 0.0 or boost_time > 0.0 or sling_time > 0.0 or is_dashing or is_homing:
 		_trail -= delta
 		if _trail <= 0.0:
 			_trail = 0.04
@@ -274,6 +284,7 @@ func _timers(delta: float) -> void:
 	speed_time = maxf(speed_time - delta, 0.0)
 	boost_time = maxf(boost_time - delta, 0.0)
 	spring_time = maxf(spring_time - delta, 0.0)
+	sling_time = maxf(sling_time - delta, 0.0)
 	_spike_clock = maxf(_spike_clock - delta, 0.0)
 	if _combo_time > 0.0:
 		_combo_time -= delta
@@ -348,6 +359,8 @@ func _jump() -> void:
 	if on_ground or _coyote > 0.0:
 		_jump_buffer = 0.0
 		vel.z = JUMP_VELOCITY * _data("jump") * (0.9 if in_water and form != "phocid" else 1.0)
+		if _slick > 0.0:           # ice is slippery: no higher from a frozen enemy than from the ground
+			vel.z = sqrt(maxf(vel.z * vel.z - 2.0 * GRAVITY * _data("gravity") * _slick, 1600.0))
 		_leave_ground()
 		state = State.JUMP
 		can_double_jump = true
@@ -390,7 +403,20 @@ func launch(up: float, push: Vector2 = Vector2.ZERO) -> void:
 	_leave_ground()
 	state = State.JUMP
 	can_double_jump = true
+	can_air_dash = true
 	_squash(Vector2(0.7, 1.3), 0.14)
+
+## The elastic band lets go: a low, fast flight past the partner.
+func sling(dir: Vector2) -> void:
+	launch(80.0, dir * SLING_SPEED)
+	spring_time = 0.3
+	sling_time = 0.55
+	can_air_dash = false              # together they would cross gaps that are meant to be locks
+	_dash_hits.clear()
+	AudioManager.play_sfx("spring")
+	AudioManager.play_sfx("dash")
+	level.effects.puff(world_pos, 8, 4.0)
+	level.effects.sparkle(world_pos + Vector3(0, 0, 8), 6, 1.0)
 
 func boost(dir: Vector2) -> void:
 	hvel = dir * BOOST_SPEED
@@ -476,6 +502,7 @@ func _end_homing(landed: bool) -> void:
 		_homing_invuln = 0.5
 		vel.z = HOMING_BOUNCE
 		can_double_jump = true
+		can_air_dash = true
 		_impact(1.0)
 
 func _stomp() -> void:
@@ -494,6 +521,7 @@ func _stomp() -> void:
 			e.hit(1 + int(_data("attack")), facing, "stomp", self)
 			vel.z = STOMP_BOUNCE
 			can_double_jump = true
+			can_air_dash = true
 			_homing_invuln = maxf(_homing_invuln, 0.25)
 			state = State.JUMP
 			AudioManager.play_sfx("stomp")
@@ -508,9 +536,10 @@ func _impact(strength: float) -> void:
 
 # ------------------------------------------------------------------ dash
 func _try_dash() -> void:
-	if is_dashing or is_homing or not on_ground or in_water or _hurt_time > 0.0:
+	if is_dashing or is_homing or in_water or _hurt_time > 0.0 or not (on_ground or can_air_dash):
 		return
-	if not _pressed("dash") and (_dash_jump <= 0.0 or _dash_attack <= 0.0):
+	var late := 0.0 if on_ground else DASH_WINDOW - AIR_DASH_WINDOW      # so that a punch in the air stays a punch
+	if not _pressed("dash") and (_dash_jump <= late or _dash_attack <= late):
 		return
 	var dir := IsoUtils.input_to_world_direction(input_vector())
 	if dir.length_squared() > 0.0:
@@ -518,7 +547,14 @@ func _try_dash() -> void:
 	is_dashing = true
 	_dash_dir = facing
 	_dash_t = 0.0
-	_dash_left = DASH_DISTANCE * _data("dash") * (1.4 if speed_time > 0.0 else 1.0)
+	_dash_length = DASH_DISTANCE * _data("dash") * (1.4 if speed_time > 0.0 else 1.0)
+	if not on_ground:
+		can_air_dash = false
+		_dash_length *= AIR_DASH
+		vel.z = 0.0
+		level.effects.burst(world_pos + Vector3(0, 0, 6), "chip_4", 5)
+		_squash(Vector2(1.25, 0.8), 0.12)
+	_dash_left = _dash_length
 	_dash_hits.clear()
 	_dash_jump = 0.0
 	_dash_attack = 0.0
@@ -528,15 +564,15 @@ func _try_dash() -> void:
 	AudioManager.play_sfx("dash")
 
 func _dash(delta: float) -> void:
-	if _pressed("jump"):       # leap out of a dash and keep the speed
+	if _dash_t > 0.0 and _pressed("jump"):       # leap out of a dash and keep the speed
+		var ground := on_ground or _coyote > 0.0
 		_end_dash()
-		hvel = _dash_dir * 19.0
+		hvel = _dash_dir * 19.0 if ground else _dash_dir * speed() / 8.0
 		_jump()
 		return
 	_dash_t += delta
-	var total := DASH_DISTANCE * _data("dash") * (1.4 if speed_time > 0.0 else 1.0)
 	var profile := maxf(sin(clampf(_dash_t / DASH_TIME, 0.0, 1.0) * PI), 0.12)
-	var step := minf(total / DASH_TIME * profile * (PI / 2.0) * delta, _dash_left)
+	var step := minf(_dash_length / DASH_TIME * profile * (PI / 2.0) * delta, _dash_left)
 	var from := world_pos
 	while step > 0.0:
 		var s := minf(step, 0.4)
@@ -548,17 +584,21 @@ func _dash(delta: float) -> void:
 		step -= s
 		_dash_left -= s
 	world_pos.z += vel.z * delta
-	for e in level.active_entities():
-		if e == self or _dash_hits.has(e) or absf(e.world_pos.z - world_pos.z) > 18.0:
-			continue
-		var seg := Geometry2D.get_closest_point_to_segment(Vector2(e.world_pos.x, e.world_pos.y), Vector2(from.x, from.y), Vector2(world_pos.x, world_pos.y) + _dash_dir * 0.8)
-		if seg.distance_to(Vector2(e.world_pos.x, e.world_pos.y)) <= DASH_HIT_RADIUS + (0.6 if e.is_box else 0.0):
-			_dash_hits[e] = true
-			if e.hit(DASH_DAMAGE + int(_data("attack")), _dash_dir, "dash", self):
-				_impact(1.1)
+	_ram(from, _dash_dir)
 	if _dash_t >= DASH_TIME or _dash_left <= 0.0:
 		_end_dash()
 		hvel = _dash_dir * speed() / 8.5
+
+## Hits everything on the way from one point to where we are now, each only once.
+func _ram(from: Vector3, dir: Vector2) -> void:
+	for e in level.active_entities():
+		if e == self or _dash_hits.has(e) or absf(e.world_pos.z - world_pos.z) > 18.0:
+			continue
+		var seg := Geometry2D.get_closest_point_to_segment(Vector2(e.world_pos.x, e.world_pos.y), Vector2(from.x, from.y), Vector2(world_pos.x, world_pos.y) + dir * 0.8)
+		if seg.distance_to(Vector2(e.world_pos.x, e.world_pos.y)) <= DASH_HIT_RADIUS + (0.6 if e.is_box else 0.0):
+			_dash_hits[e] = true
+			if e.hit(DASH_DAMAGE + int(_data("attack")), dir, "dash", self):
+				_impact(1.1)
 
 func _end_dash() -> void:
 	is_dashing = false
@@ -663,7 +703,9 @@ func _ground(delta: float) -> void:
 		world_pos.z = floor_z
 		vel.z = 0.0
 		on_ground = true
-		_from_z = floor_z
+		_slick = (box as Enemy).raised() if box is Enemy else 0.0
+		_from_z = floor_z - _slick
+		can_air_dash = true
 		ride = box
 		_coyote = COYOTE
 		if not was:
@@ -678,8 +720,11 @@ func _ground(delta: float) -> void:
 		else:
 			_surface(delta)
 	else:
-		if on_ground and vel.z <= 0.0 and not is_dashing:
-			can_double_jump = true      # walked off an edge: still allow one air jump
+		if on_ground and vel.z <= 0.0:
+			if is_dashing:
+				can_air_dash = false
+			else:
+				can_double_jump = true      # walked off an edge: still allow one air jump
 		on_ground = false
 		in_water = false
 		ride = null
@@ -761,11 +806,14 @@ func respawn_at(p: Vector3) -> void:
 	in_water = false
 	sink = 0.0
 	boost_time = 0.0
+	sling_time = 0.0
 	hvel = Vector2.ZERO
 	vel = Vector3.ZERO
 	world_pos = p
 	_safe = p
 	_from_z = p.z
+	_slick = 0.0
+	can_air_dash = true
 	on_ground = true
 	state = State.IDLE
 	_hurt_time = 0.0
@@ -773,7 +821,7 @@ func respawn_at(p: Vector3) -> void:
 
 # ------------------------------------------------------------------ damage
 func vulnerable() -> bool:
-	return not (is_dead or _invuln > 0.0 or star_time > 0.0 or is_dashing or is_homing or _homing_invuln > 0.0 or control_locked)
+	return not (is_dead or _invuln > 0.0 or star_time > 0.0 or is_dashing or is_homing or sling_time > 0.0 or _homing_invuln > 0.0 or control_locked)
 
 ## Contact with enemies and hazards. Metalsaur armour shrugs off everything except crushing.
 func hurt_by(amount: int, dir: Vector2, kind: String = "contact") -> void:

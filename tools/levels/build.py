@@ -66,7 +66,7 @@ def copperline():
 
     f=Room('flooded','Flooded Cut',34,28)
     f.fill(1,16,2,8,4).fill(3,16,6,8,1).fill(9,8,16,16,1,WATER).fill(13,18,3,3,1).fill(18,14,3,3,2).fill(13,10,3,3,1).fill(25,8,6,11,2).fill(25,6,6,2,5).fill(12,6,3,2,5)
-    f.put('door',3,19,pair=2,face=E); f.put('sign',6,17,text="THE PUMPS BROKE YEARS AGO. HOP ACROSS OR HOLD YOUR BREATH."); f.put('hopper',14,19); f.coins(10,19,12,19,2); f.coins(16,17,17,16,2); f.ring(19,15)
+    f.put('door',3,19,pair=2,face=E); f.put('sign',6,17,text="THE PUMPS BROKE YEARS AGO. HOP ACROSS OR HOLD YOUR BREATH. DASH IN THE AIR TO GET FURTHER!"); f.put('hopper',14,19); f.coins(10,19,12,19,2); f.coins(16,17,17,16,2); f.ring(19,15)
     f.put('fan',14,11,power=5); f.put('relic',13,6,index=1); f.put('spitter',29,16); f.put('hopper',27,14); f.put('key',28,9); f.ring(28,9); f.put('buzzfly',21,11); f.many('crystal',(25,8),(30,8),(30,18)); f.put('heart',3,22)
 
     l=Room('line','The Long Rail',66,42)
@@ -107,7 +107,7 @@ def frostbell():
 
     g=Room('grotto','Echo Grotto',44,34)
     g.fill(1,21,2,9,5).fill(3,22,8,8,1).fill(11,6,22,24,1,WATER).fill(20,8,5,5,1).fill(26,18,4,4,2).fill(16,23,4,3,1).fill(33,5,8,7,2).fill(33,3,8,2,5).fill(19,6,7,2,4)
-    g.put('door',3,26,pair=2,face=E); g.put('form',8,24,form='phocid'); g.put('sign',6,23,text="PHOCID SWIMS AS LONG AS IT LIKES. ATTACK TO FREEZE ENEMIES."); g.coins(12,25,15,25,3); g.put('hopper',17,24); g.coins(21,22,25,20,3); g.put('spitter',28,19); g.put('nibbler',27,21)
+    g.put('door',3,26,pair=2,face=E); g.put('form',8,24,form='phocid'); g.put('sign',6,23,text="PHOCID SWIMS AS LONG AS IT LIKES. ATTACK TO FREEZE ENEMIES, THEN PUSH THEM OR STAND ON THEM."); g.coins(12,25,15,25,3); g.put('hopper',17,24); g.coins(21,22,25,20,3); g.put('spitter',28,19); g.put('nibbler',27,21)
     g.coins(22,14,22,18,3); g.put('key',21,9); g.put('form',23,11,form='phocid'); g.put('buzzfly',17,14); g.put('buzzfly',28,12); g.coins(27,9,32,9,4); g.put('relic',37,7,index=2); g.put('form',34,10,form='phocid'); g.put('hopper',38,9); g.many('crystal',(40,5),(33,5),(20,8),(3,22),(3,29)); g.put('heart',29,18)
 
     t=Room('belfry','Frostbell Tower',42,46)

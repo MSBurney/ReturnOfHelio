@@ -23,6 +23,9 @@ func tick(delta: float) -> void:
 				break
 	sync()
 
+func used_up() -> bool:
+	return _gone > 0.0
+
 func _take(p: Player) -> void:
 	var f := str(prop("form", "serpent"))
 	if f == "time":
@@ -35,12 +38,14 @@ func _take(p: Player) -> void:
 	GameState.request_hit_stop(0.12, 0.05)
 	level.pops.pop(world_pos + Vector3(0, 0, 24), str(Player.FORM_DATA[f]["name"] if f != "default" else GameState.HEROES[p.pose.who]).to_upper() + "!", Color("a4e4fc"))
 	level.hud.hint(FORM_HINTS[f])
+	if level.lien and p.player_id == 1:
+		level.lien.cheer()
 
 const FORM_HINTS := {
 	"default": "BACK TO NORMAL",
 	"serpent": "SERPENT: JUMP HIGHER. HOLD JUMP TO GLIDE.",
 	"bush": "BURNING BUSH: ATTACK THROWS FIRE. BURNS BRAMBLE, MELTS ICE.",
-	"phocid": "PHOCID: SWIM FREELY, NEVER SLIP. ATTACK FREEZES ENEMIES.",
+	"phocid": "PHOCID: SWIM FREELY, NEVER SLIP. ATTACK FREEZES ENEMIES: PUSH THEM, STAND ON THEM.",
 	"metal": "METALSAUR: SPIKE-PROOF. DASH SMASHES CRACKED ROCK. SINKS!",
 }
 

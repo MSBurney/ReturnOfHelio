@@ -10,14 +10,18 @@ const GROUND := 2                 ## height of the battlefield in blocks
 const FIRST_REPEAT := 0.28
 const REPEAT := 0.09
 const ELEMENT_COLORS := {"fire": Color("f87858"), "ice": Color("3cbcfc"), "wind": Color("58d854")}
+const SKILLS := {                 ## shown while pointing at a unit
+	"FLIES": "FLIES: CROSSES ANYTHING, GETS NO COVER", "RALLY": "RALLY: LETS A FRIEND ACT AGAIN", "FREEZE": "FREEZE: THE TARGET MISSES A TURN",
+	"SPIKES": "SPIKES: HITS BACK HARD. STRIKE FROM AFAR", "HEAL": "HEAL: MENDS ITS FRIENDS. STOP IT FIRST",
+	"RAGE": "RAGE: HITS HARDER WHEN BADLY HURT", "SLEEP": "SLEEP: WHOEVER IT HITS MISSES A TURN",
+}
 const PRIZES := {"serpent": "Serpent", "bush": "Burning Bush", "phocid": "Phocid", "metal": "Metalsaur"}
 const HELP := [
 	["GOAL", 1], ["DO NOT LOSE YOUR LEADER ★, ANIGI.", 1], ["", 0],
-	["MOVE EACH UNIT ONCE PER TURN, THEN ATTACK.", 0], ["SURVIVORS IN REACH HIT BACK AT HALF STRENGTH.", 0], ["", 0],
-	["NOT SURE? PRESS ATTACK FOR A HINT, OR TO UNDO.", 1],
+	["MOVE EACH UNIT ONCE PER TURN, THEN ATTACK.", 0], ["LB / RB, OR Q / E: SWAP TO ANOTHER UNIT.", 1], ["SURVIVORS IN REACH HIT BACK AT HALF STRENGTH.", 0], ["", 0],
+	["NOT SURE? PRESS ATTACK FOR A HINT, OR TO UNDO.", 1], ["", 0],
 	["FIRE BEATS ICE, ICE BEATS WIND,", 2], ["WIND BEATS FIRE.", 2], ["", 0],
-	["FORESTS AND FORTS PROTECT. FORTS HEAL.", 0], ["FLIES: CROSSES ANYTHING, GETS NO COVER.", 0], ["RALLY: LETS A FRIEND ACT AGAIN.", 0], ["FREEZE: THE TARGET MISSES A TURN.", 0],
-	["SPIKES: HITS BACK HARD. STRIKE FROM AFAR.", 0],
+	["FORESTS AND FORTS PROTECT. FORTS HEAL.", 0], ["FLIES: CROSSES ANYTHING, GETS NO COVER.", 0], ["POINT AT A UNIT TO SEE WHAT ITS SKILL DOES.", 0],
 ]
 
 var board: TacticsBoard
@@ -167,7 +171,10 @@ func _phase(side: int) -> void:
 		if p["target"]:
 			cursor = (p["target"] as TacticsBoard.Unit).cell
 			await _wait(0.25)
-			await _fight(u, p["target"])
+			if (p["target"] as TacticsBoard.Unit).side == side:
+				await _mend(u, p["target"])
+			else:
+				await _fight(u, p["target"])
 			if board.winner() >= 0:
 				_finish()
 				return
@@ -231,19 +238,38 @@ func _fight(a: TacticsBoard.Unit, d: TacticsBoard.Unit) -> void:
 	va.look_at_cell(d.cell)
 	vd.look_at_cell(a.cell)
 	var f := board.forecast(a, a.cell, d)
+	var raging := [a, d].filter(func(u: TacticsBoard.Unit) -> bool: return u.raging())
 	await _strike(va, vd, f["hit"], f["edge"])
 	if f["back"] > 0:
 		await _wait(0.2)
 		await _strike(vd, va, f["back"], 1.0)
 	board.settle(a, d, f)
 	if f["freezes"]:
-		AudioManager.play_sfx("freeze")
-		_effects.chips(vd.world_pos + Vector3(0, 0, 10), "chip_4", 10)
-		_pops.pop(vd.world_pos + Vector3(0, 0, 18), "FROZEN!", ELEMENT_COLORS["ice"])
+		var ice: bool = d.trouble == "FROZEN"
+		AudioManager.play_sfx("freeze" if ice else "powerdown")
+		_effects.chips(vd.world_pos + Vector3(0, 0, 10), "chip_4" if ice else "zzz", 10 if ice else 4)
+		_pops.pop(vd.world_pos + Vector3(0, 0, 18), d.trouble + "!", ELEMENT_COLORS["ice"])
 		await _wait(0.4)
+	for u: TacticsBoard.Unit in [d, a]:
+		if u.alive() and u.raging() and not raging.has(u):
+			AudioManager.play_sfx("alert")
+			_pops.pop((_views[u] as TacticsUnit).world_pos + Vector3(0, 0, 18), "RAGE!", UI.PINK)
+			await _wait(0.4)
 	for v: TacticsUnit in [vd, va]:
 		if not v.unit.alive():
 			await _fall(v)
+	await _wait(0.15)
+
+func _mend(a: TacticsBoard.Unit, d: TacticsBoard.Unit) -> void:
+	var va: TacticsUnit = _views[a]
+	var vd: TacticsUnit = _views[d]
+	va.look_at_cell(d.cell)
+	va.strike_pose(true)
+	AudioManager.play_sfx("heart")
+	_effects.sparkle(vd.world_pos + Vector3(0, 0, 10), 10)
+	_pops.pop(vd.world_pos + Vector3(0, 0, 18), "+%d" % board.heal(a, d), UI.GREEN)
+	await _wait(0.45)
+	va.strike_pose(false)
 	await _wait(0.15)
 
 func _strike(a: TacticsUnit, d: TacticsUnit, amount: int, edge: float) -> void:
@@ -252,8 +278,8 @@ func _strike(a: TacticsUnit, d: TacticsUnit, amount: int, edge: float) -> void:
 	await _wait(0.12)
 	a.strike_pose(true)
 	if TacticsBoard.distance(a.unit.cell, d.unit.cell) > 1:
-		AudioManager.play_sfx("fire" if a.unit.element == "fire" and a.hero else "shoot")
-		var shot: Array = ["spit"] if a.model else ["fireball_0", "fireball_1", "fireball_0", "fireball_1"]
+		AudioManager.play_sfx("fire" if a.unit.element == "fire" and a.hero else ("shoot" if a.unit.side == TacticsBoard.FOE else "fire"))
+		var shot: Array = ["spit"] if a.model else (["spark_0", "spark_1"] if a.unit.side == TacticsBoard.FOE else ["fireball_0", "fireball_1", "fireball_0", "fireball_1"])
 		_effects.spawn(a.world_pos + Vector3(0, 0, 9), Vector3(to.x, to.y, 0) / 0.26, shot, 0.26)
 		await _wait(0.26)
 	else:
@@ -277,7 +303,7 @@ func _strike(a: TacticsUnit, d: TacticsUnit, amount: int, edge: float) -> void:
 
 func _fall(v: TacticsUnit) -> void:
 	AudioManager.play_sfx("enemy_die")
-	_effects.burst(v.world_pos + Vector3(0, 0, 8), "chip_1" if v.model else "chip_2", 10)
+	_effects.burst(v.world_pos + Vector3(0, 0, 8), "chip_1" if v.unit.side == TacticsBoard.FOE else "chip_2", 10)
 	_effects.puff(v.world_pos, 6, 4.0)
 	v.visible = false
 	await _wait(0.35)
@@ -392,6 +418,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var click: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
 	var back: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT
+	var swap := int(event.is_action_pressed("unit_next")) - int(event.is_action_pressed("unit_prev"))
+	if swap != 0 and not _help and _report.is_empty():
+		get_viewport().set_input_as_handled()
+		_swap(swap)
+		return
 	if _help:
 		if click or back or event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel"):
 			get_viewport().set_input_as_handled()
@@ -497,6 +528,28 @@ func _pick(u: TacticsBoard.Unit) -> void:
 	_dangers = board.danger(u)
 	state = S.MOVE
 	_refresh()
+
+## Shoulder buttons: on to the next party member who can still act, whatever was being planned.
+## While aiming they go through the targets instead.
+func _swap(way: int) -> void:
+	if state == S.TARGET or state == S.RALLY:
+		_choose_target(_aim + way)
+		return
+	if state != S.BROWSE and state != S.MOVE and not (state == S.MENU and picked):
+		return
+	var ready := board.side_units(TacticsBoard.HERO).filter(func(u: TacticsBoard.Unit) -> bool: return not u.acted)
+	var now := picked if picked else board.unit_at(cursor)
+	var i := ready.find(now)
+	if ready.is_empty() or (ready.size() == 1 and i == 0 and picked):
+		AudioManager.play_sfx("ui_error")
+		return
+	if state == S.MENU:                    # moved but not decided yet: step back first
+		_take_back()
+	_hint = {}
+	var next: TacticsBoard.Unit = ready[posmod(i + way, ready.size()) if i >= 0 else (0 if way > 0 else ready.size() - 1)]
+	cursor = next.cell
+	AudioManager.play_sfx("ui_move")
+	_pick(next)
 
 func _choose_target(i: int) -> void:
 	_aim = posmod(i, _targets.size())
@@ -713,6 +766,8 @@ func _draw_bars() -> void:
 		if u.element != "":
 			_bars.draw_rect(Rect2(p + Vector2(-6, -1), Vector2(6, 6)), Color.BLACK)
 			_bars.draw_rect(Rect2(p + Vector2(-5, 0), Vector2(4, 4)), ELEMENT_COLORS[u.element])
+		if u.frozen and u.trouble == "ASLEEP":
+			Sprites.draw(_bars, "zzz", v.position + Vector2(9, -26 - roundi(sin(_t * 3.0) * 2.0)))
 		if u.leader:
 			UI.text(_bars, "★", v.position + Vector2(-4, -39 - (4 if int(_t * 2.0) % 2 == 0 else 3)), UI.GOLD)
 
@@ -783,8 +838,8 @@ func _draw_unit(f: CanvasItem, u: TacticsBoard.Unit, r: Rect2) -> void:
 	if u.element != "":
 		UI.right(f, u.element.to_upper(), Vector2(r.end.x - 9, p.y), ELEMENT_COLORS[u.element])
 	UI.text(f, "HP %d/%d" % [u.hp, u.max_hp], p + Vector2(0, 11), UI.WHITE)
-	UI.right(f, "FROZEN" if u.frozen else u.skill, Vector2(r.end.x - 9, p.y + 11), UI.SKY)
-	UI.text(f, "ATK %d" % u.atk, p + Vector2(0, 22), UI.WHITE)
+	UI.right(f, u.trouble if u.frozen else ("RAGING" if u.raging() else u.skill), Vector2(r.end.x - 9, p.y + 11), UI.SKY)
+	UI.text(f, "ATK %d" % u.power(), p + Vector2(0, 22), UI.PINK if u.raging() else UI.WHITE)
 	UI.center(f, "LV %d" % u.level, Vector2(r.get_center().x, p.y + 22), UI.GREEN)
 	UI.right(f, "DEF %d" % u.def, Vector2(r.end.x - 9, p.y + 22), UI.WHITE)
 	UI.text(f, "MOVE %d" % u.move, p + Vector2(0, 33), UI.WHITE)
@@ -796,16 +851,20 @@ func _prompt() -> String:
 		S.BROWSE:
 			var u := board.unit_at(cursor)
 			if u and u.side == TacticsBoard.FOE:
-				return "FROZEN: IT MISSES ITS NEXT TURN" if u.frozen else "ORANGE: WHERE IT CAN GO. RED: WHAT IT CAN HIT"
+				if u.frozen:
+					return u.trouble + ": IT MISSES ITS NEXT TURN"
+				if SKILLS.has(u.skill) and int(_t / 3.0) % 2 == 0:
+					return SKILLS[u.skill]
+				return "ORANGE: WHERE IT CAN GO. RED: WHAT IT CAN HIT"
 			var left := board.side_units(TacticsBoard.HERO).filter(func(x: TacticsBoard.Unit) -> bool: return not x.acted).size()
-			return "PICK A UNIT, %d LEFT. ATTACK BUTTON: HINT, UNDO" % left
+			return "%d LEFT TO MOVE. LB/RB OR Q/E: SWAP. ATTACK: HINT" % left
 		S.MOVE:
 			if not _hint.is_empty():
 				var t: TacticsBoard.Unit = _hint["target"]
 				if _hint["to"] == picked.cell:
 					return "HINT: STAY HERE" + (", ATTACK THE " + t.name.to_upper() if t else " AND WAIT")
 				return "HINT: GO TO YELLOW, " + ("ATTACK THE " + t.name.to_upper() if t else "THEN WAIT")
-			return "BLUE IS SAFE. PURPLE CAN BE ATTACKED"
+			return "BLUE IS SAFE. PURPLE CAN BE ATTACKED" if int(_t / 4.0) % 2 == 0 or not SKILLS.has(picked.skill) else SKILLS[picked.skill]
 		S.TARGET:
 			return "CHOOSE WHO TO ATTACK"
 		S.RALLY:
@@ -841,5 +900,5 @@ func _draw_forecast(f: CanvasItem, r: Rect2) -> void:
 	if x["kills"]:
 		UI.right(f, "DEFEAT!", Vector2(r.end.x - 9, p.y + 22), UI.GREEN)
 	elif x["freezes"]:
-		UI.right(f, "FREEZE", Vector2(r.end.x - 9, p.y + 22), ELEMENT_COLORS["ice"])
+		UI.right(f, picked.skill, Vector2(r.end.x - 9, p.y + 22), ELEMENT_COLORS["ice"])
 	UI.text(f, "HITS BACK FOR %d" % x["back"] if x["back"] > 0 else "NO HIT BACK", p + Vector2(0, 33), UI.PINK if x["back"] > 0 else UI.GREEN)

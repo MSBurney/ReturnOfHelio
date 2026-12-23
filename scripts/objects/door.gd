@@ -14,6 +14,8 @@ func face() -> int:
 	return int(prop("face", 2))
 
 func spawned() -> void:
+	if bool(prop("secret", false)):
+		reveal = Sprites.Reveal.NONE      # a secret stays one
 	_locked = bool(prop("locked", false)) and not bool(level.memory.get("pair|%d" % int(prop("pair", 1)), false))
 
 func tick(delta: float) -> void:

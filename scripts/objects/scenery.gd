@@ -19,7 +19,9 @@ func setup(o: Dictionary) -> void:
 		box_half = Vector2(s[1], s[1])
 		box_height = 60.0 if type != "rock" and type != "mushroom" else 13.0
 
-func tick(_delta: float) -> void:
+func tick(delta: float) -> void:
+	if box_height > 20.0 or type == "bush":
+		make_way(Sprites.area(SHAPES[type][0]), delta)
 	if type == "torch":
 		sync()
 

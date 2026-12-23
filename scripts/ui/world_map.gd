@@ -14,6 +14,7 @@ var _room: RoomData
 var _terrain: Terrain
 var _camera: Camera2D
 var _hero: Walker
+var _lien: Companion = null
 var _front: Overlay
 var _menu: Control
 var _edges: Array[Dictionary] = []     ## {"a", "b", "cells"}
@@ -41,35 +42,54 @@ class Walker extends Entity:
 ## An enemy pacing up and down an open path. Touching it starts a battle.
 class Patrol extends Entity:
 	var info: Dictionary
-	var view: Enemy
+	var view: Enemy = null              ## one of these two, see show_as()
+	var person: HeroPose = null
+	var face := Vector2(1, 0)
 	var cells: Array = []
 	var at := 0.0                       ## position along the path, in cells
 	var way := 1.0
 	var angry := false
 	func _draw() -> void:
 		Sprites.draw(self, "shadow_m", Vector2.ZERO, Sprites.ctx(world_pos.z, depth(), Sprites.Fx.SHADOW))
-		view.puppet.clear()
-		view.pose()
-		view.puppet.draw(self, Puppet.facing(view.face), ctx(), Vector2.ZERO)
+		if person:
+			person.draw(self, "idle" if angry else "walk", Puppet.facing(face), ctx(), 0.7)
+		else:
+			view.puppet.clear()
+			view.pose()
+			view.puppet.draw(self, Puppet.facing(face), ctx(), Vector2.ZERO)
 		if angry:
 			spr("alert", Vector2(0, -34))
 	func _notification(what: int) -> void:
 		if what == NOTIFICATION_PREDELETE and is_instance_valid(view):
 			view.free()
+	## look: an enemy of the platform levels, or [HeroPose name, form]
+	func show_as(look: Variant) -> void:
+		reveal = Sprites.Reveal.FOE
+		if look is Array:
+			person = HeroPose.new()
+			person.who = look[0]
+			person.form = look[1]
+		else:
+			view = ObjectDB.create(str(look)) as Enemy
+			view.setup({})
 	func march(delta: float) -> void:
 		at += way * delta * PATROL_SPEED / Tiles.CELL
 		if at <= 0.0 or at >= cells.size() - 1:
 			at = clampf(at, 0.0, cells.size() - 1.0)
 			way = -way
-		view.clock += delta
-		view.stride += delta * 8.0
+		if person:
+			person.time += delta
+			person.stride += delta * 11.0
+		else:
+			view.clock += delta
+			view.stride += delta * 8.0
 		var i := mini(int(at), cells.size() - 2)
 		var a := Tiles.cell_center(cells[i][0], cells[i][1])
 		var b := Tiles.cell_center(cells[i + 1][0], cells[i + 1][1])
 		var p := a.lerp(b, at - i)
 		world_pos.x = p.x
 		world_pos.y = p.y
-		view.face = Vector2(b.x - a.x, b.y - a.y) * way
+		face = Vector2(b.x - a.x, b.y - a.y) * way
 
 class Stop extends Entity:
 	var id := ""
@@ -112,6 +132,10 @@ func _ready() -> void:
 	_hero.pose.who = GameState.hero
 	var at: Array = GameState.entry(GameState.map_at).get("node", [0, 0])
 	_put(_hero, Tiles.cell_center(at[0], at[1]))
+	if GameState.has_lien():
+		_lien = Companion.new()
+		add_child(_lien)
+		_lien.jump_to(_hero.world_pos)
 	_camera = Camera2D.new()
 	add_child(_camera)
 	_camera.make_current()
@@ -163,8 +187,7 @@ func _add_patrol(b: Dictionary) -> void:
 				if GameState.map_at == e["a"]:        # begin at the far end
 					p.at = p.cells.size() - 1.0
 					p.way = -1.0
-				p.view = ObjectDB.create(str(b["look"])) as Enemy
-				p.view.setup({})
+				p.show_as(b["look"])
 				p.march(0.0)
 				_put(p, Vector3(p.world_pos.x, p.world_pos.y, 0))
 				_patrols.append(p)
@@ -184,7 +207,7 @@ func _patrol(delta: float) -> void:
 func _meet(p: Patrol) -> void:
 	_busy = true
 	p.angry = true
-	p.view.face = Vector2(_hero.world_pos.x - p.world_pos.x, _hero.world_pos.y - p.world_pos.y)
+	p.face = Vector2(_hero.world_pos.x - p.world_pos.x, _hero.world_pos.y - p.world_pos.y)
 	p.queue_redraw()
 	AudioManager.stop_music()
 	AudioManager.play_sfx("alert")
@@ -235,6 +258,8 @@ func _process(delta: float) -> void:
 		if d.length() > 0.5:
 			_go(d.normalized())
 	_hero.sync()
+	if _lien:
+		_lien.follow(_hero.world_pos, _hero.face, delta)
 	_camera.position = _camera.position.lerp(_hero.position + Vector2(0, 6), clampf(delta * 6.0, 0.0, 1.0)).round()
 	_terrain.set_camera(_camera.position)
 	_front.queue_redraw()
@@ -347,4 +372,6 @@ func _draw_front() -> void:
 	if GameState.stash != "":
 		Sprites.draw_icon(f, "orb_" + GameState.stash, Rect2(140, 2, 14, 14))
 		UI.text(f, "READY", Vector2(158, 5), UI.GREEN)
+	Sprites.draw_icon(f, "coin_0", Rect2(222, 3, 11, 12))
+	UI.text(f, "%d/%d FOR 1UP" % [GameState.purse, GameState.COINS_PER_LIFE], Vector2(236, 5))
 	UI.right(f, "ESC: MENU", Vector2(420, 5), UI.DIM)
