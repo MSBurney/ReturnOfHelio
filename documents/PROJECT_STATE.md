@@ -66,6 +66,7 @@ Between levels you walk around a small world map. Enemies patrol its paths, and 
 | 2026-12-23 | Compared the game with the design documents and added what was missing most: air dash, co-op band and slingshot, story opening with Lien, angels and demons in battles, ice blocks, extra lives for coins. Also hidden things showing through walls, and quick switching between party members. |
 | 2026-12-23 | Gave the new moves a place in the levels, wrote an ending that matches the opening, added difficulty for the platforming, gave the battle dragons their own look, and moved the automated tests into the project. |
 | 2026-12-23 | Pickups now fly to the hero and punches reach farther and aim. First flying level, *Omoa Skies*, built as an experiment. |
+| 2026-12-23 | Punches reworked after playing: the hero no longer turns toward the enemy, instead the fists grow and lean toward it. |
 
 ---
 
@@ -111,7 +112,7 @@ There is also *No Damage in Levels*, and "Try Again on Easy" after a game over. 
 Judging distance is hard in this view, so the game helps:
 
 - **Magnet:** every pickup flies to a hero within about 3 cells, like the lightning shield in *Sonic 3*. It does not work through walls or gates, and keys and relics must be on about the same level as the hero. Hearts wait until one is needed. Form orbs are left out, because changing form by accident can be a nuisance.
-- **Punches** reach almost 4 cells (3 before) and turn toward the nearest enemy in front, up to 80 degrees to each side. Enemies come before crates. Punches do not go through walls. The charged blast is wider too.
+- **Punches** never turn the hero. The fist reaches almost 3 cells by itself. If the hero is already facing roughly toward an enemy (within 45 degrees to either side), the fist is drawn to it: up to almost 4 cells far and at most 30 degrees sideways. Enemies come before crates. A flying fist is drawn about half again as big as a resting hand, its hit area is larger still, and it hits everything it touches on its way. Punches do not go through walls. Fire and ice shots aim within the same angle, also without turning the hero. The numbers are the `PUNCH_*`, `FIST_SIZE` and `SHOT_CONE` constants in `scripts/player/player.gd`.
 
 It was checked by calculation that the magnet opens nothing that was locked before.
 
@@ -279,7 +280,7 @@ By simulated players of different skill, not by people. Tunnel Brawl and Frozen 
 | Free movement in all directions | Decided | Feels better than diagonal-only movement |
 | **Lien levels are shoot-em-ups between worlds.** You fly Lien's dragon form like a spaceship and survive to the end. There are only a few, and they can be replayed from the world map | Decided | They are the transitions between worlds |
 | **Isometric view for them, as an experiment.** If it does not work out, they become behind-the-camera levels like *Space Harrier* or *Star Fox* | Decided | See *Omoa Skies* in section 4 and [LIEN_LEVELS_ANALYSIS.md](LIEN_LEVELS_ANALYSIS.md) |
-| All pickups are magnetic, and punches reach farther and aim at the nearest enemy in front | Decided | Precision is hard in an isometric view |
+| All pickups are magnetic, and punches are generous: big fists that lean toward an enemy the hero already faces | Decided | Precision is hard in an isometric view. A first version turned the hero toward the enemy; the owner rejected that, so the hero must never turn by itself |
 | Form orbs are not magnetic | Working choice | Changing form by accident can be a nuisance |
 | Buzzlebub is the boss of Omoa Skies and flees | Working choice | The story draft has him later on, so he had to get away |
 | **Happyday and Pitlio are player 2 characters, in co-op only.** They fool Lien, betray her and lead her to capture. They exist in a few levels and then never again | Decided | Part of the story. The GDD gives this role to Happyday alone; this decision replaces it |
@@ -492,6 +493,7 @@ Special stages, the remaining angels and demons, more worlds and bosses, lore co
 
 - Is the definition above the right finish line?
 - Are the battles a side activity, or should they become half the game?
+- How should the game show how high platforms and walls are? The owner finds heights hard to read, on foot and in the flying level. Options are being compared; nothing is decided or built.
 - Does the isometric Lien level work, and is it part of the slice?
 - Should the first Helio level become Fort Omoa, as in the story draft, or does the draft adapt to Higuera Hills?
 - Will campaign levels be maintained in the editor or in `build.py` from now on?

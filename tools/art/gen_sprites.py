@@ -58,6 +58,7 @@ def helio():
         turn(f"helio_{fn}_body",[ell((0,0,0),(4.4,3.9,4.6),m),ell((0,1.7,-.3),(3.1,2.6,3.6),b)])
         turn(f"helio_{fn}_foot",[ell((0,1.2,0),(2.4,3.7,2.0),c["foot"]),ell((0,2.6,-.9),(2.6,2.6,1.1),W if fn!="metal" else STEEL)])
         add(f"helio_{fn}_hand",render([ell((0,0,0),(2.7,2.7,2.6),c["hand"])],(16,16),(8,8),vs=.9),(8,8))
+        add(f"helio_{fn}_fist",render([ell((0,0,0),(4.6,4.6,4.4),c["hand"])],(20,20),(10,10),vs=.9),(10,10))
         add(f"helio_{fn}_tail0",render([ell((0,0,0),2.5,m)],(16,16),(8,8),vs=.9),(8,8))
         add(f"helio_{fn}_tail1",render([ell((0,0,0),1.9,m)],(16,16),(8,8),vs=.9),(8,8))
         add(f"helio_{fn}_tail2",render([ell((0,0,0),(1.9,1.9,2.3),t)],(16,16),(8,8),vs=.9),(8,8))
@@ -83,6 +84,7 @@ def anigi():
         turn(f"anigi_{fn}_body",[cyl((0,0,-1),5.0,3.6,m,r2=2.6),ell((0,0,2.4),(3.1,2.7,2.4),m),torus((0,0,.6),3.2,.7,t)])
         turn(f"anigi_{fn}_foot",[ell((0,1.0,0),(2.1,3.2,1.9),[0x0F,0x08,0x18])])
         add(f"anigi_{fn}_hand",render([ell((0,0,0),(2.3,2.3,2.3),skin)],(16,16),(8,8),vs=.9),(8,8))
+        add(f"anigi_{fn}_fist",render([ell((0,0,0),(4.2,4.2,4.1),skin)],(20,20),(10,10),vs=.9),(10,10))
         for k,r in enumerate((2.7,2.3,1.8)): add(f"anigi_{fn}_tail{k}",render([ell((0,0,0),r,hair if k<2 else t)],(16,16),(8,8),vs=.9),(8,8))
 
 # ================================================================== VIXEN  (secret character)
@@ -127,6 +129,7 @@ def vixen(only=None):
         turn(f"vixen_{fn}_body",body)
         turn(f"vixen_{fn}_foot",[ell((0,1.6,-.6),(2.2,3.4,1.5),INK),ell((0,2.9,.5),(1.0,1.0,.5),[0x10,0x30,0x30]),cyl((0,-.4,2.4),3.1,1.9,suit,r2=2.1)])
         turn(f"vixen_{fn}_hand",[ell((0,.6,-.4),(2.2,2.2,2.2),fur),cyl((0,-1.0,1.8),3.0,1.3,suit,r2=1.8,rot=(-28,0,0))],(20,20),(10,11))
+        turn(f"vixen_{fn}_fist",[ell((0,1.2,-.4),(4.1,4.1,4.0),fur),cyl((0,-2.4,2.6),4.2,1.8,suit,r2=2.8,rot=(-28,0,0))],(28,28),(14,15))
         for k,a in enumerate((-1,0,1)):                                                    # one brush, three stages of the swish
             turn(f"vixen_{fn}_tail{k}",[cap((0,0,0),(a*1.4,-4.4,.6),1.7,fur,r2=3.2),ell((a*2.9,-7.6,3.6),(3.9,4.2,4.8),fur),cap((a*3.7,-8.8,6.6),(a*4.6,-7.6,12.4),3.3,fur,r2=.5)],(48,48),(24,30))
 

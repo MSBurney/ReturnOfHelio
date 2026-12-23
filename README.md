@@ -39,7 +39,7 @@ New Game asks for Easy, Normal or Hard. It sets the levels and the battles, and 
 
 *No Damage in Levels* is for looking around without any risk. After a game over you can also continue on Easy. The numbers are in `DIFFICULTY` in `scripts/core/game_state.gd`.
 
-Coins, hearts, keys and other pickups fly to a hero who comes within about three cells. Punches turn toward the nearest enemy in front.
+Coins, hearts, keys and other pickups fly to a hero who comes within about three cells. The hero never turns when punching, but the fists are bigger than they look and lean a little toward an enemy the hero is already facing.
 
 ## Omoa Skies: a flying level to try out
 

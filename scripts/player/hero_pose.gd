@@ -9,6 +9,7 @@ extends RefCounted
 const WINGED: Array[String] = ["helio", "guardian", "archangel", "cherub"]
 const TAILED: Array[String] = ["helio", "wrath", "sloth"]
 const ARMED: Array[String] = ["guardian", "archangel", "cherub", "wrath", "sloth"]     ## something in the right hand
+const FISTED: Array[String] = ["helio", "anigi", "vixen"]                                  ## has a big hand for punching
 const FORMS: Array[String] = ["default", "serpent", "bush", "phocid", "metal"]
 
 var puppet := Puppet.new()
@@ -104,7 +105,10 @@ func draw(ci: CanvasItem, anim: String, dir: int, color: Color, speed: float = 0
 			flap = int(t * 10.0) % 2
 	for i in 2:
 		if punch[i] > 0.0:
-			hand[i] = (hand[i] as Vector3).lerp(punch_at if punch_at != Vector3.ZERO else Vector3(0.0, punch_reach, 9.0), punch[i])
+			var to := punch_at if punch_at != Vector3.ZERO else Vector3(0.0, punch_reach, 9.0)
+			if punch[1 - i] > 0.0:               # both at once: side by side
+				to.x += -4.0 if i == 0 else 4.0
+			hand[i] = (hand[i] as Vector3).lerp(to, punch[i])
 	var fox := who == "vixen"
 	if fox:                                  # a little taller than the others
 		body.z += 0.4
@@ -118,8 +122,8 @@ func draw(ci: CanvasItem, anim: String, dir: int, color: Color, speed: float = 0
 		puppet.add(p + "foot", foot[1])
 	puppet.add(p + "body", body)
 	puppet.add(p + ("blink" if blink else "head"), head, true, 1.0)
-	puppet.add(p + "hand", hand[0], fox, 0.5)      # her sleeves have a front and a back
-	puppet.add(p + "hand", hand[1], fox, 0.5)
+	for i in 2:                              # a punching hand is a bigger one; the fox's sleeves have a front and a back
+		puppet.add(p + ("fist" if punch[i] > 0.1 and who in FISTED else "hand"), hand[i], fox, 0.5)
 	if who in WINGED:
 		puppet.add(p + "wingl%d" % flap, body + Vector3(-3.0, -3.2, 3.4))
 		puppet.add(p + "wingr%d" % flap, body + Vector3(3.0, -3.2, 3.4))

@@ -411,17 +411,24 @@ func magnet() -> void:
 	p = await start(room([{"t": "itembox", "x": 8, "y": 12, "holds": "coin"}])); at(p, 6, 12); var had := lv.coins; ent("itembox").hit(1, Vector2(1, 0), "punch", p); await fr(150); check("box coins come along", lv.coins == had + 5, lv.coins - had)
 func fists() -> void:
 	# distance: hits at 3.5 cells, not at 5
-	for q: Array in [[7.4, true], [9.2, false]]:
-		var p := await start(room([{"t": "barrel", "x": 10, "y": 12}])); at(p, 10 - q[0] / 2.0, 12); p.facing = Vector2(1, 0); await fr(3); p.facing = Vector2(1, 0); await press("attack", 2); await fr(4); check("reach %.1f" % q[0], (ent("barrel") == null) == q[1])
-	# aim: 60 degrees off still hits, behind does not
-	for q: Array in [[Vector2(1, 0), 70, true], [Vector2(1, 0), 120, false]]:
-		var p := await start(room([{"t": "spitter", "x": 10, "y": 12}])); var e := ent("spitter") as Enemy; e.hp = 9; var d := Vector2(1, 0).rotated(deg_to_rad(q[1])); p.respawn_at(e.world_pos - Vector3(d.x, d.y, 0) * 5.0); await fr(3); p.facing = q[0]; await press("attack", 2); await fr(4); check("aim %d" % q[1], (e.hp < 9) == q[2], e.hp)
-		if q[2]: check("turns to it", p.facing.dot(d) > 0.99); check("fist flies there", Vector2(p.pose.punch_at.x, p.pose.punch_at.y).length() > 40.0, p.pose.punch_at)
-	# choice: the enemy, not the nearer crate; the one ahead, not the nearer one at the side
-	var p := await start(room([{"t": "spitter", "x": 12, "y": 12}, {"t": "barrel", "x": 11, "y": 14}])); at(p, 9, 12); await fr(3); p.facing = Vector2(1, 0.2).normalized(); await press("attack", 2); await fr(4); check("enemy before crate", ent("barrel") != null and (ent("spitter") as Enemy).hp < 2)
-	p = await start(room([{"t": "spitter", "x": 12, "y": 12}, {"t": "hopper", "x": 9, "y": 14}])); var side := ent("hopper") as Enemy; side.hp = 5; at(p, 9, 12); await fr(1); side.world_pos = p.world_pos + Vector3(0.9, 4.0, 0); (ent("spitter") as Enemy).hp = 5; p.facing = Vector2(1, 0); var s := ent("spitter") as Enemy; await press("attack", 2); await fr(3); check("the one ahead", s.hp < 5 and side.hp == 5, [s.hp, side.hp])
+	for q: Array in [[7.4, true], [9.6, false]]:
+		var p := await start(room([{"t": "barrel", "x": 10, "y": 12}])); at(p, 10 - q[0] / 2.0, 12); await fr(3); p.facing = Vector2(1, 0); await press("attack", 2); await fr(4); check("reach %.1f" % q[0], (ent("barrel") == null) == q[1])
+	# only what the hero looks at pulls the fist, and the hero never turns for it
+	for q: Array in [[0, true], [25, true], [-40, true], [65, false], [120, false], [180, false]]:
+		var p := await start(room([{"t": "spitter", "x": 10, "y": 12}])); var e := ent("spitter") as Enemy; e.hp = 9; var d := Vector2(1, 0).rotated(deg_to_rad(q[0])); p.respawn_at(e.world_pos - Vector3(d.x, d.y, 0) * 5.0); await fr(3); p.facing = Vector2(1, 0); await press("attack", 2); await fr(4)
+		check("aim %d" % q[0], (e.hp < 9) == q[1], e.hp); check("does not turn %d" % q[0], p.facing.is_equal_approx(Vector2(1, 0)), p.facing)
+		var way := Vector2(p.pose.punch_at.x, p.pose.punch_at.y); var off := absf(rad_to_deg(way.angle_to(Vector2(way.length(), 0).rotated(PI / 2)))); check("bends a little %d" % q[0], absf(off - (minf(absf(q[0]), 30.0) if q[1] else 0.0)) < 2.0, off)
+	# the big fist: something beside its straight way is hit too, also without being the target
+	var p := await start(room([{"t": "spitter", "x": 10, "y": 12}, {"t": "spitter", "x": 9, "y": 13}, {"t": "barrel", "x": 12, "y": 15}])); at(p, 8, 12); await fr(3); p.facing = Vector2(1, 0)
+	var two := lv.entities.filter(func(e: Entity) -> bool: return e is Enemy); two[0].hp = 9; two[1].hp = 9; two[1].world_pos = p.world_pos + Vector3(2.6, 1.6, 0); await press("attack", 2); await fr(3); check("hits all it touches", two[0].hp < 9 and two[1].hp < 9, [two[0].hp, two[1].hp]); check("and nothing else", ent("barrel") != null)
+	# choice: the enemy, not the nearer crate at the side
+	p = await start(room([{"t": "spitter", "x": 12, "y": 12}, {"t": "barrel", "x": 11, "y": 14}])); at(p, 9, 12); await fr(3); p.facing = Vector2(1, 0.2).normalized(); await press("attack", 2); await fr(4); check("enemy before crate", ent("barrel") != null and (ent("spitter") as Enemy).hp < 2)
 	# not through walls
 	p = await start(room([{"t": "spitter", "x": 10, "y": 12}], func(_l: LevelData, r: RoomData) -> void: r.put(9, 12, 4, Tiles.GROUND))); at(p, 8, 12); await fr(3); p.facing = Vector2(1, 0); var hp := (ent("spitter") as Enemy).hp; await press("attack", 2); await fr(4); check("not through a wall", (ent("spitter") as Enemy).hp == hp)
+	# fire and ice fly at a target without turning the hero either
+	p = await start(room([{"t": "spitter", "x": 12, "y": 13}])); at(p, 8, 12); await fr(3); p.set_form("bush"); p.facing = Vector2(1, 0); await press("attack", 2); await fr(40); check("fire finds it", ent("spitter") == null); check("no turn with fire", p.facing.is_equal_approx(Vector2(1, 0)))
+	for w: String in HeroPose.FISTED:
+		for f: String in HeroPose.FORMS: check("fist of %s %s" % [w, f], Sprites.has("%s_%s_fist%s" % [w, f, "_0" if w == "vixen" else ""]))
 var fl: Flight
 func sky(players := 1, level := "Normal") -> Flight:
 	if fl: fl.queue_free(); await fr(2)
