@@ -1,0 +1,650 @@
+fileFormatVersion: 2
+guid: e4ed620a4f792bc4cb55410cdfd8af76
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4895464045127461955
+    second: Hidden-Medal_0
+  - first:
+      213: 8892678195801271659
+    second: Hidden-Medal_1
+  - first:
+      213: 6602846994848887254
+    second: Hidden-Medal_2
+  - first:
+      213: 5278655027174923829
+    second: Hidden-Medal_3
+  - first:
+      213: -3810542226609529391
+    second: Hidden-Medal_4
+  - first:
+      213: -6596469424835892365
+    second: Hidden-Medal_5
+  - first:
+      213: 1661196981307011691
+    second: Hidden-Medal_6
+  - first:
+      213: -6362849187130575175
+    second: Hidden-Medal_7
+  - first:
+      213: -250754683246937132
+    second: Hidden-Medal_8
+  - first:
+      213: -1070673609967736447
+    second: Hidden-Medal_9
+  - first:
+      213: -8075503233646276143
+    second: Hidden-Medal_10
+  - first:
+      213: -4294698973469264423
+    second: Hidden-Medal_11
+  - first:
+      213: -3316080648493348833
+    second: Hidden-Medal_12
+  - first:
+      213: -2152380390750365506
+    second: Hidden-Medal_13
+  - first:
+      213: 5270951958370631170
+    second: Hidden-Medal_14
+  - first:
+      213: -6019765630045494893
+    second: Hidden-Medal_15
+  - first:
+      213: -1970554234148192851
+    second: Hidden-Medal_16
+  - first:
+      213: -3364563715253386504
+    second: Hidden-Medal_17
+  - first:
+      213: -9037374542616255407
+    second: Hidden-Medal_18
+  - first:
+      213: 1498312464490605641
+    second: Hidden-Medal_19
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 1
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Hidden-Medal_0
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 146
+        width: 43
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 34ce48c9c9e20f340800000000000000
+      internalID: 4895464045127461955
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hidden-Medal_1
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 146
+        width: 36
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6da89224b3296b70800000000000000
+      internalID: 8892678195801271659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hidden-Medal_2
+      rect:
+        serializedVersion: 2
+        x: 106
+        y: 146
+        width: 28
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d13932cb5602ab50800000000000000
+      internalID: 6602846994848887254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hidden-Medal_3
+      rect:
+        serializedVersion: 2
+        x: 158
+        y: 146
+        width: 20
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 53e579a97cc814940800000000000000
+      internalID: 5278655027174923829
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hidden-Medal_4
+      rect:
+        serializedVersion: 2
+        x: 210
+        y: 146
+        width: 13
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1dd1055b80c3e1bc0800000000000000
+      internalID: -3810542226609529391
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hidden-Medal_5
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 98
+        width: 5
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37b6ee8f102a474a0800000000000000
+      internalID: -6596469424835892365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hidden-Medal_6
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 98
+        width: 25
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6271c46ad1cd0710800000000000000
+      internalID: 1661196981307011691
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hidden-Medal_7
+      rect:
+        serializedVersion: 2
+        x: 99
+        y: 98
+        width: 43
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b6f2b9406e92b7a0800000000000000
+      internalID: -6362849187130575175
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hidden-Medal_8
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 98
+        width: 30
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4dbfc43b1f3258cf0800000000000000
+      internalID: -250754683246937132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hidden-Medal_9
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 98
+        width: 17
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 189ec7f36043421f0800000000000000
+      internalID: -1070673609967736447
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hidden-Medal_10
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 50
+        width: 5
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d1def7489c0eef80800000000000000
+      internalID: -8075503233646276143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hidden-Medal_11
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 50
+        width: 17
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d53125b90a2664c0800000000000000
+      internalID: -4294698973469264423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hidden-Medal_12
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 50
+        width: 30
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f18c104383aeaf1d0800000000000000
+      internalID: -3316080648493348833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hidden-Medal_13
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 50
+        width: 43
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb8decb30753122e0800000000000000
+      internalID: -2152380390750365506
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hidden-Medal_14
+      rect:
+        serializedVersion: 2
+        x: 195
+        y: 50
+        width: 43
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 20eb4d221ee262940800000000000000
+      internalID: 5270951958370631170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hidden-Medal_15
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 2
+        width: 43
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3916806bd0f757ca0800000000000000
+      internalID: -6019765630045494893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hidden-Medal_16
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 2
+        width: 43
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dad74fe4d5f27a4e0800000000000000
+      internalID: -1970554234148192851
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hidden-Medal_17
+      rect:
+        serializedVersion: 2
+        x: 99
+        y: 2
+        width: 43
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f24720902bae41d0800000000000000
+      internalID: -3364563715253386504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hidden-Medal_18
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 2
+        width: 43
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 154233d4cbbc49280800000000000000
+      internalID: -9037374542616255407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Hidden-Medal_19
+      rect:
+        serializedVersion: 2
+        x: 195
+        y: 2
+        width: 43
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94ca0808f331bc410800000000000000
+      internalID: 1498312464490605641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Hidden-Medal_0: 4895464045127461955
+      Hidden-Medal_1: 8892678195801271659
+      Hidden-Medal_10: -8075503233646276143
+      Hidden-Medal_11: -4294698973469264423
+      Hidden-Medal_12: -3316080648493348833
+      Hidden-Medal_13: -2152380390750365506
+      Hidden-Medal_14: 5270951958370631170
+      Hidden-Medal_15: -6019765630045494893
+      Hidden-Medal_16: -1970554234148192851
+      Hidden-Medal_17: -3364563715253386504
+      Hidden-Medal_18: -9037374542616255407
+      Hidden-Medal_19: 1498312464490605641
+      Hidden-Medal_2: 6602846994848887254
+      Hidden-Medal_3: 5278655027174923829
+      Hidden-Medal_4: -3810542226609529391
+      Hidden-Medal_5: -6596469424835892365
+      Hidden-Medal_6: 1661196981307011691
+      Hidden-Medal_7: -6362849187130575175
+      Hidden-Medal_8: -250754683246937132
+      Hidden-Medal_9: -1070673609967736447
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

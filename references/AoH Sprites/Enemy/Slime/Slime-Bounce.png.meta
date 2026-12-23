@@ -1,0 +1,319 @@
+fileFormatVersion: 2
+guid: 520af5dcfc695074ab7bd70090a296c5
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -226055210299400478
+    second: Slime-Bounce_0
+  - first:
+      213: 4499164346144623453
+    second: Slime-Bounce_1
+  - first:
+      213: 2864278425316780604
+    second: Slime-Bounce_2
+  - first:
+      213: 4923579017472771414
+    second: Slime-Bounce_3
+  - first:
+      213: -7058530787779766286
+    second: Slime-Bounce_4
+  - first:
+      213: -4457349862208583398
+    second: Slime-Bounce_5
+  - first:
+      213: 2030134258146296425
+    second: Slime-Bounce_6
+  - first:
+      213: 5200285211482355243
+    second: Slime-Bounce_7
+  - first:
+      213: -5526114936014075942
+    second: Slime-Bounce_8
+  - first:
+      213: 6229940205914659610
+    second: Slime-Bounce_9
+  - first:
+      213: 8765046835793127029
+    second: Slime-Bounce_10
+  - first:
+      213: 4971156362478799621
+    second: Slime-Bounce_11
+  - first:
+      213: -3261111046874482571
+    second: Slime-Bounce_12
+  - first:
+      213: -8712489510385715552
+    second: Slime-Bounce_13
+  - first:
+      213: -2036841190549372071
+    second: Slime-Bounce_14
+  - first:
+      213: 6516077403172799508
+    second: Slime-Bounce_15
+  - first:
+      213: 752078490604040466
+    second: Slime-Bounce_16
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Slime-Bounce_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 254
+        width: 117
+        height: 188
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ee5a72ebf3ecdcf0800000000000000
+      internalID: -226055210299400478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Slime-Bounce_1
+      rect:
+        serializedVersion: 2
+        x: 117
+        y: 254
+        width: 117
+        height: 188
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d5b8d0e922e307e30800000000000000
+      internalID: 4499164346144623453
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Slime-Bounce_2
+      rect:
+        serializedVersion: 2
+        x: 234
+        y: 254
+        width: 117
+        height: 188
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3a62de5d06ffb720800000000000000
+      internalID: 2864278425316780604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Slime-Bounce_3
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 254
+        width: 117
+        height: 188
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6550808b701145440800000000000000
+      internalID: 4923579017472771414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Slime-Bounce_4
+      rect:
+        serializedVersion: 2
+        x: 468
+        y: 254
+        width: 117
+        height: 188
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f79a3e65af0b0e90800000000000000
+      internalID: -7058530787779766286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Slime-Bounce_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 33
+        width: 117
+        height: 188
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a19cb679aef4422c0800000000000000
+      internalID: -4457349862208583398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Slime-Bounce_0: -226055210299400478
+      Slime-Bounce_1: 4499164346144623453
+      Slime-Bounce_2: 2864278425316780604
+      Slime-Bounce_3: 4923579017472771414
+      Slime-Bounce_4: -7058530787779766286
+      Slime-Bounce_5: -4457349862208583398
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

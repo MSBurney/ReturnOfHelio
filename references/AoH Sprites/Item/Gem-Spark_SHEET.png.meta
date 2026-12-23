@@ -1,0 +1,1534 @@
+fileFormatVersion: 2
+guid: 92243778c95976944bb7a076dbc00831
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3118045465784980101
+    second: Gem-Spark_SHEET_0
+  - first:
+      213: -6920797278454316695
+    second: Gem-Spark_SHEET_1
+  - first:
+      213: 1577466920376475541
+    second: Gem-Spark_SHEET_2
+  - first:
+      213: -6146552670290674714
+    second: Gem-Spark_SHEET_3
+  - first:
+      213: -2803567674435971075
+    second: Gem-Spark_SHEET_4
+  - first:
+      213: -3738921768770336587
+    second: Gem-Spark_SHEET_5
+  - first:
+      213: 5965870595401600842
+    second: Gem-Spark_SHEET_6
+  - first:
+      213: 721894646607920597
+    second: Gem-Spark_SHEET_7
+  - first:
+      213: 2856011643580472837
+    second: Gem-Spark_SHEET_8
+  - first:
+      213: -8363961925196977737
+    second: Gem-Spark_SHEET_9
+  - first:
+      213: -6998873749429797566
+    second: Gem-Spark_SHEET_10
+  - first:
+      213: -105228176734709221
+    second: Gem-Spark_SHEET_11
+  - first:
+      213: 3134513184944263828
+    second: Gem-Spark_SHEET_12
+  - first:
+      213: -6111094138558835102
+    second: Gem-Spark_SHEET_13
+  - first:
+      213: 969571640346401118
+    second: Gem-Spark_SHEET_14
+  - first:
+      213: 525387169390511314
+    second: Gem-Spark_SHEET_15
+  - first:
+      213: 43218378278121588
+    second: Gem-Spark_SHEET_16
+  - first:
+      213: 2826756763522716912
+    second: Gem-Spark_SHEET_17
+  - first:
+      213: -69558933751603442
+    second: Gem-Spark_SHEET_18
+  - first:
+      213: -3400411662658071302
+    second: Gem-Spark_SHEET_19
+  - first:
+      213: -3718860247427913543
+    second: Gem-Spark_SHEET_20
+  - first:
+      213: 8392221373179796801
+    second: Gem-Spark_SHEET_21
+  - first:
+      213: -3462314997748298233
+    second: Gem-Spark_SHEET_22
+  - first:
+      213: -8343012682559899
+    second: Gem-Spark_SHEET_23
+  - first:
+      213: -4332011663141748440
+    second: Gem-Spark_SHEET_24
+  - first:
+      213: 973196377766560214
+    second: Gem-Spark_SHEET_25
+  - first:
+      213: 6131114837569787591
+    second: Gem-Spark_SHEET_26
+  - first:
+      213: -164519333052944629
+    second: Gem-Spark_SHEET_27
+  - first:
+      213: -8436323554231429141
+    second: Gem-Spark_SHEET_28
+  - first:
+      213: -5138626848520138535
+    second: Gem-Spark_SHEET_29
+  - first:
+      213: -3004028818105814937
+    second: Gem-Spark_SHEET_30
+  - first:
+      213: 6015311609824205242
+    second: Gem-Spark_SHEET_31
+  - first:
+      213: -3272630695739816862
+    second: Gem-Spark_SHEET_32
+  - first:
+      213: -7579839423217371939
+    second: Gem-Spark_SHEET_33
+  - first:
+      213: 4920660926390232643
+    second: Gem-Spark_SHEET_34
+  - first:
+      213: -9066945299860941301
+    second: Gem-Spark_SHEET_35
+  - first:
+      213: 2038940603134853042
+    second: Gem-Spark_SHEET_36
+  - first:
+      213: 2229425695797970988
+    second: Gem-Spark_SHEET_37
+  - first:
+      213: -5610261148146388953
+    second: Gem-Spark_SHEET_38
+  - first:
+      213: -1909634974412138230
+    second: Gem-Spark_SHEET_39
+  - first:
+      213: -368207552700976450
+    second: Gem-Spark_SHEET_40
+  - first:
+      213: 4067270458737425873
+    second: Gem-Spark_SHEET_41
+  - first:
+      213: -8396109440603835771
+    second: Gem-Spark_SHEET_42
+  - first:
+      213: 2557266862127658022
+    second: Gem-Spark_SHEET_43
+  - first:
+      213: 3620545250170690851
+    second: Gem-Spark_SHEET_44
+  - first:
+      213: -311579778361071254
+    second: Gem-Spark_SHEET_45
+  - first:
+      213: 4313919130510183696
+    second: Gem-Spark_SHEET_46
+  - first:
+      213: -4823673458603055587
+    second: Gem-Spark_SHEET_47
+  - first:
+      213: 2084503067470159798
+    second: Gem-Spark_SHEET_48
+  - first:
+      213: 3995697468134001229
+    second: Gem-Spark_SHEET_49
+  - first:
+      213: -3198976263678408397
+    second: Gem-Spark_SHEET_50
+  - first:
+      213: -8844851155184227425
+    second: Gem-Spark_SHEET_51
+  - first:
+      213: -4759679170362013873
+    second: Gem-Spark_SHEET_52
+  - first:
+      213: 7862268630470283740
+    second: Gem-Spark_SHEET_53
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1490
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 58291adb4d5854b20800000000000000
+      internalID: 3118045465784980101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_1
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 1490
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9618d3f0b8364ff90800000000000000
+      internalID: -6920797278454316695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_2
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 1490
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59f18f96ec944e510800000000000000
+      internalID: 1577466920376475541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_3
+      rect:
+        serializedVersion: 2
+        x: 867
+        y: 1490
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6eb781689ee03baa0800000000000000
+      internalID: -6146552670290674714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_4
+      rect:
+        serializedVersion: 2
+        x: 1156
+        y: 1490
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df7d975dd0ab719d0800000000000000
+      internalID: -2803567674435971075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_5
+      rect:
+        serializedVersion: 2
+        x: 1445
+        y: 1490
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b80871067eac1cc0800000000000000
+      internalID: -3738921768770336587
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_6
+      rect:
+        serializedVersion: 2
+        x: 1734
+        y: 1490
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4f4cdea2b70bc250800000000000000
+      internalID: 5965870595401600842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_7
+      rect:
+        serializedVersion: 2
+        x: 2023
+        y: 1490
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5dd32583b5fa40a00800000000000000
+      internalID: 721894646607920597
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_8
+      rect:
+        serializedVersion: 2
+        x: 2312
+        y: 1490
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50e5ef1457792a720800000000000000
+      internalID: 2856011643580472837
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_9
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1192
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7b9edb571fc3deb80800000000000000
+      internalID: -8363961925196977737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_10
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 1192
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24d3e6118610fde90800000000000000
+      internalID: -6998873749429797566
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_11
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 1192
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b1a9d51e7872a8ef0800000000000000
+      internalID: -105228176734709221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_12
+      rect:
+        serializedVersion: 2
+        x: 867
+        y: 1192
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 49291646227008b20800000000000000
+      internalID: 3134513184944263828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_13
+      rect:
+        serializedVersion: 2
+        x: 1156
+        y: 1192
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2669a3a4248013ba0800000000000000
+      internalID: -6111094138558835102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_14
+      rect:
+        serializedVersion: 2
+        x: 1445
+        y: 1192
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e59d327154c947d00800000000000000
+      internalID: 969571640346401118
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_15
+      rect:
+        serializedVersion: 2
+        x: 1734
+        y: 1192
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2d4c111d8dc8a4700800000000000000
+      internalID: 525387169390511314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_16
+      rect:
+        serializedVersion: 2
+        x: 2023
+        y: 1192
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4703905d2ea899000800000000000000
+      internalID: 43218378278121588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_17
+      rect:
+        serializedVersion: 2
+        x: 2312
+        y: 1192
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f45434bc48aa3720800000000000000
+      internalID: 2826756763522716912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_18
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 894
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0fd7cea480e80ff0800000000000000
+      internalID: -69558933751603442
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_19
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 894
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af49b25eb9f4fc0d0800000000000000
+      internalID: -3400411662658071302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_20
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 894
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b8ecbeee44f36cc0800000000000000
+      internalID: -3718860247427913543
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_21
+      rect:
+        serializedVersion: 2
+        x: 867
+        y: 894
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14d92d000e8277470800000000000000
+      internalID: 8392221373179796801
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_22
+      rect:
+        serializedVersion: 2
+        x: 1156
+        y: 894
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 70e84ba8ad263ffc0800000000000000
+      internalID: -3462314997748298233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_23
+      rect:
+        serializedVersion: 2
+        x: 1445
+        y: 894
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 56e03bcf21c52eff0800000000000000
+      internalID: -8343012682559899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_24
+      rect:
+        serializedVersion: 2
+        x: 1734
+        y: 894
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8214697285a91e3c0800000000000000
+      internalID: -4332011663141748440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_25
+      rect:
+        serializedVersion: 2
+        x: 2023
+        y: 894
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d1097903fc718d00800000000000000
+      internalID: 973196377766560214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_26
+      rect:
+        serializedVersion: 2
+        x: 2312
+        y: 894
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c65972f578161550800000000000000
+      internalID: 6131114837569787591
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_27
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 596
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0fe1bac98287bdf0800000000000000
+      internalID: -164519333052944629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_28
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 596
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be756cbcc682cea80800000000000000
+      internalID: -8436323554231429141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_29
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 596
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d01cac5b1eefa8b0800000000000000
+      internalID: -5138626848520138535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_30
+      rect:
+        serializedVersion: 2
+        x: 867
+        y: 596
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76034c9b4bb8f46d0800000000000000
+      internalID: -3004028818105814937
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_31
+      rect:
+        serializedVersion: 2
+        x: 1156
+        y: 596
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ab9dad4e90eaa7350800000000000000
+      internalID: 6015311609824205242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_32
+      rect:
+        serializedVersion: 2
+        x: 1445
+        y: 596
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 264836ba8b74592d0800000000000000
+      internalID: -3272630695739816862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_33
+      rect:
+        serializedVersion: 2
+        x: 1734
+        y: 596
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd470ac44300fc690800000000000000
+      internalID: -7579839423217371939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_34
+      rect:
+        serializedVersion: 2
+        x: 2023
+        y: 596
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 34662a1ba03b94440800000000000000
+      internalID: 4920660926390232643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_35
+      rect:
+        serializedVersion: 2
+        x: 2312
+        y: 596
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0614ebd94dbb2280800000000000000
+      internalID: -9066945299860941301
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_36
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 298
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2bf39fffca5cb4c10800000000000000
+      internalID: 2038940603134853042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_37
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 298
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c288a2bbbd280fe10800000000000000
+      internalID: 2229425695797970988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_38
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 298
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7203f8fc5395422b0800000000000000
+      internalID: -5610261148146388953
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_39
+      rect:
+        serializedVersion: 2
+        x: 867
+        y: 298
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a099083cb1d9f75e0800000000000000
+      internalID: -1909634974412138230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_40
+      rect:
+        serializedVersion: 2
+        x: 1156
+        y: 298
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb274a18e2dd3eaf0800000000000000
+      internalID: -368207552700976450
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_41
+      rect:
+        serializedVersion: 2
+        x: 1445
+        y: 298
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ddfb72dee8d17830800000000000000
+      internalID: 4067270458737425873
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_42
+      rect:
+        serializedVersion: 2
+        x: 1734
+        y: 298
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5823181c2f60b7b80800000000000000
+      internalID: -8396109440603835771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_43
+      rect:
+        serializedVersion: 2
+        x: 2023
+        y: 298
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6243ff089ac3d7320800000000000000
+      internalID: 2557266862127658022
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_44
+      rect:
+        serializedVersion: 2
+        x: 2312
+        y: 298
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32dd6a9f8b2ce3230800000000000000
+      internalID: 3620545250170690851
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_45
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a69e797a7db0dabf0800000000000000
+      internalID: -311579778361071254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_46
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 0
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01d42d3d79e1edb30800000000000000
+      internalID: 4313919130510183696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_47
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 0
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d162c7bdb8ede0db0800000000000000
+      internalID: -4823673458603055587
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_48
+      rect:
+        serializedVersion: 2
+        x: 867
+        y: 0
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6bf55c5ee74adec10800000000000000
+      internalID: 2084503067470159798
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_49
+      rect:
+        serializedVersion: 2
+        x: 1156
+        y: 0
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d4a0e0a5da1937730800000000000000
+      internalID: 3995697468134001229
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_50
+      rect:
+        serializedVersion: 2
+        x: 1445
+        y: 0
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 339ca8e7904fa93d0800000000000000
+      internalID: -3198976263678408397
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_51
+      rect:
+        serializedVersion: 2
+        x: 1734
+        y: 0
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9b6a048cb6c04580800000000000000
+      internalID: -8844851155184227425
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_52
+      rect:
+        serializedVersion: 2
+        x: 2023
+        y: 0
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f470fbd230932fdb0800000000000000
+      internalID: -4759679170362013873
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gem-Spark_SHEET_53
+      rect:
+        serializedVersion: 2
+        x: 2312
+        y: 0
+        width: 289.1111
+        height: 298
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd1d0efc9a36c1d60800000000000000
+      internalID: 7862268630470283740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Gem-Spark_SHEET_0: 3118045465784980101
+      Gem-Spark_SHEET_1: -6920797278454316695
+      Gem-Spark_SHEET_10: -6998873749429797566
+      Gem-Spark_SHEET_11: -105228176734709221
+      Gem-Spark_SHEET_12: 3134513184944263828
+      Gem-Spark_SHEET_13: -6111094138558835102
+      Gem-Spark_SHEET_14: 969571640346401118
+      Gem-Spark_SHEET_15: 525387169390511314
+      Gem-Spark_SHEET_16: 43218378278121588
+      Gem-Spark_SHEET_17: 2826756763522716912
+      Gem-Spark_SHEET_18: -69558933751603442
+      Gem-Spark_SHEET_19: -3400411662658071302
+      Gem-Spark_SHEET_2: 1577466920376475541
+      Gem-Spark_SHEET_20: -3718860247427913543
+      Gem-Spark_SHEET_21: 8392221373179796801
+      Gem-Spark_SHEET_22: -3462314997748298233
+      Gem-Spark_SHEET_23: -8343012682559899
+      Gem-Spark_SHEET_24: -4332011663141748440
+      Gem-Spark_SHEET_25: 973196377766560214
+      Gem-Spark_SHEET_26: 6131114837569787591
+      Gem-Spark_SHEET_27: -164519333052944629
+      Gem-Spark_SHEET_28: -8436323554231429141
+      Gem-Spark_SHEET_29: -5138626848520138535
+      Gem-Spark_SHEET_3: -6146552670290674714
+      Gem-Spark_SHEET_30: -3004028818105814937
+      Gem-Spark_SHEET_31: 6015311609824205242
+      Gem-Spark_SHEET_32: -3272630695739816862
+      Gem-Spark_SHEET_33: -7579839423217371939
+      Gem-Spark_SHEET_34: 4920660926390232643
+      Gem-Spark_SHEET_35: -9066945299860941301
+      Gem-Spark_SHEET_36: 2038940603134853042
+      Gem-Spark_SHEET_37: 2229425695797970988
+      Gem-Spark_SHEET_38: -5610261148146388953
+      Gem-Spark_SHEET_39: -1909634974412138230
+      Gem-Spark_SHEET_4: -2803567674435971075
+      Gem-Spark_SHEET_40: -368207552700976450
+      Gem-Spark_SHEET_41: 4067270458737425873
+      Gem-Spark_SHEET_42: -8396109440603835771
+      Gem-Spark_SHEET_43: 2557266862127658022
+      Gem-Spark_SHEET_44: 3620545250170690851
+      Gem-Spark_SHEET_45: -311579778361071254
+      Gem-Spark_SHEET_46: 4313919130510183696
+      Gem-Spark_SHEET_47: -4823673458603055587
+      Gem-Spark_SHEET_48: 2084503067470159798
+      Gem-Spark_SHEET_49: 3995697468134001229
+      Gem-Spark_SHEET_5: -3738921768770336587
+      Gem-Spark_SHEET_50: -3198976263678408397
+      Gem-Spark_SHEET_51: -8844851155184227425
+      Gem-Spark_SHEET_52: -4759679170362013873
+      Gem-Spark_SHEET_53: 7862268630470283740
+      Gem-Spark_SHEET_6: 5965870595401600842
+      Gem-Spark_SHEET_7: 721894646607920597
+      Gem-Spark_SHEET_8: 2856011643580472837
+      Gem-Spark_SHEET_9: -8363961925196977737
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
