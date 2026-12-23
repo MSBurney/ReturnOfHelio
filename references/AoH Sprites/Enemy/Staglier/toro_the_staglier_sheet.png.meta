@@ -1,0 +1,1387 @@
+fileFormatVersion: 2
+guid: df42d87dc0716e3448971c3d784563a9
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6222117246332384528
+    second: toro_the_staglier_sheet_0
+  - first:
+      213: -8143973697050823573
+    second: toro_the_staglier_sheet_13
+  - first:
+      213: 645529004244095676
+    second: toro_the_staglier_sheet_14
+  - first:
+      213: -1981409189460435518
+    second: toro_the_staglier_sheet_15
+  - first:
+      213: -4602650422620299690
+    second: toro_the_staglier_sheet_16
+  - first:
+      213: 4487043404933145385
+    second: toro_the_staglier_sheet_17
+  - first:
+      213: -4444185048809347218
+    second: toro_the_staglier_sheet_18
+  - first:
+      213: 1891808943577021975
+    second: toro_the_staglier_sheet_19
+  - first:
+      213: 8685460822941450855
+    second: toro_the_staglier_sheet_20
+  - first:
+      213: 135868407927401030
+    second: toro_the_staglier_sheet_21
+  - first:
+      213: -4481834399487239224
+    second: toro_the_staglier_sheet_22
+  - first:
+      213: 78353647567439190
+    second: toro_the_staglier_sheet_23
+  - first:
+      213: -3938522393639978266
+    second: toro_the_staglier_sheet_24
+  - first:
+      213: 5527539703863287346
+    second: toro_the_staglier_sheet_25
+  - first:
+      213: -6864067518659631420
+    second: toro_the_staglier_sheet_26
+  - first:
+      213: 5201672392791693023
+    second: toro_the_staglier_sheet_32
+  - first:
+      213: 1326388991576468541
+    second: toro_the_staglier_sheet_33
+  - first:
+      213: -4565360927309877269
+    second: toro_the_staglier_sheet_34
+  - first:
+      213: -5192704511706738582
+    second: toro_the_staglier_sheet_35
+  - first:
+      213: -6620452923956591477
+    second: toro_the_staglier_sheet_36
+  - first:
+      213: -1811378736277109783
+    second: toro_the_staglier_sheet_37
+  - first:
+      213: 5792785654064565620
+    second: toro_the_staglier_sheet_38
+  - first:
+      213: 563817931565231275
+    second: toro_the_staglier_sheet_39
+  - first:
+      213: 8424642302412931741
+    second: toro_the_staglier_sheet_40
+  - first:
+      213: 6571138457769160142
+    second: toro_the_staglier_sheet_41
+  - first:
+      213: 7666988729245958973
+    second: toro_the_staglier_sheet_42
+  - first:
+      213: 4072485256489309951
+    second: toro_the_staglier_sheet_43
+  - first:
+      213: -8448836004579888766
+    second: toro_the_staglier_sheet_44
+  - first:
+      213: -6262677610584492168
+    second: toro_the_staglier_sheet_45
+  - first:
+      213: 1755039603962213634
+    second: toro_the_staglier_sheet_46
+  - first:
+      213: 2425265312960278088
+    second: toro_the_staglier_sheet_47
+  - first:
+      213: 6348099701977039986
+    second: toro_the_staglier_sheet_48
+  - first:
+      213: 969240019258446936
+    second: toro_the_staglier_sheet_49
+  - first:
+      213: 7609125316995018607
+    second: toro_the_staglier_sheet_50
+  - first:
+      213: 3366763648722980328
+    second: toro_the_staglier_sheet_51
+  - first:
+      213: 1416697710154683109
+    second: toro_the_staglier_sheet_52
+  - first:
+      213: -6235659321738817654
+    second: toro_the_staglier_sheet_53
+  - first:
+      213: 6344977116115789833
+    second: toro_the_staglier_sheet_54
+  - first:
+      213: -8663759099239584913
+    second: toro_the_staglier_sheet_55
+  - first:
+      213: 3068365324914398328
+    second: toro_the_staglier_sheet_56
+  - first:
+      213: -4488520898282787163
+    second: toro_the_staglier_sheet_61
+  - first:
+      213: -2557477450663337113
+    second: toro_the_staglier_sheet_62
+  - first:
+      213: -8314303654431746895
+    second: toro_the_staglier_sheet_63
+  - first:
+      213: -6842513025662406143
+    second: toro_the_staglier_sheet_64
+  - first:
+      213: 6937147370992666839
+    second: toro_the_staglier_sheet_65
+  - first:
+      213: 2936495749972751113
+    second: toro_the_staglier_sheet_66
+  - first:
+      213: -6777689537535644985
+    second: toro_the_staglier_sheet_67
+  - first:
+      213: 4606409832492909935
+    second: toro_the_staglier_sheet_68
+  - first:
+      213: 288681633407882209
+    second: toro_the_staglier_sheet_69
+  - first:
+      213: 1274144973966707747
+    second: toro_the_staglier_sheet_74
+  - first:
+      213: -1387035892213721103
+    second: toro_the_staglier_sheet_75
+  - first:
+      213: -6364519017855906773
+    second: toro_the_staglier_sheet_76
+  - first:
+      213: -7368008158803539661
+    second: toro_the_staglier_sheet_77
+  - first:
+      213: 5832338196039670394
+    second: toro_the_staglier_sheet_80
+  - first:
+      213: 7634934298179244398
+    second: toro_the_staglier_sheet_81
+  - first:
+      213: 899749553450148243
+    second: toro_the_staglier_sheet_82
+  - first:
+      213: 5941695657099460322
+    second: toro_the_staglier_sheet_83
+  - first:
+      213: 6773078444920693698
+    second: toro_the_staglier_sheet_84
+  - first:
+      213: -2107739599840185197
+    second: toro_the_staglier_sheet_85
+  - first:
+      213: -1869014508647907555
+    second: toro_the_staglier_sheet_68
+  - first:
+      213: 5173129141856554874
+    second: toro_the_staglier_sheet_69
+  - first:
+      213: -4739485412773594852
+    second: toro_the_staglier_sheet_18.5
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1509
+        width: 291
+        height: 246
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 015397a5ba6695650800000000000000
+      internalID: 6222117246332384528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_13
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1257
+        width: 291
+        height: 247
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b643927321bcafe80800000000000000
+      internalID: -8143973697050823573
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_14
+      rect:
+        serializedVersion: 2
+        x: 41
+        y: 1004
+        width: 308
+        height: 246
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb25e2e853165f800800000000000000
+      internalID: 645529004244095676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_15
+      rect:
+        serializedVersion: 2
+        x: 411
+        y: 1004
+        width: 344
+        height: 246
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2cd148317de9084e0800000000000000
+      internalID: -1981409189460435518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_16
+      rect:
+        serializedVersion: 2
+        x: 785
+        y: 1004
+        width: 382
+        height: 246
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65e5a6693d91020c0800000000000000
+      internalID: -4602650422620299690
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_17
+      rect:
+        serializedVersion: 2
+        x: 1175
+        y: 1002
+        width: 394
+        height: 246
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 923acc2143e254e30800000000000000
+      internalID: 4487043404933145385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_18
+      rect:
+        serializedVersion: 2
+        x: 1567
+        y: 1006
+        width: 392
+        height: 246
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e67ed919e351352c0800000000000000
+      internalID: -4444185048809347218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_19
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 753
+        width: 291
+        height: 246
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71eb0d0063e014a10800000000000000
+      internalID: 1891808943577021975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_20
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 753
+        width: 290
+        height: 244
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7624ff5d994f88870800000000000000
+      internalID: 8685460822941450855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_21
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 753
+        width: 291
+        height: 243
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64ae5bed893b2e100800000000000000
+      internalID: 135868407927401030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_22
+      rect:
+        serializedVersion: 2
+        x: 876
+        y: 753
+        width: 291
+        height: 241
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8cbdf640c535dc1c0800000000000000
+      internalID: -4481834399487239224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_23
+      rect:
+        serializedVersion: 2
+        x: 1169
+        y: 753
+        width: 290
+        height: 237
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6550d123a3e561100800000000000000
+      internalID: 78353647567439190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_24
+      rect:
+        serializedVersion: 2
+        x: 1461
+        y: 753
+        width: 291
+        height: 241
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6eafa2b00ce8759c0800000000000000
+      internalID: -3938522393639978266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_25
+      rect:
+        serializedVersion: 2
+        x: 1752
+        y: 753
+        width: 291
+        height: 243
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23e93a21314c5bc40800000000000000
+      internalID: 5527539703863287346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_26
+      rect:
+        serializedVersion: 2
+        x: 2045
+        y: 753
+        width: 290
+        height: 244
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4c6eefb85feedb0a0800000000000000
+      internalID: -6864067518659631420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_32
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 501
+        width: 291
+        height: 247
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd61e4a4b7d003840800000000000000
+      internalID: 5201672392791693023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_33
+      rect:
+        serializedVersion: 2
+        x: 296
+        y: 501
+        width: 287
+        height: 247
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3c67e4a2c7486210800000000000000
+      internalID: 1326388991576468541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_34
+      rect:
+        serializedVersion: 2
+        x: 589
+        y: 503
+        width: 287
+        height: 246
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bef2f38cc6494a0c0800000000000000
+      internalID: -4565360927309877269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_35
+      rect:
+        serializedVersion: 2
+        x: 881
+        y: 501
+        width: 286
+        height: 248
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a60d62c32cecfe7b0800000000000000
+      internalID: -5192704511706738582
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_36
+      rect:
+        serializedVersion: 2
+        x: 1172
+        y: 501
+        width: 284
+        height: 248
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b840f5f642d6f14a0800000000000000
+      internalID: -6620452923956591477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_37
+      rect:
+        serializedVersion: 2
+        x: 1463
+        y: 501
+        width: 284
+        height: 247
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9e3c18ee2a0bcd6e0800000000000000
+      internalID: -1811378736277109783
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_38
+      rect:
+        serializedVersion: 2
+        x: 1752
+        y: 501
+        width: 287
+        height: 247
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 47d4f726cdb146050800000000000000
+      internalID: 5792785654064565620
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_39
+      rect:
+        serializedVersion: 2
+        x: 2048
+        y: 501
+        width: 284
+        height: 247
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bace0f8eb6513d700800000000000000
+      internalID: 563817931565231275
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_40
+      rect:
+        serializedVersion: 2
+        x: 2341
+        y: 501
+        width: 287
+        height: 248
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d924d03d9875ae470800000000000000
+      internalID: 8424642302412931741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_41
+      rect:
+        serializedVersion: 2
+        x: 2633
+        y: 501
+        width: 288
+        height: 248
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ecd2d39ac9f513b50800000000000000
+      internalID: 6571138457769160142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_42
+      rect:
+        serializedVersion: 2
+        x: 2924
+        y: 501
+        width: 289
+        height: 248
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3301a7b0ad966a60800000000000000
+      internalID: 7666988729245958973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_43
+      rect:
+        serializedVersion: 2
+        x: 3215
+        y: 501
+        width: 289
+        height: 247
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff69f0a83cf548830800000000000000
+      internalID: 4072485256489309951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_44
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 248
+        width: 291
+        height: 248
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2813c7dea64bfba80800000000000000
+      internalID: -8448836004579888766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_45
+      rect:
+        serializedVersion: 2
+        x: 296
+        y: 248
+        width: 287
+        height: 248
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 877b15ee4ef7619a0800000000000000
+      internalID: -6262677610584492168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_46
+      rect:
+        serializedVersion: 2
+        x: 589
+        y: 251
+        width: 287
+        height: 247
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 205f8e0a8372b5810800000000000000
+      internalID: 1755039603962213634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_47
+      rect:
+        serializedVersion: 2
+        x: 881
+        y: 248
+        width: 286
+        height: 250
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 84ee219d3f548a120800000000000000
+      internalID: 2425265312960278088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_48
+      rect:
+        serializedVersion: 2
+        x: 1172
+        y: 248
+        width: 284
+        height: 250
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 274ca179b0bf81850800000000000000
+      internalID: 6348099701977039986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_49
+      rect:
+        serializedVersion: 2
+        x: 1463
+        y: 248
+        width: 284
+        height: 248
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8541ef989ae637d00800000000000000
+      internalID: 969240019258446936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_50
+      rect:
+        serializedVersion: 2
+        x: 1752
+        y: 248
+        width: 287
+        height: 248
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f6f6be2392b099960800000000000000
+      internalID: 7609125316995018607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_51
+      rect:
+        serializedVersion: 2
+        x: 2048
+        y: 248
+        width: 284
+        height: 248
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8edc4dc53b529be20800000000000000
+      internalID: 3366763648722980328
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_52
+      rect:
+        serializedVersion: 2
+        x: 2341
+        y: 248
+        width: 287
+        height: 250
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e211e7bf0f19a310800000000000000
+      internalID: 1416697710154683109
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_53
+      rect:
+        serializedVersion: 2
+        x: 2633
+        y: 248
+        width: 288
+        height: 250
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8f876382ec7679a0800000000000000
+      internalID: -6235659321738817654
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_54
+      rect:
+        serializedVersion: 2
+        x: 2924
+        y: 248
+        width: 289
+        height: 250
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 908601ae113ed0850800000000000000
+      internalID: 6344977116115789833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_55
+      rect:
+        serializedVersion: 2
+        x: 3215
+        y: 248
+        width: 289
+        height: 248
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f6b2446700524c780800000000000000
+      internalID: -8663759099239584913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_56
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 139
+        width: 130
+        height: 109
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87416a09106059a20800000000000000
+      internalID: 3068365324914398328
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_65
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 160
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d88d8287c2b54060800000000000000
+      internalID: 6937147370992666839
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_66
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 0
+        width: 160
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 903f19d835780c820800000000000000
+      internalID: 2936495749972751113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_67
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 0
+        width: 160
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ca6e4d764fc0f1a0800000000000000
+      internalID: -6777689537535644985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_68
+      rect:
+        serializedVersion: 2
+        x: 487
+        y: 0
+        width: 160
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1f7df3f43def06e0800000000000000
+      internalID: 4606409832492909935
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_69
+      rect:
+        serializedVersion: 2
+        x: 647
+        y: 0
+        width: 165
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7fc49dcb85aac740800000000000000
+      internalID: 288681633407882209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toro_the_staglier_sheet_18.5
+      rect:
+        serializedVersion: 2
+        x: 1959
+        y: 1004
+        width: 394
+        height: 246
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c19fb71c027f93eb0800000000000000
+      internalID: -4739485412773594852
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      toro_the_staglier_sheet_0: 6222117246332384528
+      toro_the_staglier_sheet_13: -8143973697050823573
+      toro_the_staglier_sheet_14: 645529004244095676
+      toro_the_staglier_sheet_15: -1981409189460435518
+      toro_the_staglier_sheet_16: -4602650422620299690
+      toro_the_staglier_sheet_17: 4487043404933145385
+      toro_the_staglier_sheet_18: -4444185048809347218
+      toro_the_staglier_sheet_18.5: -4739485412773594852
+      toro_the_staglier_sheet_19: 1891808943577021975
+      toro_the_staglier_sheet_20: 8685460822941450855
+      toro_the_staglier_sheet_21: 135868407927401030
+      toro_the_staglier_sheet_22: -4481834399487239224
+      toro_the_staglier_sheet_23: 78353647567439190
+      toro_the_staglier_sheet_24: -3938522393639978266
+      toro_the_staglier_sheet_25: 5527539703863287346
+      toro_the_staglier_sheet_26: -6864067518659631420
+      toro_the_staglier_sheet_32: 5201672392791693023
+      toro_the_staglier_sheet_33: 1326388991576468541
+      toro_the_staglier_sheet_34: -4565360927309877269
+      toro_the_staglier_sheet_35: -5192704511706738582
+      toro_the_staglier_sheet_36: -6620452923956591477
+      toro_the_staglier_sheet_37: -1811378736277109783
+      toro_the_staglier_sheet_38: 5792785654064565620
+      toro_the_staglier_sheet_39: 563817931565231275
+      toro_the_staglier_sheet_40: 8424642302412931741
+      toro_the_staglier_sheet_41: 6571138457769160142
+      toro_the_staglier_sheet_42: 7666988729245958973
+      toro_the_staglier_sheet_43: 4072485256489309951
+      toro_the_staglier_sheet_44: -8448836004579888766
+      toro_the_staglier_sheet_45: -6262677610584492168
+      toro_the_staglier_sheet_46: 1755039603962213634
+      toro_the_staglier_sheet_47: 2425265312960278088
+      toro_the_staglier_sheet_48: 6348099701977039986
+      toro_the_staglier_sheet_49: 969240019258446936
+      toro_the_staglier_sheet_50: 7609125316995018607
+      toro_the_staglier_sheet_51: 3366763648722980328
+      toro_the_staglier_sheet_52: 1416697710154683109
+      toro_the_staglier_sheet_53: -6235659321738817654
+      toro_the_staglier_sheet_54: 6344977116115789833
+      toro_the_staglier_sheet_55: -8663759099239584913
+      toro_the_staglier_sheet_56: 3068365324914398328
+      toro_the_staglier_sheet_65: 6937147370992666839
+      toro_the_staglier_sheet_66: 2936495749972751113
+      toro_the_staglier_sheet_67: -6777689537535644985
+      toro_the_staglier_sheet_68: 4606409832492909935
+      toro_the_staglier_sheet_69: 288681633407882209
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
