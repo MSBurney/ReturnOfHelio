@@ -414,6 +414,77 @@ def story():
         add(n,im,(16,8))
     add("zzz",outline(np.pad(from_rows(["www...","..w...",".w....","www.ww","....w.","...ww."],{'w':0x31}),((1,1),(1,1),(0,0)))),(4,8))
 
+# ================================================================== DRAGONS  (Anigi's army in the tactical battles)
+def dragons():
+    """Four kinds, modelled on the species in references/AoH Sprites/Enemy/Dragons: fire on Seraph, ice on Wyvern,
+    stone on Hydrone, wind on Yacuwawa. Put together by DragonPose."""
+    horn=[0x2D,0x10,0x30]
+    def bead(n,r,ramp): add(n,render([ell((0,0,0),r,ramp)],(20,20),(10,10),vs=.9),(10,10))
+    def heads(p,head): turn(p+"head",head(False),(48,48),(24,28)); turn(p+"blink",head(True),(48,48),(24,28))
+    def slit(r,f,u,c,closed): return eyes(r,f,u,1.7,2.2,iris=c,closed=closed)
+    # Fire: cream scales, crimson feathered wings, a burning tail
+    cream=[0x17,0x36,0x37,0x30]; wine=[0x07,0x05,0x06]; p="drake_fire_"
+    heads(p,lambda b:[ell((0,0,0),(4.8,5.4,4.6),cream),cap((0,3,-1.2),(0,8.6,-2.6),3.0,cream,r2=2.0),ell((0,8.4,-3.8),(2.0,2.6,.9),[0x07,0x16,0x26])]+[ell((s*1.1,10.4,-1.9),(.5,.5,.5),K) for s in(-1,1)]
+        +[cap((s*2.8,-1.4,3.2),(s*4.6,-6.4,8.0),1.7,wine,r2=.4) for s in(-1,1)]+[cap((s*4.0,-1.0,.4),(s*7.6,-4.6,2.6),1.6,cream,r2=.4) for s in(-1,1)]+[cap((0,-1-2.6*k,4.4-k*1.4),(0,-3.4-2.6*k,7.2-k*1.8),1.5,[0x16,0x27,0x28],r2=.4) for k in range(2)]+slit(2.5,3.9,1.5,[0x16]*3,b))
+    turn(p+"body",[ell((0,0,0),(5.2,5.0,5.8),cream),ell((0,2.6,-.4),(3.6,3.4,4.6),[0x27,0x38,0x30])])
+    bead(p+"neck",2.9,cream); turn(p+"foot",[ell((0,1,0),(2.6,3.8,2.0),cream)]+[ell((x,4.4,-.8),(.8,1.0,.8),K) for x in(-1.4,0,1.4)])
+    for k,r in enumerate((2.9,2.4,1.9)): bead(p+f"tail{k}",r,cream)
+    for k,h in enumerate((9,7)): add(p+f"tip{k}",render([cap((0,0,-1),(0,0,h),3.2,[0x16,0x16,0x27],r2=.3),cap((0,1.6,-1),(0,1.6,h*.55),1.9,[0x27,0x28,0x38],r2=.3)],(20,28),(10,18),vs=.9),(10,18))
+    for flap,a in((0,34),(1,-14)):
+        for sd,s in(("l",-1),("r",1)):
+            turn(p+f"wing{sd}{flap}",[cap((0,0,0),(s*8.4,-4.6,6 if flap==0 else -1),1.7,wine,r2=1.0)]+[ell((s*(3.4+2.8*k),-1.8-1.7*k,(-1.6+2.0*k if flap==0 else -3.0-.6*k)),(2.4,1.7,4.6-.5*k),[0x05,0x06,0x16] if k%2 else wine,rot=(0,s*(a*.55+8*k),0)) for k in range(4)],(56,56),(28,32))
+    # Ice: a slim wyvern whose wings are its arms, crowned with icicles
+    ice=[0x01,0x11,0x21,0x31]; shard=[0x21,0x3C,0x30]; p="drake_ice_"
+    heads(p,lambda b:[ell((0,0,0),(4.4,5.0,4.2),ice),cap((0,3,-.8),(0,9.8,-2.8),2.7,ice,r2=1.3),ell((0,6.8,-3.2),(1.9,3.6,.9),[0x31,0x30,0x30])]+[cap((s*(1.2+1.5*k),-1.2-k,3.0-k*.6),(s*(1.8+2.6*k),-5.4-k*.6,9.6-k*2.2),1.4,shard,r2=.2) for s in(-1,1) for k in range(3)]+slit(2.4,3.6,1.2,[0x04]*3,b))
+    turn(p+"body",[ell((0,0,0),(4.4,4.6,6.0),ice),ell((0,2.2,-.2),(3.0,3.0,4.8),[0x31,0x30,0x30])])
+    bead(p+"neck",2.4,ice); turn(p+"foot",[ell((0,1,0),(2.2,3.6,1.8),ice)]+[ell((x,4.2,-.7),(.7,1.1,.7),W) for x in(-1.2,0,1.2)])
+    for k,r in enumerate((2.4,1.9,1.5)): bead(p+f"tail{k}",r,ice)
+    add(p+"tip0",render([cyl((0,0,0),2.7,3.2,shard,r2=.2),cyl((0,0,-3.2),2.7,1.2,shard,r2=2.7)],(20,20),(10,12),vs=.9),(10,12))
+    for flap,(ex,ez,tx,tz) in enumerate(((8,8,15,3),(8,3,14,-6))):
+        for sd,s in(("l",-1),("r",1)):
+            turn(p+f"wing{sd}{flap}",[cap((0,0,0),(s*ex*.9,-2,ez),1.5,ice,r2=1.2),cap((s*ex*.9,-2,ez),(s*tx*.86,-8,tz),1.2,ice,r2=.5),cap((s*ex*.9,-2,ez),(s*ex,-1.4,ez+3.4),.9,W,r2=.2)]
+                 +[ell((s*(ex*.5+(tx*.8-ex*.5)*f),-2.0-5.4*f,ez*.55+(tz-ez*.55)*f-2.4),(2.6,2.0,4.2-f*1.6),[0x12,0x22,0x32],rot=(0,s*(24-40*f),0)) for f in(0,.4,.8)],(64,64),(32,36))
+    # Stone: a boulder on four stout legs, with crystals growing out of the shell
+    rock=[0x0F,0x2D,0x00,0x10]; hide=[0x08,0x18,0x28,0x38]; p="drake_stone_"
+    heads(p,lambda b:[ell((0,0,0),(4.8,5.0,4.4),hide),cap((0,2.6,-1.0),(0,6.0,-1.6),3.6,hide,r2=3.0),cap((-2.2,8.0,-3.0),(2.2,8.0,-3.0),.5,K),ell((0,-1.4,2.6),(4.6,4.4,2.6),rock),cap((0,5.4,.8),(0,8.0,4.8),1.7,horn,r2=.4)]+slit(2.9,3.8,1.0,[0x07]*3,b)+[box((s*2.9,4.4,3.0),(2.2,1.2,.9),rock,rot=(0,s*14,0)) for s in(-1,1)])
+    def slabs(q,n,lv):
+        a=np.arctan2(q[...,0],q[...,1])*3.0; z=q[...,2]; row=np.floor(z/3.6); crack=(np.abs(z/3.6-np.round(z/3.6))<.13)|(np.abs(((a+row*1.1+30)%2.1)-1.05)<.12); return np.where(crack,0x0F,-1)
+    turn(p+"body",[ell((0,-.6,2.0),(9.6,10.4,8.6),rock,tex=slabs),cyl((0,-.6,-2.4),9.8,1.5,hide)]+[cyl((x,y,9.4+h*.4),1.9,h,[0x13,0x23,0x33],r2=.2,rot=(rx,ry,0)) for x,y,h,rx,ry in((0,-1,3.8,0,0),(-4.4,-3.4,2.8,-18,-24),(4.2,-4.2,3.0,-18,24))],(56,56),(28,34))
+    turn(p+"foot",[cyl((0,0,.6),3.0,2.6,hide,r2=2.6)]+[ell((x,2.6,-1.4),(.9,1.0,.9),W) for x in(-1.6,0,1.6)])
+    for k,r in enumerate((2.6,2.0)): bead(p+f"tail{k}",r,hide)
+    # Wind: a feathered serpent that never touches the ground
+    jade=[0x0A,0x1A,0x2A,0x39]; plume=[0x18,0x28,0x38]; p="drake_wind_"
+    heads(p,lambda b:[ell((0,0,0),(4.6,5.2,4.4),jade),cap((0,3,-1.0),(0,8.4,-2.0),3.0,jade,r2=2.2),ell((0,7.4,-3.2),(2.4,3.2,1.1),[0x28,0x38,0x30])]+[ell((s*1.2,10.2,-1.2),(.5,.5,.5),K) for s in(-1,1)]
+        +[ell((0,-1.6-1.9*k,5.6-1.7*k),(1.3,1.7,4.0-.5*k),[0x16,0x27,0x28] if k%2 else plume,rot=(38+14*k,0,0)) for k in range(4)]+[ell((s*5.0,-1.8,.6+1.4*k),(3.2,1.0,1.4),plume if k else [0x1A,0x2A,0x39],rot=(0,-s*(16+24*k),0)) for s in(-1,1) for k in range(3)]+slit(2.5,3.8,1.4,[0x0F]*3,b))
+    for k,r in enumerate((3.9,3.7,3.4,3.0,2.5,1.9)): turn(p+f"coil{k}",[ell((0,0,0),(r,r,r),jade),ell((0,1.4,-.3),(r*.68,r*.8,r*.8),[0x28,0x38,0x30])],(20,20),(10,10))
+    turn(p+"tip0",[ell((s*1.6,-1.6,0),(1.3,3.6,.9),plume,rot=(0,0,s*24)) for s in(-1,1)]+[ell((0,-2.4,0),(1.2,4.0,.9),[0x16,0x27,0x28])],(24,24),(12,12))
+    for flap,a in((0,30),(1,-20)):
+        for sd,s in(("l",-1),("r",1)):
+            turn(p+f"wing{sd}{flap}",[ell((s*(2.6+2.5*k),-1.0-.5*k,(1.5*k if flap==0 else -1.2*k)-.6),(2.3,.9,3.6-.5*k),[[0x1A,0x2A,0x39],plume,[0x16,0x27,0x28]][k%3],rot=(0,s*a,0)) for k in range(4)],(56,56),(28,32))
+
+# ================================================================== FINALE  (Lord Tempura) AND THE BOLTED CRATE
+def finale():
+    """A demon lord with the head of a prawn: it hangs face down, so the tail fan stands up like a crown."""
+    shell=[0x07,0x16,0x26,0x35]; batter=[0x18,0x28,0x38,0x30]; robe=[0x0F,0x04,0x13]
+    band=lambda q,n,lv:np.where(np.abs((q[...,2]+20)%4.4-.5)<.55,0x07,-1)
+    def head(b):
+        return [ell((0,0,0),(6.0,6.0,6.6),shell,tex=band),ell((0,-1.0,7.0),(5.2,5.2,4.6),shell,tex=band),ell((0,-1.8,12.0),(3.9,3.8,4.0),shell,tex=band)]\
+            +[ell((s*(1.2+2.9*k),-2.2,17.4-1.1*k),(1.9,1.0,4.6),[0x16,0x26,0x28],rot=(0,s*(9+25*k),0)) for s in(-1,1) for k in range(2)]\
+            +[cap((0,4.6,-2.8),(0,6.4,-9.6),2.8,shell,r2=.7)]+[cap((s*1.8,5.0,-3.6),(s*6.8,8.0,-10.8),.75,[0x16,0x27,0x28],r2=.35) for s in(-1,1)]+[cap((s*3.0,4.2,-1.4),(s*10.4,6.4,-5.0),.7,[0x16,0x27,0x28],r2=.3) for s in(-1,1)]\
+            +eyes(3.1,5.2,.8,2.6,3.0,iris=[0x04]*3,closed=b)+[box((s*3.2,5.6,4.6),(2.9,1.2,.9),[0x0F,0x07,0x07],rot=(0,s*22,0)) for s in(-1,1)]
+    turn("tempura_head",head(False),(56,64),(28,38)); turn("tempura_blink",head(True),(56,64),(28,38))
+    crumb=lambda q,n,lv:np.where((np.sin(q[...,0]*2.1)*np.sin(q[...,1]*2.3+q[...,2]*1.9))>.62,0x17,-1)
+    for n,b in(("tempura_face",False),("tempura_wink",True)):          # for the dialogue boxes: without the tall crown
+        im=render(head(b),(56,64),(28,38),yaw=1,vs=.9); im[:32]=0; add(n+"_1",im,(28,38))
+    turn("tempura_body",[cyl((0,0,-4),11.0,11.0,robe,r2=6.6),cyl((0,1.4,-4),7.2,10.8,[0x05,0x15,0x25],r2=4.4),torus((0,0,-.4),7.4,1.5,GOLD),ell((0,6.4,-.4),(2.4,1.8,2.6),[0x11,0x21,0x31])]
+        +[ell((s*8.2,-.4,6.6),(5.0,5.0,3.8),batter,tex=crumb) for s in(-1,1)]+[cap((s*9.4,-.6,8.6),(s*13.0,-1.4,13.6),1.7,[0x2D,0x10,0x30],r2=.3) for s in(-1,1)]+[ell((0,-3.4,7.4),(6.4,3.4,3.4),batter,tex=crumb)],(64,64),(32,38))
+    turn("tempura_claw",[ell((0,0,0),(3.4,3.4,3.4),shell),cap((-1.4,2,.8),(-2.4,8.0,2.6),2.1,shell,r2=.7),cap((1.4,2,-.8),(2.2,7.0,-1.6),1.6,shell,r2=.5)],(32,32),(16,18))
+    S=9.8
+    def bolts(q,n,lv):
+        o=np.full(q.shape[:-1],-1); u=np.where(np.abs(q[...,0])>9.2,q[...,1],q[...,0]); z=q[...,2]-8
+        o[(np.abs(np.abs(u)-7.3)<1.0)&(np.abs(np.abs(z)-5.6)<1.0)]=0x38; o[(np.abs(u-z)<.8)|(np.abs(u+z)<.8)]=0x07; return o
+    one("block_bolted",[box((0,0,7.6),(S,S,7.4),[0x08,0x17,0x27],tex=bolts)]+[box((0,0,z),(S+.7,S+.7,1.3),STEEL) for z in(1.4,14.7)]+[box((0,0,16),(S-2.4,S-2.4,.6),[0x08,0x17,0x27])]+[ell((0,S,8),(2.8,1.0,2.8),[0x05,0x15,0x25]),ell((S,0,8),(1.0,2.8,2.8),[0x05,0x15,0x25])],(48,64),(24,44),yaw=1,bands=(-.2,.6),inner=0)
+
 def pack():
     items=sorted(SPR.items(),key=lambda k:(-k[1][0].shape[0],-k[1][0].shape[1],k[0])); W_=1024; x=y=1; rowh=0; pos={}; seen={}
     for n,(im,ox,oy) in items:
@@ -438,7 +509,7 @@ def _job(j):
 
 if __name__=="__main__":
     from concurrent.futures import ProcessPoolExecutor
-    jobs=[("props",0),("enemies",0),("anigi",0)]+[("helio",f) for f in FORMS]+[("vixen",f) for f in VIXEN]+[("fx",0),("folk",0),("story",0)]
+    jobs=[("props",0),("enemies",0),("anigi",0)]+[("helio",f) for f in FORMS]+[("vixen",f) for f in VIXEN]+[("fx",0),("folk",0),("story",0),("dragons",0),("finale",0)]
     with ProcessPoolExecutor(max_workers=min(6,max(1,(__import__("os").cpu_count() or 2)-2))) as ex:
         done=list(ex.map(_job,jobs))
     SPR.clear()

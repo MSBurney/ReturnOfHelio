@@ -86,7 +86,7 @@
 ],
 "objects": [
 {"t":"start","x":4,"y":27},
-{"t":"sign","x":7,"y":24,"text":"TEMPURA KEEP. KING RIBBIT SWALLOWED THE LAST SUN SHARD."},
+{"t":"sign","x":7,"y":24,"text":"TEMPURA KEEP. KING RIBBIT DRINKS EVERY RIVER DRY FOR HIS LORD."},
 {"t":"torch","x":3,"y":22},
 {"t":"torch","x":12,"y":22},
 {"t":"torch","x":19,"y":21},
@@ -128,7 +128,15 @@
 {"t":"hopper","x":42,"y":24},
 {"t":"sign","x":39,"y":22,"text":"ONLY THE KEY OF THE GRINDING HALLS OPENS THE SUN TOWER."},
 {"t":"barrel","x":44,"y":31},
-{"t":"barrel","x":45,"y":31}
+{"t":"barrel","x":45,"y":31},
+{"t":"coin","x":29,"y":30,"z":3},
+{"t":"coin","x":30,"y":30,"z":4},
+{"t":"coin","x":32,"y":30,"z":4},
+{"t":"coin","x":33,"y":30,"z":4},
+{"t":"coin","x":35,"y":30,"z":4},
+{"t":"coin","x":36,"y":30,"z":3},
+{"t":"sign","x":26,"y":30,"text":"FEELING BRAVE? JUMP TWICE AND DASH OVER THE GAP. NO FLAMES THERE!"},
+{"t":"bolted","x":42,"y":29,"holds":"oneup"}
 ]
 },
 {"id": "halls", "title": "Grinding Halls", "w": 42, "h": 46, 

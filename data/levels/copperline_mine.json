@@ -118,7 +118,8 @@
 {"t":"coin","x":25,"y":18},
 {"t":"coin","x":26,"y":18},
 {"t":"coin","x":28,"y":18},
-{"t":"itembox","x":14,"y":17,"holds":"coin"}
+{"t":"itembox","x":14,"y":17,"holds":"coin"},
+{"t":"bolted","x":8,"y":23,"holds":"heart"}
 ]
 },
 {"id": "flooded", "title": "Flooded Cut", "w": 34, "h": 28, 
@@ -465,6 +466,8 @@
 {"t":"lamp","x":32,"y":28},
 {"t":"barrel","x":31,"y":37},
 {"t":"barrel","x":32,"y":37},
+{"t":"form","x":30,"y":28,"form":"time"},
+{"t":"sign","x":31,"y":30,"text":"HEAVY FEET? THE TIME STONE TURNS YOU BACK TO YOUR OLD SELF."},
 {"t":"form","x":35,"y":32,"form":"metal"},
 {"t":"switch","x":35,"y":35,"ch":1},
 {"t":"sign","x":34,"y":31,"text":"METALSAUR: DASH THROUGH CRACKED ROCK. THE SWITCH OPENS A SHORTCUT TO THE YARD."},

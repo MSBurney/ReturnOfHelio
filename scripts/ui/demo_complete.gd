@@ -5,7 +5,7 @@ extends Control
 
 const CREDITS := [
 	["RETURN OF HELIO", 1], ["PROTOTYPE DEMO", 2], ["", 0],
-	["CAST", 1], ["HELIO", 0], ["ANIGI", 0], ["NIBBLER   HOPPER   BUZZFLY", 0], ["SPITTER   SPIKEBACK", 0], ["SHIELD KNIGHT", 0], ["KING RIBBIT", 0], ["LIEN", 0], ["GAUNT, GRAPPLE AND HAPPYDAY", 0], ["ANGELS AND DEMONS", 0], ["", 0],
+	["CAST", 1], ["HELIO", 0], ["ANIGI", 0], ["NIBBLER   HOPPER   BUZZFLY", 0], ["SPITTER   SPIKEBACK", 0], ["SHIELD KNIGHT", 0], ["KING RIBBIT", 0], ["LORD TEMPURA", 0], ["LIEN", 0], ["GAUNT, GRAPPLE AND HAPPYDAY", 0], ["DRAGONS, ANGELS AND DEMONS", 0], ["", 0],
 	["LEVELS", 1], ["HIGUERA HILLS", 0], ["COPPERLINE MINE", 0], ["FROSTBELL PEAKS", 0], ["TEMPURA KEEP", 0], ["", 0],
 	["MADE WITH GODOT ENGINE", 2], ["", 0], ["", 0],
 	["THE LEVEL EDITOR IS ON THE TITLE SCREEN.", 0], ["BUILD SOMETHING!", 0], ["", 0], ["", 0], ["THANK YOU FOR PLAYING!", 1],
@@ -69,7 +69,7 @@ func _draw() -> void:
 	if _t < 9.0:
 		UI.window(self, Rect2(73, 28, 280, 150), 2)
 		UI.center(self, "DEMO COMPLETE!", Vector2(213, 40), UI.GOLD)
-		UI.center(self, "THE SUN SHINES ON TEMPURA AGAIN", Vector2(213, 56), UI.SKY)
+		UI.center(self, "THE WATER FLOWS THROUGH THE ISLES AGAIN", Vector2(213, 56), UI.SKY)
 		var rows := [["BEST TIMES TOTAL", UI.time_text(_best)], ["SUN COINS", "%d/%d" % [_coins, _coins_all]], ["RELICS", "%d/%d" % [GameState.total_relics(), GameState.campaign.size() * 3]], ["SECRET EXITS", "%d/%d" % [_secrets, _secrets_all]]]
 		for i in rows.size():
 			if _t > 0.8 + i * 0.4:

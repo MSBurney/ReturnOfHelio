@@ -38,10 +38,11 @@ const ALL := {
 	"lantern": {"name": "Homing Lantern", "cat": "Gimmicks", "icon": "lantern_0", "script": "lantern", "z": 2},
 	"platform": {"name": "Moving Platform", "cat": "Gimmicks", "icon": "plat_wood_1", "script": "platform", "z": 0, "props": [["size", "Size", "int", 2, [1, 2]], ["dx", "Move ↘", "int", 4, [-24, 24]], ["dy", "Move ↙", "int", 0, [-24, 24]], ["dz", "Move ↑", "int", 0, [-10, 10]], ["speed", "Speed", "int", 4, [1, 12]], ["mode", "Mode", "pick", "loop", ["loop", "ride", "switch"]], ["ch", "Channel", "int", 1, [1, 9]]]},
 	"cart": {"name": "Minecart", "cat": "Gimmicks", "icon": "cart_x", "script": "minecart", "props": [["face", "Heads", "dir", 1], ["speed", "Speed", "int", 13, [6, 20]]]},
-	"switch": {"name": "Switch", "cat": "Gimmicks", "icon": "button_up", "script": "floor_switch", "props": [["ch", "Channel", "int", 1, [1, 9]], ["timer", "Seconds (0=stay)", "int", 0, [0, 30]]]},
+	"switch": {"name": "Switch", "cat": "Gimmicks", "icon": "button_up", "script": "floor_switch", "props": [["ch", "Channel", "int", 1, [1, 9]], ["timer", "Seconds (0=stay)", "int", 0, [0, 30]], ["hold", "Only while held", "bool", false]]},
 	"gate": {"name": "Gate", "cat": "Gimmicks", "icon": "gate_s", "script": "gate", "props": [["ch", "Channel", "int", 1, [1, 9]], ["face", "Faces", "dir", 2]]},
 	"fan": {"name": "Updraft Fan", "cat": "Gimmicks", "icon": "fan", "script": "fan", "props": [["power", "Height", "int", 4, [1, 8]]]},
 	"cracked": {"name": "Cracked Rock", "cat": "Gimmicks", "icon": "block_cracked", "script": "breakable", "props": [["tall", "Height", "int", 1, [1, 3]]]},
+	"bolted": {"name": "Bolted Crate", "cat": "Gimmicks", "icon": "block_bolted", "script": "breakable", "props": [["holds", "Holds", "pick", "coins", ["coins", "heart", "oneup", "dashdust", "rockdust"]]]},
 	"bramble": {"name": "Bramble", "cat": "Gimmicks", "icon": "bramble", "script": "breakable", "props": [["tall", "Height", "int", 1, [1, 3]]]},
 	"iceblock": {"name": "Ice Block", "cat": "Gimmicks", "icon": "block_ice", "script": "breakable", "props": [["tall", "Height", "int", 1, [1, 3]]]},
 	# --- hazards
@@ -72,7 +73,7 @@ const REVEAL := {
 	"coin": Sprites.Reveal.TREASURE, "heart": Sprites.Reveal.TREASURE, "oneup": Sprites.Reveal.TREASURE, "relic": Sprites.Reveal.TREASURE, "form": Sprites.Reveal.TREASURE,
 	"rockdust": Sprites.Reveal.TREASURE, "dashdust": Sprites.Reveal.TREASURE, "itembox": Sprites.Reveal.TREASURE, "key": Sprites.Reveal.TREASURE,
 	"spring": Sprites.Reveal.GIMMICK, "lantern": Sprites.Reveal.GIMMICK, "platform": Sprites.Reveal.GIMMICK, "cart": Sprites.Reveal.GIMMICK, "fan": Sprites.Reveal.GIMMICK,
-	"cracked": Sprites.Reveal.GIMMICK, "bramble": Sprites.Reveal.HAZARD, "iceblock": Sprites.Reveal.GIMMICK,
+	"cracked": Sprites.Reveal.GIMMICK, "bolted": Sprites.Reveal.TREASURE, "bramble": Sprites.Reveal.HAZARD, "iceblock": Sprites.Reveal.GIMMICK,
 	"spiketrap": Sprites.Reveal.HAZARD, "flame": Sprites.Reveal.HAZARD, "crusher": Sprites.Reveal.HAZARD, "boulder": Sprites.Reveal.HAZARD,
 }
 const ENEMY_SCRIPTS := ["nibbler", "hopper", "buzzfly", "spitter", "spikeback", "knight", "king_ribbit"]

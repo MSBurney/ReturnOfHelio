@@ -66,9 +66,7 @@ class Patrol extends Entity:
 	func show_as(look: Variant) -> void:
 		reveal = Sprites.Reveal.FOE
 		if look is Array:
-			person = HeroPose.new()
-			person.who = look[0]
-			person.form = look[1]
+			person = DragonPose.create(look)
 		else:
 			view = ObjectDB.create(str(look)) as Enemy
 			view.setup({})
@@ -366,7 +364,8 @@ func _draw_front() -> void:
 		UI.center(f, "JUMP OVER THE ENEMY, OR TOUCH IT TO FIGHT", Vector2(213, 222), UI.WHITE)
 	f.draw_rect(Rect2(0, 0, 426, 18), Color.BLACK)
 	Sprites.draw_icon(f, GameState.hero + "_default_head_1", Rect2(6, 0, 18, 17))
-	UI.text(f, "×%d" % GameState.lives, Vector2(27, 5))
+	if GameState.rule("lives"):
+		UI.text(f, "×%d" % GameState.lives, Vector2(27, 5))
 	Sprites.draw_icon(f, "relic_0", Rect2(62, 3, 12, 12))
 	UI.text(f, "%d/%d" % [GameState.total_relics(), GameState.campaign.size() * 3], Vector2(78, 5))
 	if GameState.stash != "":

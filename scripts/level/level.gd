@@ -470,6 +470,8 @@ func _after_death() -> void:
 	_place_players(_check_pos)
 	AudioManager.resume_music()
 	TransitionManager.uncover()
+	if deaths % 3 == 0 and GameState.settings["levels"] != "Easy":
+		hud.hint("TOUGH SPOT? OPTIONS > LEVELS > EASY GIVES YOU MORE HEARTS.")
 
 func restart() -> void:
 	get_tree().paused = false

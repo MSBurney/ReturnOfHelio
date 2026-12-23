@@ -37,6 +37,9 @@ func _main() -> void:
 		_row("Fullscreen", "fullscreen"), _row("Sharp Pixels", "pixel_perfect"), _row("Level Timer", "show_timer"),
 		{"heading": "COMFORT"},
 		_row("Screen Shake", "shake"), _row("Hit Pause", "hit_stop"), _row("Fewer Flashes", "reduced_flashes"), _row("See Through Walls", "see_through"),
+		{"heading": "DIFFICULTY"},
+		_row("Levels", "levels", {"options": GameState.DIFFICULTY.keys()}),
+		_row("No Damage in Levels", "no_damage"),
 		_row("Battles", "battles", {"options": TacticsBoard.LEVELS.keys()}),
 		{"label": "Controls...", "act": _controls},
 		{"label": "Done", "act": _done},
@@ -76,5 +79,5 @@ func _done() -> void:
 	closed.emit()
 
 func _draw() -> void:
-	if _menu and _menu.items.size() > 15:
+	if _menu and _menu.title == "CONTROLS":
 		UI.center(self, "SOLO: BOTH SETS WORK. GAMEPADS WORK TOO.", Vector2(213, 226), UI.SKY)

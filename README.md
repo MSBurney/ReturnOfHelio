@@ -23,8 +23,21 @@ Alone, you can use either set. In co-op, player 1 has the left set and player 2 
 
 - **Co-op slingshot:** run apart until the band between you is stretched and clicks, then one of you lets go of the direction. That one is shot past the other.
 - **Ice blocks:** Phocid's ice freezes most enemies for a few seconds. Push them, stand on them, use them on floor switches, or let them float on water as a stepping stone. Punches, dashes and fire break them.
+- **Bolted crates** only break when a hero is shot into them with the slingshot, so they need two players.
 - **Every 100 coins** give an extra life. The count carries over from level to level.
 - **Hidden things show through walls** as dotted, colored outlines: enemies and hazards, treasure, doors and switches each have their own color. Turn it off with *Options > See Through Walls*.
+
+## Difficulty
+
+New Game asks for Easy, Normal or Hard. It sets the levels and the battles, and both can be changed separately later under *Options > Difficulty*.
+
+| | Hearts | Lives | Falling | Safe time after a hit | Breath under water |
+|---|---|---|---|---|---|
+| Easy | 5 | Endless | Does not hurt | 2.0 s | 4.0 s |
+| Normal | 3 | 5 | Costs a heart | 1.1 s | 2.0 s |
+| Hard | 2 | 5 | Costs a heart | 0.8 s | 1.5 s |
+
+*No Damage in Levels* is for looking around without any risk. After a game over you can also continue on Easy. The numbers are in `DIFFICULTY` in `scripts/core/game_state.gd`.
 
 ## Secret character
 
@@ -36,9 +49,9 @@ On the title screen, before pressing start, enter **↑ ↑ ↓ ↓ ← → ← 
 
 ## Story scenes
 
-New Game starts with a short opening, and a second scene follows the first level, when Lien joins. Jump continues, Esc or Start skips.
+New Game starts with a short opening, a second scene follows the first level, when Lien joins, and the ending plays after King Ribbit. Jump continues, Esc or Start skips.
 
-**Change or add scenes:** `data/story.json`. A scene is a list of shots, each with a small map, actors and steps (`say`, `move`, `face`, `show`, `hide`, `sfx`, `shake`, `wait`). `play_story()` in `scripts/core/game_state.gd` starts one.
+**Change or add scenes:** `data/story.json`. A scene is a list of shots, each with a small map, actors and steps (`say`, `move`, `face`, `show`, `hide`, `sfx`, `music`, `shake`, `flood`, `wait`). `play_story()` in `scripts/core/game_state.gd` starts one.
 
 ## Tactical battles
 
@@ -49,7 +62,7 @@ Once a path opens on the world map, an enemy patrols it. Jump over it, turn back
 - There are three battles, one for each stretch of the map: defeat the leader (★), defeat everyone, or hold out for 5 turns. The goal is always at the top right, and losing Anigi loses the battle. Attacks never miss, and the forecast shows the exact result.
 - **Attack** opens a menu with *Hint* (suggests a unit, a place and a target) and *Undo* (as many moves as you like, even past an enemy turn). After a defeat you can redo the last turn.
 - While moving, blue cells are safe and purple ones can be attacked. The panel at the bottom right shows the most health you could lose there.
-- *Options > Battles* sets Easy, Normal or Hard. Hard uses the unit stats as written; the others weaken the enemies (`LEVELS` in `scripts/tactics/tactics_board.gd`).
+- *Options > Difficulty > Battles* sets Easy, Normal or Hard. Hard uses the unit stats as written; the others weaken the enemies (`LEVELS` in `scripts/tactics/tactics_board.gd`).
 - Units earn experience for hitting, for defeating enemies and for still standing at the end, about one level per won battle, up to level 5. Levels are saved. A dragon that joins later starts at the army's average.
 - In co-op the players take turns commanding, one turn each.
 - **Try it straight away:** open `scenes/battle.tscn` in Godot and press **F6**.
@@ -64,7 +77,7 @@ Title screen > Level Editor. Pick something at the bottom and click to place it.
 - **R** turns ramps, conveyors, doors and enemies. **Q / E** set the height of new ground. **B** changes brush size.
 - **F5** plays from the start, **F6** from the cursor. **Esc** returns to the editor.
 - Doors pair up by number. Place two and they connect, in the same room or between rooms.
-- Switches open gates and start platforms that share their channel number.
+- Switches open gates and start platforms that share their channel number. With *Only while held*, a switch springs back as soon as no hero or frozen enemy stands on it.
 - A jump clears 1 block and a double jump clears 2 (Serpent: 4). Nothing standing on a ledge adds to that: the homing attack only locks on to what is really within reach, with a clear path, on ground a double jump could get to. Lanterns are the exception; they are made for climbing.
 - A gap of 3 cells is comfortable and 5 is the most to ask for. A running double jump clears up to 8, with an air dash up to 11, and Serpent or Dash Dust even more, so use height rather than a gap to keep players out.
 - In the air the hero's shadow has a ring: yellow over ground, red over a pit or something that hurts. The smaller ring shows where the jump will land.
@@ -84,12 +97,21 @@ Your levels are saved in `user://levels`. When the game is started from the Godo
 | `scripts/editor`, `scripts/ui` | Level editor, menus, HUD, world map |
 | `data` | Levels, world map, `campaign.json` (level order and secret exits), `battles.json` (tactical battles), `story.json` (story scenes) |
 | `tools` | Python scripts that generate the art, audio and the four levels |
+| `tests` | Automated tests, see below |
 
 **Add an object or enemy:** write a script that extends `Entity` or `Enemy` and add one entry to `scripts/level/object_db.gd`. It then appears in the editor and in levels. Enemy scripts also need their name in `ENEMY_SCRIPTS`. If it should show through walls, add it to `REVEAL` in the same file.
 
 **Add a level:** build it in the editor, put the file in `data/levels` and add it to `data/campaign.json`.
 
 **Change art or sound:** edit the files in `assets` directly, or change a generator and run it again (needs `numpy`, `pillow` and `soundfile`). Generators overwrite their output, including `tools/levels/build.py`, which rewrites the four campaign levels.
+
+## Tests
+
+    python tests/run.py --quick        after every change, under a minute
+    python tests/run.py                everything that needs no window
+    python tests/run.py --screens      also menus, stories and battles, in real windows
+
+They need Python and Godot. On Windows, write `py` instead of `python` if the latter is not found. They work on a temporary copy, so your save is safe. [tests/README.md](tests/README.md) explains them.
 
 ## Export for itch.io
 

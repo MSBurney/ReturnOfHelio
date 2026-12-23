@@ -1,0 +1,48 @@
+# Tests
+
+These play and measure the game automatically. Run them before you commit, and after changing jumps, enemies, levels, menus or battles.
+
+You need Python 3.9 or newer and Godot 4.8. No extra Python packages. On Windows, write `py` instead of `python` if the latter is not found or opens the Microsoft Store.
+
+```
+python tests/run.py --quick          the short version, under a minute
+python tests/run.py                  everything that needs no window
+python tests/run.py --screens        also menus, stories and battles, in real windows
+python tests/run.py checks routes    only tests whose name contains one of these words
+python tests/run.py --list           show the names
+```
+
+**Your save is safe.** The tests run on a temporary copy of the project under another name. Starting a test scene directly in Godot does nothing, for the same reason.
+
+If Godot is not found, set the `GODOT` environment variable to the full path of the program.
+
+## What is tested
+
+| Name | What it does |
+|---|---|
+| scripts compile | Loads every script and shader. If this fails, the rest is skipped |
+| locks | Calculates whether anything behind a lock can be reached without its key, using the longest jumps |
+| checks | Movement, fighting, objects, level editor, newer moves, level spots, difficulty |
+| routes | A bot finishes every level through every exit, with real button presses |
+| random | Mashes buttons in levels and battles, looking for errors and dead ends |
+| odds | Simulates each battle many times. Following the hints must win at least 85% on Easy and Normal |
+| limits | Measures how high and far each form gets, and looks for climbing that should not work |
+| screens | Drives the menus, stories, map and battles, and saves pictures to look through |
+
+The windows of `screens` open outside the visible screen. They run in real time, so a very busy computer can make one fail. Run that one again on its own before looking for a bug, for example `python tests/run.py "screens story"`.
+
+## When something fails
+
+The lines under a failed test say what went wrong. Add `--keep` to keep the full logs; the folder is printed at the end.
+
+If you changed something on purpose, such as jump height, the test may need the new number. Most are in `tests/godot/checks.gd`.
+
+**Levels edited in the level editor:** `locks` and `routes` read `tools/levels/build.py`, not the level files. If you change a campaign level in the editor, make the same change there, or these two test the old layout.
+
+## What the tests cannot tell you
+
+Whether the game is fun, fair, good to look at or good to hear. The bots know every route and never get confused. Only people can judge that.
+
+## Adding a test
+
+Add a few lines to the matching function in `tests/godot/checks.gd`. `room([...])` builds a small test room from a list of objects, `press("jump")` presses a button, `fr(60)` waits a second, and `check("name", condition)` records the result.

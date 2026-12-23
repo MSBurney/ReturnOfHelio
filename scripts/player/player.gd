@@ -50,11 +50,9 @@ const DASH_WINDOW := 0.12
 const AIR_DASH := 0.6              ## share of the ground dash; one per jump, keeps its height
 const AIR_DASH_WINDOW := 0.06      ## jump + attack have to come this close together in the air
 const SLING_SPEED := 27.0          ## co-op slingshot, see Level._co_op
-const INVULN_TIME := 1.1
 # --- new surfaces
 const BELT_SPEED := 6.0
 const BOOST_SPEED := 25.0
-const SINK_TIME := 2.0
 
 signal died
 
@@ -141,6 +139,15 @@ func configure(id: int) -> void:
 	pose.who = GameState.hero if id == 1 else "anigi"
 	for a: String in ["move_left", "move_right", "move_up", "move_down", "jump", "attack", "dash"]:
 		_actions[a] = StringName("p%d_%s" % [id, a])
+	_set_hearts()
+	hp = max_hp
+	GameState.settings_changed.connect(_set_hearts)
+
+## Changing the difficulty mid-level keeps full hearts full and never adds any to a hurt hero.
+func _set_hearts() -> void:
+	var full := hp >= max_hp
+	max_hp = GameState.rule("hearts")
+	hp = max_hp if full else mini(hp, max_hp)
 
 # ------------------------------------------------------------------ input
 func _down(a: String) -> bool:
@@ -757,7 +764,7 @@ func _surface(delta: float) -> void:
 			sink += delta
 			if fmod(sink, 0.35) < delta:
 				level.effects.spawn(world_pos + Vector3(0, 0, 8), Vector3(0, 0, 20), ["bubble"], 0.4)
-			if sink > SINK_TIME:
+			if sink > GameState.rule("breath"):
 				_fell()
 				return
 	elif t == Tiles.LAVA:
@@ -788,10 +795,11 @@ func _surface(delta: float) -> void:
 					return
 			_safe = world_pos
 
-## Fell off the level or drowned: lose a heart and return to the last safe footing.
+## Fell off the level or drowned: lose a heart, except on Easy, and return to the last safe footing.
 func _fell() -> void:
 	_invuln = 0.0
-	hurt(1, Vector2.ZERO, true)
+	if GameState.rule("falls_hurt") and not GameState.settings["no_damage"]:
+		hurt(1, Vector2.ZERO, true)
 	if not is_dead:
 		respawn_at(_safe)
 		_invuln = 1.5
@@ -821,7 +829,7 @@ func respawn_at(p: Vector3) -> void:
 
 # ------------------------------------------------------------------ damage
 func vulnerable() -> bool:
-	return not (is_dead or _invuln > 0.0 or star_time > 0.0 or is_dashing or is_homing or sling_time > 0.0 or _homing_invuln > 0.0 or control_locked)
+	return not (is_dead or GameState.settings["no_damage"] or _invuln > 0.0 or star_time > 0.0 or is_dashing or is_homing or sling_time > 0.0 or _homing_invuln > 0.0 or control_locked)
 
 ## Contact with enemies and hazards. Metalsaur armour shrugs off everything except crushing.
 func hurt_by(amount: int, dir: Vector2, kind: String = "contact") -> void:
@@ -835,12 +843,12 @@ func hurt_by(amount: int, dir: Vector2, kind: String = "contact") -> void:
 	hurt(amount, dir)
 
 func hurt(amount: int, dir: Vector2, unavoidable: bool = false) -> void:
-	if is_dead or level._busy or (_invuln > 0.0 and not unavoidable) or (star_time > 0.0 and not unavoidable):
+	if is_dead or level._busy or GameState.settings["no_damage"] or (_invuln > 0.0 and not unavoidable) or (star_time > 0.0 and not unavoidable):
 		return
 	_end_dash()
 	is_homing = false
 	_charging = false
-	_invuln = INVULN_TIME
+	_invuln = GameState.rule("grace")
 	_flash = 0.12
 	_hurt_time = 0.3
 	state = State.HURT

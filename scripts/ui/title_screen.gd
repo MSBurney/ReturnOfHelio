@@ -12,6 +12,7 @@ var _terrain: Terrain
 var _front: Control
 var _menu: MenuList
 var _panel: OptionsPanel
+var _choosing: MenuList             ## the menu that asks for a difficulty
 var _helio := HeroPose.new()
 var _anigi := HeroPose.new()
 var _logo: Texture2D = load("res://assets/gfx/logo.png")
@@ -110,7 +111,7 @@ func _main_menu(at: String = "") -> void:
 		items.append({"label": "Continue", "act": GameState.to_map})
 		items.append({"label": "New Game", "act": _confirm_new})
 	else:
-		items.append({"label": "Start Game", "act": GameState.new_game})
+		items.append({"label": "Start Game", "act": _pick_difficulty})
 	if GameState.secret_hero:
 		items.append({"label": "Hero", "get": func() -> String: return GameState.HEROES[GameState.hero], "set": _pick_hero, "options": [GameState.HEROES["helio"], GameState.HEROES["vixen"]]})
 	items.append({"label": "Players", "get": func() -> int: return GameState.player_count, "set": GameState.set_player_count, "options": [1, 2]})
@@ -126,7 +127,21 @@ func _pick_hero(shown: String) -> void:
 	_helio.who = GameState.hero
 
 func _confirm_new() -> void:
-	_swap([{"label": "No", "act": _main_menu}, {"label": "Yes, start over", "act": GameState.new_game}], 220, 140, "Erase your saved progress?").cancelled.connect(_main_menu)
+	_swap([{"label": "No", "act": _main_menu}, {"label": "Yes, start over", "act": _pick_difficulty}], 220, 140, "Erase your saved progress?").cancelled.connect(_main_menu)
+
+const DIFFICULTY_NOTES := {
+	"Easy": "5 HEARTS, ENDLESS LIVES, SAFE FALLS",
+	"Normal": "3 HEARTS AND 5 LIVES",
+	"Hard": "2 HEARTS, AND BATTLES AT FULL STRENGTH",
+}
+
+func _pick_difficulty() -> void:
+	var items: Array = []
+	for d: String in GameState.DIFFICULTY:
+		items.append({"label": d, "act": GameState.new_game.bind(d)})
+	_choosing = _swap(items, 220, 134, "How do you want to play?")
+	_choosing.select(GameState.settings["levels"])
+	_choosing.cancelled.connect(_main_menu)
 
 func _options() -> void:
 	_menu.queue_free()
@@ -220,7 +235,10 @@ func _draw_front() -> void:
 	if not _started and int(_t * 2.0) % 2 == 0:
 		UI.center(f, "PRESS START", Vector2(213, 150), UI.WHITE)
 		UI.center(f, "ENTER, SPACE OR (A)", Vector2(213, 164), UI.SKY)
-	if _note_t > 0.0:
+	if is_instance_valid(_choosing) and _choosing == _menu:
+		UI.center(f, DIFFICULTY_NOTES[_choosing.items[_choosing.index]["label"]], Vector2(213, 205), UI.SKY)
+		UI.center(f, "YOU CAN CHANGE THIS LATER UNDER OPTIONS", Vector2(213, 218), UI.DIM)
+	elif _note_t > 0.0:
 		UI.center(f, _note, Vector2(213, 226), UI.GOLD)
 	elif not _started:
 		UI.center(f, "PROTOTYPE DEMO", Vector2(213, 226), UI.DIM)

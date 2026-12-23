@@ -17,10 +17,20 @@ const COINS_PER_LIFE := 100
 const HEROES := {"helio": "Helio", "anigi": "Anigi", "vixen": "Tiera"}     ## sprite prefix -> name shown in the game
 const SECRET_HERO_NAME := "Tiera Vulpes"     ## her full name, for announcements and credits
 
+## Options > Levels. hearts, seconds of safety after a hit, seconds a hero can swim, whether a fall
+## costs a heart and whether losing all hearts costs a life.
+const DIFFICULTY := {
+	"Easy": {"hearts": 5, "grace": 2.0, "breath": 4.0, "falls_hurt": false, "lives": false},
+	"Normal": {"hearts": 3, "grace": 1.1, "breath": 2.0, "falls_hurt": true, "lives": true},
+	"Hard": {"hearts": 2, "grace": 0.8, "breath": 1.5, "falls_hurt": true, "lives": true},
+}
+
 const DEFAULT_SETTINGS := {
 	"master": 8, "music": 7, "sfx": 8,
 	"fullscreen": false, "pixel_perfect": false,
 	"shake": true, "hit_stop": true, "reduced_flashes": false, "see_through": true, "show_timer": true,
+	"levels": "Normal",              ## DIFFICULTY
+	"no_damage": false,              ## for exploring: nothing hurts in the levels
 	"battles": "Normal",             ## TacticsBoard.LEVELS
 	"bindings": {},
 }
@@ -92,8 +102,13 @@ func _reset() -> void:
 func has_progress() -> bool:
 	return not records.is_empty()
 
-func new_game() -> void:
+## One choice for levels and battles; Options can set them apart later.
+func new_game(difficulty: String = "") -> void:
 	_reset()
+	if DIFFICULTY.has(difficulty):
+		settings["levels"] = difficulty
+		settings["battles"] = difficulty
+		settings_changed.emit()
 	save_progress()
 	play_story("opening")
 
@@ -105,9 +120,10 @@ func play_story(id: String) -> void:
 func end_story() -> void:
 	if story not in story_seen:
 		story_seen.append(story)
+	var next := DEMO_COMPLETE if story == "finale" else WORLD_MAP
 	story = ""
 	save_progress()
-	go(WORLD_MAP)
+	go(next)
 
 func has_lien() -> bool:
 	return "rescue" in story_seen
@@ -174,8 +190,14 @@ func add_to_purse(n: int) -> bool:
 	add_lives(1)
 	return true
 
+## One value from DIFFICULTY for the chosen setting.
+func rule(k: String) -> Variant:
+	return DIFFICULTY.get(settings["levels"], DIFFICULTY["Normal"])[k]
+
 ## Returns false when that was the last one.
 func lose_life() -> bool:
+	if not rule("lives"):
+		return true
 	lives -= 1
 	return lives > 0
 
@@ -270,7 +292,7 @@ func leave_level() -> void:
 	save_progress()
 	if _finale:
 		_finale = false
-		go(DEMO_COMPLETE)
+		play_story("finale")
 	elif _return_to == WORLD_MAP:
 		to_map()
 	else:
@@ -349,4 +371,6 @@ func load_progress() -> void:
 	for k: String in d.get("army", {}):
 		army[k] = int(d["army"][k])
 	secret_hero = bool(d.get("secret_hero", false))
+	if not DIFFICULTY.has(settings["levels"]):
+		settings["levels"] = "Normal"
 	hero = "vixen" if secret_hero and str(d.get("hero", "")) == "vixen" else "helio"
