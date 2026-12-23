@@ -63,6 +63,7 @@ Between levels you walk around a small world map. Enemies patrol its paths, and 
 | 2026-12-23 | Battles made friendlier for beginners: difficulty choice, hints, undo, danger colors. |
 | 2026-12-23 | Fixed unintended level skips, menus racing with an analogue stick, and the missing landing shadow over gaps. |
 | 2026-12-23 | Two more battles, so every stretch of the world map has one. Units now gain levels. |
+| 2026-12-23 | Compared the game with the design documents and added what was missing most: air dash, co-op band and slingshot, story opening with Lien, angels and demons in battles, ice blocks, extra lives for coins. Also hidden things showing through walls, and quick switching between party members. |
 
 ---
 
@@ -81,7 +82,7 @@ Four levels, 18 rooms, three relics per level (12 in total).
 
 ### Moves
 
-Jump, double jump, homing attack, stomp, three-hit punch combo, charged blast, dash. Helio has three hearts and five lives, and rooms have checkpoints.
+Jump, double jump, homing attack, stomp, three-hit punch combo, charged blast, dash, and one air dash per jump. Helio has three hearts and five lives, and rooms have checkpoints. Every 100 coins give an extra life; the count carries over between levels.
 
 ### Forms and power-ups
 
@@ -98,10 +99,27 @@ Jump, double jump, homing attack, stomp, three-hit punch combo, charged blast, d
 
 Nibbler, Hopper, Buzzfly, Spitter, Spikeback and Shield Knight, plus the boss **King Ribbit** (three phases, three hits each).
 
+### Ice blocks
+
+Phocid's ice turns most enemies into a block of ice for 7 seconds. The first hit freezes without hurting. A block can be pushed and stood on, holds down floor switches, and floats on water level with the shore. It melts on lava, and an enemy that thaws in water is defeated. Punches, dashes and fire shatter it. Jumping off a block never gets you higher than jumping from the ground. No level needs ice blocks yet.
+
+### Seeing through walls
+
+Anything important that is hidden behind a wall or raised ground shows through it as a dotted, colored outline: pink for enemies, orange for hazards, gold for treasure (also keys and forms), green for ways onward (doors, gates, switches, signs, goals), sky blue for springs, lanterns, platforms and other gadgets. The heroes show too, and doors and similar things on the floor get dotted marks. Things in plain view are drawn as before. It can be turned off under *Options > See Through Walls*.
+
+What shows, and in which color, is the `REVEAL` table in `scripts/level/object_db.gd`. **Add new objects there.** Doors marked as secret are left out on purpose, so the effect does not give them away.
+
+### Story scenes
+
+- **Opening** (New Game): Lien is caught by three crooks in a storm, and Helio and Anigi hear the call for help.
+- **Rescue** (after the first level): Lien is freed and joins as a small ball of light that follows the players and flies ahead to a form orb that is near. Lien is a companion only and cannot fight.
+
+Both can be skipped. Text and staging are in `data/story.json`. The wording is a first draft based on Part 6 of the GDD.
+
 ### Everything else
 
 - **World map** you walk around on, with paths that open as you find exits.
-- **Two-player co-op**, on the same screen: player 2 is Anigi and can join or leave at any time. An elastic tether pulls the players together, and a player left far behind is brought back. Lives are shared.
+- **Two-player co-op**, on the same screen: player 2 is Anigi and can join or leave at any time. A visible elastic band pulls the players together, and a player left far behind is brought back. **Slingshot:** both run apart until the band clicks, then the one who stops pulling is shot past the other. Lives are shared.
 - **Level editor** with playtesting, a problem checker and share codes.
 - **Room map, options, key rebinding**, results screen, game over screen, credits.
 - **Secret character:** Tiera Vulpes, a white fox, unlocked with a code on the title screen. She plays exactly like Helio.
@@ -117,8 +135,11 @@ Treat these as promises to the level designer. Check them again after any change
 | Comfortable gap | 3 cells |
 | Widest gap to ask for | 5 cells |
 | What a running double jump can really cross | about 8 cells |
+| The same with an air dash | about 11 cells |
+| Co-op slingshot with a double jump | about 11 to 12 cells |
 
-- **Use height, not gaps, to keep players out of somewhere.**
+- **Use height, not gaps, to keep players out of somewhere.** The air dash adds distance but no height.
+- The air dash and the slingshot were checked by calculation against all four levels: they open no exit, key or door that was locked before. The slingshot uses up the air dash, because the two together would have reached a secret exit.
 - An enemy on a ledge must not let the player climb higher than a double jump would. The homing attack only locks on to things that are close, not behind a wall, and on ground a double jump could reach.
 - Two exceptions: **lanterns** are made for climbing, and the **boss** has no homing limits, because limiting it seemed to make the fight harder.
 - In the air there is always a shadow with a ring: yellow over ground, red over a pit or something that hurts. A smaller ring shows where the jump will land.
@@ -136,8 +157,18 @@ Once a path opens on the world map, an enemy patrols it. The player can jump ove
 | Battle | Where | Goal | Your side |
 |---|---|---|---|
 | Bridge Ambush | Paths out of Higuera Hills | Defeat the Shield Knight | Helio, Anigi, Fire Dragon, Ice Dragon |
-| Tunnel Brawl | Paths out of Copperline Mine | Defeat everyone | The same, plus Stone Dragon |
-| Frozen Stand | Frostbell Peaks to Tempura Keep | Hold out for 5 turns (defeating everyone also wins) | The same, plus Wind Dragon |
+| Tunnel Brawl | Paths out of Copperline Mine | Defeat everyone (demons and their helpers) | The same, plus Stone Dragon |
+| Frozen Stand | Frostbell Peaks to Tempura Keep | Hold out for 5 turns against angels (defeating everyone also wins) | The same, plus Wind Dragon |
+
+### Angels and demons
+
+| Unit | Side | Special |
+|---|---|---|
+| Guardian Angel | Angels | Sturdy |
+| Archangel | Angels | Wind element, strikes from up to 2 cells away |
+| Cherub | Angels | Flies, heals others by 6, weak itself |
+| Wrath Demon | Demons | Fire element, hits harder below half health |
+| Sloth Demon | Demons | Slow, whoever it hits misses a turn |
 
 ### Rules
 
@@ -145,6 +176,7 @@ Once a path opens on the world map, an enemy patrols it. The player can jump ove
 - **There is no luck.** Attacks always hit, and the forecast shows exactly what will happen.
 - Fire beats ice, ice beats wind, wind beats fire (1.5 times the damage; 0.75 times the other way round).
 - A target that survives and can reach the attacker hits back at half strength. Spikeback hits back at full strength when attacked from the next cell.
+- LB / RB, or Q / E, jump between the party members who can still act.
 - Forests and forts protect, and forts also heal. Flying units cross anything but get no protection.
 - Anigi can rally: a neighbor that has already acted may act again. The Ice Dragon freezes what it hits, so the target misses a turn.
 - **Losing Anigi loses the battle.**
@@ -170,14 +202,14 @@ The winner picks a form to start the next level with. A defeated enemy stays awa
 
 ### How the balance was checked
 
-By simulated players of different skill, not by people. The two new battles in particular have **not been played by a person yet**. Win rates on Normal:
+By simulated players of different skill, not by people. Tunnel Brawl and Frozen Stand in particular have **not been played by a person yet**. Win rates on Normal:
 
 | Battle | Follows the hints | Careless player | Army at that point |
 |---|---|---|---|
 | Bridge Ambush | 98% | 83% | Level 1 |
-| Tunnel Brawl | 100% | 85% | Level 2 |
-| Frozen Stand | 100% | 96% | Level 3 |
-| Frozen Stand, earlier battles skipped | 94% | 31% | Level 1 |
+| Tunnel Brawl | 98% | 78% | Level 2 |
+| Frozen Stand | 100% | 88% | Level 3 |
+| Frozen Stand, earlier battles skipped | 92% | 33% | Level 1 |
 
 ---
 
@@ -192,7 +224,9 @@ By simulated players of different skill, not by people. The two new battles in p
 | Free movement in all directions | Decided | Feels better than diagonal-only movement |
 | Special stages are parked | Decided | Not now; may return later |
 | Battles are turn-based, a full tactical RPG mode | Decided | Chosen over short action fights |
-| Story is not a priority for the vertical slice | Decided | Gameplay comes first |
+| Story is not a priority for the vertical slice | Decided | Gameplay comes first. A short opening was added on 2026-12-23 at the owner's request; more is not planned for the slice |
+| Important hidden things must show through walls, without spoiling the graphics | Decided | Players lost track of doors, enemies and themselves |
+| Shoulder buttons and extra keys switch between party members in battles | Decided | Quicker than moving the cursor |
 | Beginner-friendly battles | Decided | See section 5 |
 | Keep the Tempura Keep shortcut | Decided | It is a good secret |
 | The fox is called Tiera Vulpes | Decided | Menus show "Tiera" |
@@ -202,6 +236,8 @@ By simulated players of different skill, not by people. The two new battles in p
 | Helio fights alongside Anigi | Decided (part of the approved plan) | The GDD has Anigi commanding only dragons |
 | Units level up, up to level 5 | Working choice | Gives battles a lasting reward |
 | Different goals per battle | Working choice | Keeps three battles from feeling the same |
+| Lien joins after the first level and only accompanies the players | Working choice | The GDD hints at levels with Lien but never says how they play |
+| The slingshot uses up the air dash | Working choice | Prevents level skips |
 
 ---
 
@@ -216,7 +252,7 @@ Godot 4.8, typed GDScript, Compatibility renderer, 426 x 240 pixels scaled up.
 | `scripts/level` | Running a level, drawing terrain, file format, themes, object catalog |
 | `scripts/tactics` | Battles |
 | `scripts/editor`, `scripts/ui`, `scripts/fx` | Level editor, menus and world map, effects |
-| `data` | Levels, world map, campaign order, battles (all JSON) |
+| `data` | Levels, world map, campaign order, battles, story scenes (all JSON) |
 | `assets` | Images and sound |
 | `tools` | Python scripts that generate art, audio and the four levels |
 
@@ -239,6 +275,8 @@ Always loaded: `GameState` (progress, settings, changing scenes), `AudioManager`
 | Jump, speed, homing, dash | Constants at the top of `scripts/player/player.gd` |
 | Level order, secret exits, map paths | `data/campaign.json` |
 | A battle's map, units, place or goal | `data/battles.json` |
+| Story scenes and their text | `data/story.json`, shown by `scripts/ui/story_scene.gd` |
+| What shows through walls | `REVEAL` in `scripts/level/object_db.gd`, `shaders/entity.gdshader` |
 | Unit stats, experience, difficulty | Top of `scripts/tactics/tactics_board.gd` |
 | A new object or enemy | A script extending `Entity` or `Enemy`, plus an entry in `object_db.gd` |
 | Room themes and their music | `scripts/level/themes.gd` |
@@ -288,14 +326,27 @@ These are suggestions, not yet agreed.
 | 5 Progression | Accessibility ideas | Unlocking (secret exits now skip ahead), save format |
 | 6 Story | Characters and world; it links to a fuller story document | It says itself that parts may be inaccurate |
 | 7 Audio and visuals | Palettes and mood per world | Player design ("Pip"), particle scenes |
-| 8 Multiplayer | Tether idea; the slingshot move is not built | Architecture, console plans |
+| 8 Multiplayer | Camera that zooms out when players drift apart (not built) | Architecture, console plans |
 | 9 Roadmap | Test checklists | Tasks and dates |
 
 ### Story in brief
 
 The world of Yaqar is losing its water. The demon Lord Tempura wants to control what is left. Five elemental beings, the Godai, keep the balance; the water one, Lien, is young and has run away to stop him. **Helio**, a cocky treasure-loving dragon, and **Anigi**, a dragon priestess who leads the dragon armies, rescue Lien and travel to free the others. The tone is dark fantasy with humor.
 
-**Almost none of this is in the game yet.** The demo's own story (King Ribbit has swallowed the last Sun Shard) is a placeholder. Lien, Lord Tempura and the angel and demon armies do not appear. The dragons in battles use Helio's form sprites.
+**Only the beginning is in the game:** the opening, the rescue of Lien, and the first angels and demons in battles. Lord Tempura and the other Godai do not appear. The demo's own ending (King Ribbit has swallowed the last Sun Shard) is a placeholder. The dragons in battles use Helio's form sprites.
+
+### In the design documents but not in the game
+
+| Area | Missing |
+|---|---|
+| **Lien levels** | Part 6 mentions levels played with Lien and other partners, such as Happyday and Pitlio. **How they play is not described anywhere we can read, so the owners need to say.** |
+| Moves and co-op | Camera zoom in co-op; fire and ice bursts when dashing as Burning Bush or Phocid |
+| Pickups | Silver coins, gems and anything to spend them on. **Dash Dust and the plain form orb (the GDD's Time Stone, which turns you back to normal) work, but no level contains them.** |
+| Comfort options | Difficulty and invincibility for the platforming, colorblind and high-contrast modes, HUD size, aim assist |
+| Story | Tempura in person, the other Godai, scenes between later levels, a real ending, 35 lore collectibles |
+| Battles | The other angels (Seraph, Throne) and demons (Pride, Greed, Envy, Gluttony, Lust), charm, the Wind Dragon's push, larger maps, a healer on the player's side |
+| Size of the game | 4 of 117 planned levels, 1 of about 10 bosses, 6 of 27 or more enemy types |
+| Around the game | Ambient sounds, speedrun mode, leaderboards, achievements |
 
 ---
 
@@ -307,10 +358,13 @@ The world of Yaqar is losing its water. The demon Lord Tempura wants to control 
 
 - [x] Four levels with a boss, and an ending
 - [x] World map, secret exits, saving
-- [x] All core moves and four forms
+- [x] All core moves, including the air dash, and four forms with ice blocks
 - [x] A battle on every stretch of the map, with lasting progress
 - [x] Difficulty choice and help for battles
-- [x] Co-op
+- [x] Co-op with a visible band and a slingshot
+- [x] A short opening, and Lien joining after the first level
+- [x] First angels and demons in battles
+- [x] Important things show through walls
 - [x] Level editor
 - [x] Music and sound for every screen
 - [x] Options, key rebinding, comfort settings
@@ -320,10 +374,15 @@ The world of Yaqar is losing its water. The demon Lord Tempura wants to control 
 
 - [ ] **Played from start to finish by people who did not make it.** This matters most: difficulty and fun have hardly been judged by humans.
 - [ ] Tunnel Brawl, Frozen Stand and leveling played by a person
+- [ ] The additions of 2026-12-23 tried by people: air dash, slingshot (two players), ice blocks, story scenes, seeing through walls
+- [ ] An ending that closes the story begun in the opening. The current one is still about the Sun Shard.
+- [ ] A place in the levels that makes use of ice blocks, the slingshot and the air dash, so that players discover them
+- [ ] Dash Dust and the plain form orb placed in a level, or left out on purpose
+- [ ] Difficulty help for the platforming, like the one battles have
+- [ ] A decision on Lien levels: part of the slice or not?
 - [ ] A physical gamepad tried in menus, levels and battles
 - [ ] Music and sound judged by ear
 - [ ] Web version tried in Firefox, Safari and Chrome, and on a slower computer
-- [ ] A short opening that says who Helio and Anigi are and why they set out
 - [ ] A proper look for the battle dragons, so they do not all look like Helio
 - [ ] itch.io page: description, screenshots, cover image
 - [ ] Automated tests moved into the project. They currently exist only outside it, so the other person cannot run them.
@@ -332,17 +391,17 @@ The world of Yaqar is losing its water. The demon Lord Tempura wants to control 
 
 1. Both of you play the whole thing once and write down what annoys you.
 2. Fix those things.
-3. Add the short opening.
+3. Give the new moves a place in the levels, and match the ending to the opening.
 4. Upload to itch.io as a private page and let a few people try it.
 5. Then decide whether to deepen the battles or add levels.
 
 ### Later, not for the slice
 
-Special stages, Lien as a companion, angel and demon enemies, more worlds, the co-op slingshot, consoles, translations.
+Special stages, the remaining angels and demons, more worlds and bosses, lore collectibles, a shop, leaderboards, consoles, translations.
 
 ### Open questions
 
 - Is the definition above the right finish line?
 - Are the battles a side activity, or should they become half the game?
-- How closely should the slice follow the story in Part 6? For instance, should the opening be the rescue of Lien?
+- How closely should the slice follow the story in Part 6? The opening and the rescue of Lien now follow it; the ending does not.
 - Will campaign levels be maintained in the editor or in `build.py` from now on?

@@ -1,0 +1,394 @@
+fileFormatVersion: 2
+guid: 150853f3e65a7e74fa9fbbb9eb327a62
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8000571544835505786
+    second: Burning-Bush-DUCK-WALK_0
+  - first:
+      213: 3269556105880656137
+    second: Burning-Bush-DUCK-WALK_1
+  - first:
+      213: -1272349275841840687
+    second: Burning-Bush-DUCK-WALK_2
+  - first:
+      213: -1844145221456018717
+    second: Burning-Bush-DUCK-WALK_3
+  - first:
+      213: -8801850135051812395
+    second: Burning-Bush-DUCK-WALK_4
+  - first:
+      213: -5077905135987816253
+    second: Burning-Bush-DUCK-WALK_5
+  - first:
+      213: -665228069012280728
+    second: Burning-Bush-DUCK-WALK_6
+  - first:
+      213: -6585137015753864682
+    second: Burning-Bush-DUCK-WALK_7
+  - first:
+      213: 1304972189196931561
+    second: Burning-Bush-DUCK-WALK_8
+  - first:
+      213: 6899823348000681042
+    second: Burning-Bush-DUCK-WALK_9
+  - first:
+      213: 7617282163689343593
+    second: Burning-Bush-DUCK-WALK_10
+  - first:
+      213: 3305511793670924763
+    second: Burning-Bush-DUCK-WALK_11
+  - first:
+      213: -8106820307542989007
+    second: Burning-Bush-DUCK-WALK_12
+  - first:
+      213: -8663658938128285020
+    second: Burning-Bush-DUCK-WALK_13
+  - first:
+      213: 6753687794353727780
+    second: Burning-Bush-DUCK-WALK_14
+  - first:
+      213: 7665240320705268406
+    second: Burning-Bush-DUCK-WALK_15
+  - first:
+      213: -1246782727160673742
+    second: Burning-Bush-DUCK-WALK_16
+  - first:
+      213: -7442848010751584004
+    second: Burning-Bush-DUCK-WALK_17
+  - first:
+      213: 4099024501837065616
+    second: Burning-Bush-DUCK-WALK_18
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 1
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Burning-Bush-DUCK-WALK_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 94
+        width: 94
+        height: 94
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7eb4026e6db70f60800000000000000
+      internalID: 8000571544835505786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Burning-Bush-DUCK-WALK_1
+      rect:
+        serializedVersion: 2
+        x: 94
+        y: 94
+        width: 94
+        height: 94
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 909d93894fbcf5d20800000000000000
+      internalID: 3269556105880656137
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Burning-Bush-DUCK-WALK_2
+      rect:
+        serializedVersion: 2
+        x: 188
+        y: 94
+        width: 94
+        height: 94
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d9b8372315b75ee0800000000000000
+      internalID: -1272349275841840687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Burning-Bush-DUCK-WALK_3
+      rect:
+        serializedVersion: 2
+        x: 282
+        y: 94
+        width: 94
+        height: 94
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e241e811b74866e0800000000000000
+      internalID: -1844145221456018717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Burning-Bush-DUCK-WALK_4
+      rect:
+        serializedVersion: 2
+        x: 376
+        y: 94
+        width: 94
+        height: 94
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d14306bfeb89d580800000000000000
+      internalID: -8801850135051812395
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Burning-Bush-DUCK-WALK_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 94
+        height: 94
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c88056ce28a789b0800000000000000
+      internalID: -5077905135987816253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Burning-Bush-DUCK-WALK_6
+      rect:
+        serializedVersion: 2
+        x: 94
+        y: 0
+        width: 94
+        height: 94
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 86a67e38892a4c6f0800000000000000
+      internalID: -665228069012280728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Burning-Bush-DUCK-WALK_7
+      rect:
+        serializedVersion: 2
+        x: 188
+        y: 0
+        width: 94
+        height: 94
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 61a07b216c4ec94a0800000000000000
+      internalID: -6585137015753864682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Burning-Bush-DUCK-WALK_8
+      rect:
+        serializedVersion: 2
+        x: 282
+        y: 0
+        width: 94
+        height: 94
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9e1d8d2ca413c1210800000000000000
+      internalID: 1304972189196931561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Burning-Bush-DUCK-WALK_0: 8000571544835505786
+      Burning-Bush-DUCK-WALK_1: 3269556105880656137
+      Burning-Bush-DUCK-WALK_2: -1272349275841840687
+      Burning-Bush-DUCK-WALK_3: -1844145221456018717
+      Burning-Bush-DUCK-WALK_4: -8801850135051812395
+      Burning-Bush-DUCK-WALK_5: -5077905135987816253
+      Burning-Bush-DUCK-WALK_6: -665228069012280728
+      Burning-Bush-DUCK-WALK_7: -6585137015753864682
+      Burning-Bush-DUCK-WALK_8: 1304972189196931561
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -16,6 +16,9 @@ func tick(delta: float) -> void:
 	for p in level.players:
 		if not p.is_dead and p.on_ground and touching(p, 1.15, -4.0, 9.0):
 			pressed = true
+	for e in level.active_entities():
+		if e is Enemy and (e as Enemy).is_frozen() and touching(e, 1.3, -4.0, 9.0):
+			pressed = true
 	if pressed and not on():
 		level.set_channel(int(prop("ch", 1)), true)
 		AudioManager.play_sfx("switch")

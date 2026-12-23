@@ -322,6 +322,98 @@ def fx():
     add("bubble",from_rows([".www.","w...w","w.w.w","w...w",".www."],{'w':0x31}),(2,2))
     add("ring",from_rows(["..wwwww..",".w.....w.","w.......w",".w.....w.","..wwwww.."],{'w':0x31}),(4,2))
 
+# ================================================================== ANGELS AND DEMONS  (units of the tactical battles)
+def folk():
+    """Built like the heroes: head, blink, body, foot, hand, and optionally wings, a tail and gear. See HeroPose."""
+    skin=[0x17,0x27,0x37]; pale=[0x27,0x37,0x30]; feather=[0x32,0x30,0x30]; halo=[0x28,0x38,0x30]
+    def person(who,head,body,foot,hand,wing=None,big=1.0,tail=None,gear=None,shield=None):
+        p=f"{who}_default_"
+        turn(p+"head",head(False)); turn(p+"blink",head(True)); turn(p+"body",body)
+        turn(p+"foot",[ell((0,1.0,0),(2.3,3.3,1.9),foot)])
+        add(p+"hand",render([ell((0,0,0),(2.5,2.5,2.5),hand)],(16,16),(8,8),vs=.9),(8,8))
+        if wing:
+            for flap,a in((0,30),(1,-18)):
+                for sd,s in(("l",-1),("r",1)):
+                    turn(p+f"wing{sd}{flap}",[ell((s*3.8*big,-.8,.6),(4.2*big,1.2,2.7*big),wing,rot=(0,s*a,0)),ell((s*7.0*big,-1.2,1.6*(1 if flap==0 else -1)),(3.2*big,1.0,1.9*big),wing,rot=(0,s*a,0)),
+                                              ell((s*4.6*big,-1.2,-1.8*big),(2.6*big,.9,1.6*big),wing,rot=(0,s*a*.6,0))])
+        if tail:
+            for k,(r,c) in enumerate(((2.0,tail[0]),(1.6,tail[0]))): add(p+f"tail{k}",render([ell((0,0,0),r,c)],(16,16),(8,8),vs=.9),(8,8))
+            add(p+"tail2",render([cyl((0,0,0),2.8,2.4,tail[1],r2=.3)],(16,16),(8,8),vs=.9),(8,8))
+        if gear: turn(p+"gear",gear,(56,56),(28,32))
+        if shield: turn(p+"shield",shield)
+    ring=lambda z,r=4.6: torus((0,-1,z),r,.8,halo)
+    # Guardian Angel: open steel helmet, round shield, spear
+    person("guardian",
+        lambda b:[ell((0,0,-.4),(5.4,5.2,5.2),pale),ell((0,-1.2,1.8),(6.2,5.7,5.0),STEEL),box((0,4.2,3.4),(4.6,1.2,1.0),GOLD),cap((0,-1,6),(0,-4,7.4),1.4,[0x11,0x21,0x31],r2=1.0),ring(10.6)]+eyes(2.3,4.3,-.2,1.6,2.3,iris=[0x02]*3,closed=b),
+        [cyl((0,0,-1),4.6,3.6,[0x32,0x30,0x30],r2=3.0),ell((0,0,2.4),(3.6,3.0,2.5),STEEL),torus((0,0,-.4),3.8,.7,[0x02,0x12,0x21])],[0x2D,0x10,0x30],pale,wing=feather,
+        gear=[cyl((0,0,2),.7,11,WOOD),cyl((0,0,15.5),1.9,3.2,STEEL,r2=.2),cyl((0,0,12),1.6,.8,GOLD)],
+        shield=[cyl((0,1.4,0),4.8,1.0,[0x02,0x12,0x21,0x31],rot=(-90,0,0)),cyl((0,2.4,0),2.0,.6,GOLD,rot=(-90,0,0))])
+    # Archangel: gold crown and armour, violet cape, great wings, sword
+    person("archangel",
+        lambda b:[ell((0,0,-.4),(5.4,5.2,5.2),skin),ell((0,-1.7,1.0),(6.4,5.4,5.8),[0x18,0x28,0x38]),ell((0,-3.2,-3.2),(5.4,3.0,4.0),[0x18,0x28,0x38]),torus((0,-.4,3.6),5.4,1.1,GOLD,rot=(10,0,0)),
+                  cap((0,4.6,4.4),(0,4.8,8.4),1.3,GOLD,r2=.4),cap((3.6,3.2,4.4),(4.4,3.4,7.4),1.1,GOLD,r2=.4),cap((-3.6,3.2,4.4),(-4.4,3.4,7.4),1.1,GOLD,r2=.4),ell((0,5.4,3.8),(1.2,.9,1.3),RED[:3]),ring(12.0,5.6)]+eyes(2.3,4.4,-.2,1.6,2.3,iris=[0x04]*3,closed=b),
+        [cyl((0,0,-1),5.0,3.8,[0x04,0x13,0x23],r2=3.0),ell((0,.4,2.2),(4.2,3.4,2.8),GOLD),box((0,-3.0,-1),(4.0,.8,5.0),[0x04,0x14,0x24]),ell((0,3.4,2.4),(1.2,.8,1.2),RED[:3])],GOLD[:3],GOLD[:3],wing=feather,big=1.5,
+        gear=[cyl((0,0,9),1.5,7.5,[0x21,0x31,0x30],r2=.4),box((0,0,1.8),(3.8,1.0,.9),GOLD),cyl((0,0,-1),.9,2.0,[0x04,0x14,0x24])])
+    # Cherub: mostly a curly head, carries a heart on a stick
+    curls=[ell((np.cos(a)*4.8,np.sin(a)*3.9-1.4,z),(2.6,2.6,2.5),[0x17,0x28,0x38]) for z,n,o in((3.6,7,0),(.4,7,.4)) for a in np.arange(o,6.2+o,6.283/n) if not(np.sin(a)>.55 and z<2)]
+    person("cherub",
+        lambda b:[ell((0,0,-.4),(5.9,5.6,5.6),skin),ell((0,-1,4.6),(4.6,4.2,2.6),[0x17,0x28,0x38])]+curls+[ell((s*3.7,4.0,-2.6),(1.2,.7,.9),[0x25,0x35,0x35]) for s in(-1,1)]+[ring(11.0,4.2)]+eyes(2.4,4.8,-.4,1.7,2.4,iris=[0x02]*3,closed=b),
+        [ell((0,0,0),(3.6,3.3,3.6),skin),torus((0,0,-1.4),3.0,1.5,[0x32,0x30,0x30])],skin,skin,wing=feather,big=.85,
+        gear=[cyl((0,0,2),.6,6.0,GOLD),ell((-1.7,0,10.4),(2.2,1.4,2.2),[0x15,0x25,0x35]),ell((1.7,0,10.4),(2.2,1.4,2.2),[0x15,0x25,0x35]),cyl((0,0,8.0),.5,2.2,[0x15,0x25,0x35],r2=3.2)])
+    # Wrath Demon: red, horned, always furious, spiked club
+    red=[0x07,0x05,0x16,0x26]
+    person("wrath",
+        lambda b:[ell((0,0,0),(6.4,6.0,5.6),red),ell((0,3.6,-2.6),(4.6,3.2,2.4),red)]+[cap((s*3.6,-.4,4.0),(s*7.0,.2,7.4),2.0,[0x2D,0x10,0x30],r2=1.2) for s in(-1,1)]+[cap((s*7.0,.2,7.4),(s*6.2,.6,11.0),1.2,[0x2D,0x10,0x30],r2=.2) for s in(-1,1)]
+                 +eyes(2.6,4.8,.4,1.8,2.0,iris=[0x0F]*3,closed=b)+[box((s*2.9,5.4,2.7),(2.5,1.0,.9),[0x0F,0x07,0x07],rot=(0,s*24,0)) for s in(-1,1)]+[cyl((s*2.4,6.0,-3.0),.8,1.3,W,r2=.1) for s in(-1,1)]
+                 +[cap((0,-1,4),(0,-3,9.6),2.4,[0x16,0x27,0x38],r2=.4),cap((1.6,-2,4),(2.8,-4.4,8),1.8,[0x16,0x27,0x28],r2=.3),cap((-1.6,-2,4),(-2.8,-4.4,8),1.8,[0x16,0x27,0x28],r2=.3)],
+        [ell((0,0,0),(5.0,4.2,4.6),red),ell((0,1.9,-.4),(3.3,2.7,3.4),[0x16,0x26,0x36]),torus((0,0,-2.4),4.0,1.2,[0x0F,0x08,0x18])],[0x0F,0x07,0x05],red,tail=(red,[0x0F,0x07,0x05]),
+        gear=[cap((0,0,-2),(0,0,5),1.0,WOOD,r2=1.6),ell((0,0,9),(3.6,3.6,5.0),[0x07,0x08,0x18])]+[cap((np.cos(a)*2.8,np.sin(a)*2.8,z),(np.cos(a)*5.4,np.sin(a)*5.4,z+.8),1.0,W,r2=.2) for z,o in((7.2,0),(10.8,.8)) for a in np.arange(o,6.2+o,1.57)])
+    # Sloth Demon: heavy lids, nightcap, carries its pillow
+    lav=[0x01,0x13,0x22,0x32]
+    person("sloth",
+        lambda b:[ell((0,0,-.4),(6.8,6.2,5.6),lav),ell((0,4.4,-2.6),(3.8,2.6,2.0),[0x23,0x33,0x30]),cap((-1.4,6.7,-3.2),(1.4,6.7,-3.2),.5,K)]+[cap((s*5.2,0,2.6),(s*8.2,-.4,3.6),1.7,[0x2D,0x10,0x30],r2=.4) for s in(-1,1)]
+                 +[cyl((0,-.6,5.0),5.6,1.2,W),cap((0,-1,6),(2.6,-3,11),4.4,[0x02,0x12,0x21],r2=2.2),cap((2.6,-3,11),(7.4,-3,8.6),2.2,[0x02,0x12,0x21],r2=1.2),ell((8.4,-3,7.2),1.9,W)]
+                 +(eyes(2.6,4.9,.4,closed=True) if b else eyes(2.6,4.9,-.2,1.9,1.9)+[ell((s*2.6,5.1,1.3),(2.5,1.7,1.6),lav) for s in(-1,1)]),
+        [ell((0,0,-.4),(5.8,5.0,4.8),lav),ell((0,2.3,-.6),(3.9,3.0,3.5),[0x23,0x33,0x30])],[0x0F,0x01,0x13],lav,tail=(lav,[0x0F,0x01,0x13]),
+        gear=[box((0,2,2),(5.6,1.8,3.8),[0x31,0x30,0x30],rd=1.6)]+[ell((x,2,z),(1.2,1.2,1.2),[0x21,0x31,0x30]) for x in(-5.4,5.4) for z in(-1.6,5.6)])
+
+# ================================================================== STORY  (Lien, her captors, and small helpers)
+def story():
+    for k,r in enumerate((4.2,4.7,5.1,4.7)):          # Lien in the levels: a ball of light with her two fins
+        im=render([ell((0,0,0),(r,r,r),[0x21,0x31,0x30]),ell((-1.0,3,1.4),(r*.55,1.4,r*.5),W),cap((-r*.7,0,2.2),(-r-2.6,0,5.4-k*.6),1.6,[0x11,0x21,0x3C],r2=.3),cap((r*.7,0,2.2),(r+2.6,0,5.4-k*.6),1.6,[0x11,0x21,0x3C],r2=.3)],(28,28),(14,14))
+        add(f"lien_{k}",im,(14,14))
+    wat=[0x02,0x11,0x21,0x31]
+    def lien(b):                                      # her serpent face, for the dialogue boxes
+        return [ell((0,0,0),(6.4,6.2,5.8),wat),ell((0,5.2,-2.4),(3.8,3.4,2.3),wat),ell((0,5.8,-3.2),(3.2,3.0,1.4),[0x31,0x30,0x30])]+[ell((s*1.3,8.2,-1.6),(.6,.6,.6),K) for s in(-1,1)]+eyes(2.7,4.7,1.2,2.2,3.1,iris=[0x04]*3,closed=b)\
+            +[cap((s*5.0,-.6,1.6),(s*9.4,-2.4,5.4),2.4,[0x1C,0x2C,0x3C],r2=.5) for s in(-1,1)]+[cap((s*2.6,-1,4.8),(s*3.8,-3.4,9.8),1.5,W,r2=.4) for s in(-1,1)]+[ell((0,-1.6,6.0),(1.6,4.4,2.8),[0x1C,0x2C,0x3C]),ell((0,4.6,4.4),(1.3,1.0,1.5),GOLD[:3])]
+    turn("lien_head",lien(False)); turn("lien_blink",lien(True))
+    ash=[0x0A,0x1A,0x29]; blu=[0x01,0x12,0x22]
+    gaunt=lambda b:[ell((0,0,0),(4.4,4.6,6.6),ash),cap((0,4,-.6),(0,8.6,-2.2),1.4,ash,r2=.8),cyl((0,-1.0,6.6),6.4,.7,[0x0F,0x2D,0x00]),cyl((0,-1.2,10.2),3.9,3.4,[0x0F,0x2D,0x00],r2=3.5),torus((0,-1.2,7.8),4.0,.8,RED[:3])]+[cap((s*3.8,-.6,1.6),(s*8.6,-1.4,3.4),1.5,ash,r2=.3) for s in(-1,1)]+eyes(2.0,4.0,1.6,1.8,2.2,iris=[0x16]*3,closed=b)
+    grap=lambda b:[ell((0,0,-.6),(7.6,6.8,6.0),blu),ell((0,4.2,-3.0),(5.6,3.4,2.8),[0x12,0x22,0x32])]+[cyl((s*3.0,7.0,-1.6),1.0,1.6,W,r2=.2) for s in(-1,1)]+[cap((s*4.4,0,4),(s*7.4,.4,8.4),1.9,[0x2D,0x10,0x30],r2=.4) for s in(-1,1)]+[ell((0,-1,4.4),(6.4,5.6,2.6),[0x07,0x16,0x26]),cap((0,-4,4),(3,-8,1),1.6,[0x07,0x16,0x26],r2=.6)]+eyes(3.0,5.2,1.0,1.8,2.0,iris=[0x16]*3,closed=b)
+    for n,f in(("gaunt",gaunt),("grapple",grap)): turn(n+"_head",f(False)); turn(n+"_blink",f(True))
+    pk=[0x05,0x15,0x25,0x35]
+    for nm,yw in(("e",1),("s",7)):                    # Happyday, a grinning blimp, with a basket for two
+        one(f"happyday_{nm}",[ell((0,0,52),(17,22,15),pk,tex=lambda q,n,lv:np.where((np.abs(((np.arctan2(q[...,0],q[...,2])+6.283)%.785)-.39)<.035)&(q[...,1]<12),0x05,-1))]
+            +[ell((s*7.5,17.5,57),(4.6,3.4,5.0),W) for s in(-1,1)]+[ell((s*7.0,20.6,56.4),(1.9,1.4,2.6),K) for s in(-1,1)]+[cap((s*9,6,64),(s*15,8,73),3.0,[0x2D,0x10,0x30],r2=.5) for s in(-1,1)]
+            +[ell((0,19.0,47),(9.4,3.4,3.6),K),box((0,20.2,47.4),(7.0,1.6,1.2),W)]+[ell((s*4,-23,52+a),(2.2,6,6),[0x07,0x05,0x15]) for s,a in((-1,4),(1,-4))]
+            +[cap((x,y,14),(x*1.3,y*1.4,40),.6,WOOD) for x in(-7,7) for y in(-9,9)]+[box((0,0,8),(8,11,5.4),WOOD,rd=1,tex=lambda q,n,lv:np.where((np.abs((q[...,2]+20)%3.6)<.7),0x07,-1)),box((0,0,13.6),(8.8,11.8,1.0),[0x07,0x17,0x27]),box((0,0,14.4),(6.8,9.8,.8),K)],(104,112),(52,96),yaw=yw)
+    bars=[cyl((np.cos(a)*9,np.sin(a)*9,13),.6,11,STEEL) for a in np.arange(.2,6.4,1.257)]
+    one("cage",[cyl((0,0,1.4),10.4,1.4,GREY),cyl((0,0,25),10.4,1.4,GREY,r2=8),torus((0,0,29),2.4,.8,GOLD,rot=(90,0,0))]+bars,(48,64),(24,48),inner=0)
+    one("cage_open",[cyl((0,0,1.4),10.4,1.4,GREY)]+[cyl((np.cos(a)*9,np.sin(a)*9,4.5),.9,2.5,STEEL) for a in np.arange(.2,6.4,.785)],(48,64),(24,48))
+    # a frozen enemy sits inside one of these: mostly outline and glints, so that it can be seen
+    for nm,h in(("ice_shell",16),("ice_shell_tall",23)):
+        w=8.6; im=render([box((0,0,h/2),(w,w,h/2),[0x21,0x31,0x31],tex=lambda q,n,lv:np.where(np.abs(((q[...,0]+q[...,1]+q[...,2]+40)%11)-2)<.9,0x30,-1))],(48,64),(24,48),yaw=1,vs=1.0,bands=(-.2,.6),inner=0)
+        lum=im[...,:3].sum(-1); y,x=np.mgrid[0:64,0:48]; glass=(lum>60)&(lum<745); im[glass&((x+2*y)%4!=0)]=0
+        add(nm,im,(24,48))
+    for k,c in enumerate((0x30,0x28,0x16,0x38)):      # co-op band: slack, tight, stretched, wound up
+        add(f"band_{k}",outline(np.pad(from_rows(["ccc","ccc","ccc"],{'c':c}),((1,1),(1,1),(0,0)))),(2,2)); add(f"band_s{k}",outline(np.pad(from_rows(["cc","cc"],{'c':c}),((1,1),(1,1),(0,0)))),(2,2))
+    y,x=np.mgrid[0:16,0:32]; d=np.abs(x-15.5)/16+np.abs(y-7.5)/8
+    for n,c in(("cell_mark",0x31),("cell_bad",0x16)):
+        im=blank(32,16); im[(d<=.97)&(d>.80)]=rgba(c)
+        if n=="cell_bad": im[(d<=.55)&((x//2+y)%3==0)]=rgba(c)
+        add(n,im,(16,8))
+    add("zzz",outline(np.pad(from_rows(["www...","..w...",".w....","www.ww","....w.","...ww."],{'w':0x31}),((1,1),(1,1),(0,0)))),(4,8))
+
 def pack():
     items=sorted(SPR.items(),key=lambda k:(-k[1][0].shape[0],-k[1][0].shape[1],k[0])); W_=1024; x=y=1; rowh=0; pos={}; seen={}
     for n,(im,ox,oy) in items:
@@ -346,7 +438,7 @@ def _job(j):
 
 if __name__=="__main__":
     from concurrent.futures import ProcessPoolExecutor
-    jobs=[("props",0),("enemies",0),("anigi",0)]+[("helio",f) for f in FORMS]+[("vixen",f) for f in VIXEN]+[("fx",0)]
+    jobs=[("props",0),("enemies",0),("anigi",0)]+[("helio",f) for f in FORMS]+[("vixen",f) for f in VIXEN]+[("fx",0),("folk",0),("story",0)]
     with ProcessPoolExecutor(max_workers=min(6,max(1,(__import__("os").cpu_count() or 2)-2))) as ex:
         done=list(ex.map(_job,jobs))
     SPR.clear()

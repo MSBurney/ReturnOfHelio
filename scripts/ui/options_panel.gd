@@ -36,7 +36,7 @@ func _main() -> void:
 		{"heading": "SCREEN"},
 		_row("Fullscreen", "fullscreen"), _row("Sharp Pixels", "pixel_perfect"), _row("Level Timer", "show_timer"),
 		{"heading": "COMFORT"},
-		_row("Screen Shake", "shake"), _row("Hit Pause", "hit_stop"), _row("Fewer Flashes", "reduced_flashes"),
+		_row("Screen Shake", "shake"), _row("Hit Pause", "hit_stop"), _row("Fewer Flashes", "reduced_flashes"), _row("See Through Walls", "see_through"),
 		_row("Battles", "battles", {"options": TacticsBoard.LEVELS.keys()}),
 		{"label": "Controls...", "act": _controls},
 		{"label": "Done", "act": _done},

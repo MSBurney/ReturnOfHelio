@@ -1,0 +1,546 @@
+fileFormatVersion: 2
+guid: 54f68e3d9b26011409d84f2ff567e8da
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7458062394207518387
+    second: Cave-Snail-Phase-2-DEFEAT_0
+  - first:
+      213: -2775809949621187109
+    second: Cave-Snail-Phase-2-DEFEAT_1
+  - first:
+      213: -4230841594540540031
+    second: Cave-Snail-Phase-2-DEFEAT_2
+  - first:
+      213: -8118968731900759546
+    second: Cave-Snail-Phase-2-DEFEAT_3
+  - first:
+      213: -5138758735684269563
+    second: Cave-Snail-Phase-2-DEFEAT_4
+  - first:
+      213: 6179095389963752690
+    second: Cave-Snail-Phase-2-DEFEAT_5
+  - first:
+      213: -2237978708826278173
+    second: Cave-Snail-Phase-2-DEFEAT_6
+  - first:
+      213: -1752408747214878270
+    second: Cave-Snail-Phase-2-DEFEAT_7
+  - first:
+      213: -6149740269679790800
+    second: Cave-Snail-Phase-2-DEFEAT_8
+  - first:
+      213: -7020502852984304007
+    second: Cave-Snail-Phase-2-DEFEAT_9
+  - first:
+      213: 5428560545903028181
+    second: Cave-Snail-Phase-2-DEFEAT_10
+  - first:
+      213: -8097568635210747494
+    second: Cave-Snail-Phase-2-DEFEAT_11
+  - first:
+      213: -3778941905118926953
+    second: Cave-Snail-Phase-2-DEFEAT_12
+  - first:
+      213: -3916350665451652808
+    second: Cave-Snail-Phase-2-DEFEAT_13
+  - first:
+      213: 455984497490889723
+    second: Cave-Snail-Phase-2-DEFEAT_14
+  - first:
+      213: 3073766668560029004
+    second: Cave-Snail-Phase-2-DEFEAT_15
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 50
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Cave-Snail-Phase-2-DEFEAT_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1200
+        width: 380
+        height: 400
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d41cf8854c3af7890800000000000000
+      internalID: -7458062394207518387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cave-Snail-Phase-2-DEFEAT_1
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 1200
+        width: 380
+        height: 400
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bdd85d4ce875a79d0800000000000000
+      internalID: -2775809949621187109
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cave-Snail-Phase-2-DEFEAT_2
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 1200
+        width: 380
+        height: 400
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18fb6785cf70945c0800000000000000
+      internalID: -4230841594540540031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cave-Snail-Phase-2-DEFEAT_3
+      rect:
+        serializedVersion: 2
+        x: 1140
+        y: 1200
+        width: 380
+        height: 400
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6023d8854f0a35f80800000000000000
+      internalID: -8118968731900759546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cave-Snail-Phase-2-DEFEAT_4
+      rect:
+        serializedVersion: 2
+        x: 1520
+        y: 1200
+        width: 380
+        height: 400
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50a8a1df7267fa8b0800000000000000
+      internalID: -5138758735684269563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cave-Snail-Phase-2-DEFEAT_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 800
+        width: 380
+        height: 400
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f41b08d48e80c550800000000000000
+      internalID: 6179095389963752690
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cave-Snail-Phase-2-DEFEAT_6
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 800
+        width: 380
+        height: 400
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e6b58db83a11f0e0800000000000000
+      internalID: -2237978708826278173
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cave-Snail-Phase-2-DEFEAT_7
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 800
+        width: 380
+        height: 400
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c948f077813ea7e0800000000000000
+      internalID: -1752408747214878270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cave-Snail-Phase-2-DEFEAT_8
+      rect:
+        serializedVersion: 2
+        x: 1140
+        y: 800
+        width: 380
+        height: 400
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03532d4becbb7aaa0800000000000000
+      internalID: -6149740269679790800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cave-Snail-Phase-2-DEFEAT_9
+      rect:
+        serializedVersion: 2
+        x: 1520
+        y: 800
+        width: 380
+        height: 400
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97e0147f9d9229e90800000000000000
+      internalID: -7020502852984304007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cave-Snail-Phase-2-DEFEAT_10
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 402
+        width: 380
+        height: 400
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d720440e0f165b40800000000000000
+      internalID: 5428560545903028181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cave-Snail-Phase-2-DEFEAT_11
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 400
+        width: 380
+        height: 400
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a913be1aa38af9f80800000000000000
+      internalID: -8097568635210747494
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cave-Snail-Phase-2-DEFEAT_12
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 400
+        width: 380
+        height: 400
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7976c86eb508e8bc0800000000000000
+      internalID: -3778941905118926953
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cave-Snail-Phase-2-DEFEAT_13
+      rect:
+        serializedVersion: 2
+        x: 1140
+        y: 400
+        width: 380
+        height: 400
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 839b3e9c1d356a9c0800000000000000
+      internalID: -3916350665451652808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cave-Snail-Phase-2-DEFEAT_14
+      rect:
+        serializedVersion: 2
+        x: 1520
+        y: 400
+        width: 380
+        height: 400
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bfb870c0c7bf35600800000000000000
+      internalID: 455984497490889723
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cave-Snail-Phase-2-DEFEAT_15
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 380
+        height: 400
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c45d4f1ef7638aa20800000000000000
+      internalID: 3073766668560029004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Cave-Snail-Phase-2-DEFEAT_0: -7458062394207518387
+      Cave-Snail-Phase-2-DEFEAT_1: -2775809949621187109
+      Cave-Snail-Phase-2-DEFEAT_10: 5428560545903028181
+      Cave-Snail-Phase-2-DEFEAT_11: -8097568635210747494
+      Cave-Snail-Phase-2-DEFEAT_12: -3778941905118926953
+      Cave-Snail-Phase-2-DEFEAT_13: -3916350665451652808
+      Cave-Snail-Phase-2-DEFEAT_14: 455984497490889723
+      Cave-Snail-Phase-2-DEFEAT_15: 3073766668560029004
+      Cave-Snail-Phase-2-DEFEAT_2: -4230841594540540031
+      Cave-Snail-Phase-2-DEFEAT_3: -8118968731900759546
+      Cave-Snail-Phase-2-DEFEAT_4: -5138758735684269563
+      Cave-Snail-Phase-2-DEFEAT_5: 6179095389963752690
+      Cave-Snail-Phase-2-DEFEAT_6: -2237978708826278173
+      Cave-Snail-Phase-2-DEFEAT_7: -1752408747214878270
+      Cave-Snail-Phase-2-DEFEAT_8: -6149740269679790800
+      Cave-Snail-Phase-2-DEFEAT_9: -7020502852984304007
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

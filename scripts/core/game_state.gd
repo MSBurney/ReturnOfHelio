@@ -8,17 +8,19 @@ const TITLE := "res://scenes/title.tscn"
 const WORLD_MAP := "res://scenes/world_map.tscn"
 const LEVEL := "res://scenes/level.tscn"
 const BATTLE := "res://scenes/battle.tscn"
+const STORY := "res://scenes/story.tscn"
 const BATTLES_PATH := "res://data/battles.json"
 const EDITOR := "res://scenes/level_editor.tscn"
 const DEMO_COMPLETE := "res://scenes/demo_complete.tscn"
 const START_LIVES := 5
+const COINS_PER_LIFE := 100
 const HEROES := {"helio": "Helio", "anigi": "Anigi", "vixen": "Tiera"}     ## sprite prefix -> name shown in the game
 const SECRET_HERO_NAME := "Tiera Vulpes"     ## her full name, for announcements and credits
 
 const DEFAULT_SETTINGS := {
 	"master": 8, "music": 7, "sfx": 8,
 	"fullscreen": false, "pixel_perfect": false,
-	"shake": true, "hit_stop": true, "reduced_flashes": false, "show_timer": true,
+	"shake": true, "hit_stop": true, "reduced_flashes": false, "see_through": true, "show_timer": true,
 	"battles": "Normal",             ## TacticsBoard.LEVELS
 	"bindings": {},
 }
@@ -33,6 +35,7 @@ var unlocked: Array = []
 var map_at := ""                    ## node the hero stands on
 var fresh_path := ""                ## "a>b" when a path was just opened and still has to appear
 var lives := START_LIVES
+var purse := 0                      ## coins on the way to the next extra life, across levels
 var player_count := 1
 var hero := "helio"                 ## who player one plays as
 var secret_hero := false            ## the title screen code has been entered; survives New Game
@@ -43,6 +46,8 @@ var battle_to := ""                 ## where the hero was walking when it began
 var beaten: Array = []              ## battles won since a level was last finished; those enemies stay away
 var stash := ""                     ## power-up waiting for the next campaign level
 var battle_help_seen := false
+var story := ""                     ## the scene being shown, see data/story.json
+var story_seen: Array = []          ## "rescue" in here means that Lien has joined
 var army: Dictionary = {}           ## unit kind -> experience, see TacticsBoard.XP_LEVEL
 
 var custom := false                 ## playing a user level, not the campaign
@@ -78,6 +83,8 @@ func _reset() -> void:
 	unlocked = [campaign[0]["id"]] if not campaign.is_empty() else []
 	map_at = unlocked[0] if not unlocked.is_empty() else ""
 	lives = START_LIVES
+	purse = 0
+	story_seen = []
 	beaten = []
 	stash = ""
 	army = {}
@@ -88,7 +95,29 @@ func has_progress() -> bool:
 func new_game() -> void:
 	_reset()
 	save_progress()
+	play_story("opening")
+
+# ------------------------------------------------------------------ story
+func play_story(id: String) -> void:
+	story = id
+	go(STORY)
+
+func end_story() -> void:
+	if story not in story_seen:
+		story_seen.append(story)
+	story = ""
+	save_progress()
 	go(WORLD_MAP)
+
+func has_lien() -> bool:
+	return "rescue" in story_seen
+
+## To the world map, by way of any story that is due.
+func to_map() -> void:
+	if not has_lien() and not record(campaign[0]["id"]).is_empty():
+		play_story("rescue")
+	else:
+		go(WORLD_MAP)
 
 func entry(id: String) -> Dictionary:
 	for e: Dictionary in campaign:
@@ -135,6 +164,15 @@ func record_clear(result: Dictionary) -> void:
 
 func add_lives(n: int) -> void:
 	lives = mini(lives + n, 99)
+
+## Campaign coins add up from level to level. Returns true when they earned an extra life.
+func add_to_purse(n: int) -> bool:
+	purse += n
+	if purse < COINS_PER_LIFE:
+		return false
+	purse -= COINS_PER_LIFE
+	add_lives(1)
+	return true
 
 ## Returns false when that was the last one.
 func lose_life() -> bool:
@@ -233,6 +271,8 @@ func leave_level() -> void:
 	if _finale:
 		_finale = false
 		go(DEMO_COMPLETE)
+	elif _return_to == WORLD_MAP:
+		to_map()
 	else:
 		go(_return_to)
 
@@ -265,6 +305,7 @@ func apply_settings() -> void:
 	for bus: Array in [["Master", "master"], ["Music", "music"], ["SFX", "sfx"]]:
 		var v := float(settings[bus[1]]) / 10.0
 		AudioManager.set_bus_volume(bus[0], linear_to_db(v * v) if v > 0.0 else -80.0)
+	Sprites.material().set_shader_parameter("see_through", settings["see_through"])
 	InputManager.custom = settings["bindings"]
 	InputManager.apply()
 	if DisplayServer.get_name() == "headless":
@@ -278,7 +319,7 @@ func apply_settings() -> void:
 func save_progress() -> void:
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"version": 1, "records": records, "unlocked": unlocked, "map_at": map_at, "lives": lives, "hero": hero, "secret_hero": secret_hero, "beaten": beaten, "stash": stash, "battle_help_seen": battle_help_seen, "army": army, "settings": settings}, "\t"))
+		f.store_string(JSON.stringify({"version": 1, "records": records, "unlocked": unlocked, "map_at": map_at, "lives": lives, "purse": purse, "story_seen": story_seen, "hero": hero, "secret_hero": secret_hero, "beaten": beaten, "stash": stash, "battle_help_seen": battle_help_seen, "army": army, "settings": settings}, "\t"))
 
 func load_progress() -> void:
 	if not FileAccess.file_exists(SAVE_PATH):
@@ -299,6 +340,8 @@ func load_progress() -> void:
 	if not entry(str(d.get("map_at", ""))).is_empty():
 		map_at = d["map_at"]
 	lives = maxi(int(d.get("lives", START_LIVES)), 1)
+	purse = clampi(int(d.get("purse", 0)), 0, COINS_PER_LIFE - 1)
+	story_seen = d.get("story_seen", [])
 	beaten = d.get("beaten", [])
 	stash = str(d.get("stash", ""))
 	battle_help_seen = bool(d.get("battle_help_seen", false))

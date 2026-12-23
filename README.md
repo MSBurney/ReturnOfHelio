@@ -15,10 +15,16 @@ Alone, you can use either set. In co-op, player 1 has the left set and player 2 
 | Move | WASD | Arrow keys | Stick / D-pad |
 | Jump, press again in the air to double jump or home in | J or Space | Z | A |
 | Attack, hold to charge a blast | K | X | X or B |
-| Dash (or Jump + Attack together) | L or Shift | C | RB or Y |
+| Dash (or Jump + Attack together), once per jump in the air | L or Shift | C | RB or Y |
 | Map | Tab or M | | Back |
 | Pause | Esc or P | | Start |
 | Player 2 joins or leaves | F2 | | |
+| Battles: previous / next party member | Q / E, also Page Up / Page Down or Tab | | LB / RB |
+
+- **Co-op slingshot:** run apart until the band between you is stretched and clicks, then one of you lets go of the direction. That one is shot past the other.
+- **Ice blocks:** Phocid's ice freezes most enemies for a few seconds. Push them, stand on them, use them on floor switches, or let them float on water as a stepping stone. Punches, dashes and fire break them.
+- **Every 100 coins** give an extra life. The count carries over from level to level.
+- **Hidden things show through walls** as dotted, colored outlines: enemies and hazards, treasure, doors and switches each have their own color. Turn it off with *Options > See Through Walls*.
 
 ## Secret character
 
@@ -28,10 +34,17 @@ On the title screen, before pressing start, enter **↑ ↑ ↓ ↓ ← → ← 
 - **Change the code:** `SECRET_CODE` in `scripts/ui/title_screen.gd`, and the hint in `scripts/ui/demo_complete.gd`.
 - **Change her look:** `VIXEN` (colors) and `vixen()` (shapes) in `tools/art/gen_sprites.py`.
 
+## Story scenes
+
+New Game starts with a short opening, and a second scene follows the first level, when Lien joins. Jump continues, Esc or Start skips.
+
+**Change or add scenes:** `data/story.json`. A scene is a list of shots, each with a small map, actors and steps (`say`, `move`, `face`, `show`, `hide`, `sfx`, `shake`, `wait`). `play_story()` in `scripts/core/game_state.gd` starts one.
+
 ## Tactical battles
 
 Once a path opens on the world map, an enemy patrols it. Jump over it, turn back, or touch it to start a turn-based battle. Winning gives a power-up of your choice for the next campaign level, and the enemy stays away until you finish a level. Losing or retreating costs nothing.
 
+- **LB / RB**, or **Q / E**, jump between the party members who can still act.
 - Move with the arrow keys, D-pad or mouse. **Jump** selects, **Attack** or right-click goes back. Hold **Jump** to speed up the enemy's turn.
 - There are three battles, one for each stretch of the map: defeat the leader (★), defeat everyone, or hold out for 5 turns. The goal is always at the top right, and losing Anigi loses the battle. Attacks never miss, and the forecast shows the exact result.
 - **Attack** opens a menu with *Hint* (suggests a unit, a place and a target) and *Undo* (as many moves as you like, even past an enemy turn). After a defeat you can redo the last turn.
@@ -53,7 +66,7 @@ Title screen > Level Editor. Pick something at the bottom and click to place it.
 - Doors pair up by number. Place two and they connect, in the same room or between rooms.
 - Switches open gates and start platforms that share their channel number.
 - A jump clears 1 block and a double jump clears 2 (Serpent: 4). Nothing standing on a ledge adds to that: the homing attack only locks on to what is really within reach, with a clear path, on ground a double jump could get to. Lanterns are the exception; they are made for climbing.
-- A gap of 3 cells is comfortable and 5 is the most to ask for. A running double jump clears up to 8, and Serpent or Dash Dust even more, so use height rather than a gap to keep players out.
+- A gap of 3 cells is comfortable and 5 is the most to ask for. A running double jump clears up to 8, with an air dash up to 11, and Serpent or Dash Dust even more, so use height rather than a gap to keep players out.
 - In the air the hero's shadow has a ring: yellow over ground, red over a pit or something that hurts. The smaller ring shows where the jump will land.
 - *Menu > Check for Problems* finds missing starts, unpaired doors and missing keys.
 - *Copy Share Code* turns a level into text that others can paste under *My Levels*.
@@ -69,10 +82,10 @@ Your levels are saved in `user://levels`. When the game is started from the Godo
 | `scripts/level` | Level runtime, terrain drawing, file format, themes, object catalogue |
 | `scripts/tactics` | Tactical battles: rules (`tactics_board.gd`), units and the battle screen |
 | `scripts/editor`, `scripts/ui` | Level editor, menus, HUD, world map |
-| `data` | Levels, world map, `campaign.json` (level order and secret exits), `battles.json` (tactical battles) |
+| `data` | Levels, world map, `campaign.json` (level order and secret exits), `battles.json` (tactical battles), `story.json` (story scenes) |
 | `tools` | Python scripts that generate the art, audio and the four levels |
 
-**Add an object or enemy:** write a script that extends `Entity` or `Enemy` and add one entry to `scripts/level/object_db.gd`. It then appears in the editor and in levels. Enemy scripts also need their name in `ENEMY_SCRIPTS`.
+**Add an object or enemy:** write a script that extends `Entity` or `Enemy` and add one entry to `scripts/level/object_db.gd`. It then appears in the editor and in levels. Enemy scripts also need their name in `ENEMY_SCRIPTS`. If it should show through walls, add it to `REVEAL` in the same file.
 
 **Add a level:** build it in the editor, put the file in `data/levels` and add it to `data/campaign.json`.
 

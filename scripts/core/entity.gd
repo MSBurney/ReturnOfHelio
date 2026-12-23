@@ -30,6 +30,9 @@ var fx := 0                       ## Sprites.Fx
 var opacity := 1.0
 var squash := Vector2.ONE
 var draw_depth_bias := 0.0
+var _covering := false
+var _look_clock := 0.0
+var reveal := 0                  ## Sprites.Reveal: how it shines through walls
 
 func _init() -> void:
 	material = Sprites.material()
@@ -75,7 +78,7 @@ func sync() -> void:
 	queue_redraw()
 
 func ctx(extra_fx: int = 0) -> Color:
-	return Sprites.ctx(world_pos.z, depth(), fx | extra_fx, opacity)
+	return Sprites.ctx(world_pos.z, depth(), (fx | extra_fx) + reveal * 16, opacity)
 
 func spr(n: String, offset: Vector2 = Vector2.ZERO) -> void:
 	Sprites.draw(self, n, offset, ctx(), squash)
@@ -88,6 +91,25 @@ func draw_shadow(size_name: String = "", alpha: float = 1.0) -> void:
 	if floor_z < -100.0:
 		return
 	Sprites.draw(self, n, Vector2(0, world_pos.z - floor_z), Sprites.ctx(floor_z, depth(), Sprites.Fx.SHADOW, alpha))
+
+## For tall things: turns see-through while a hero or something important stands behind it.
+## area is what the sprite covers around position. Call it every tick.
+func make_way(area: Rect2, delta: float) -> void:
+	_look_clock -= delta
+	if _look_clock <= 0.0:
+		_look_clock = randf_range(0.08, 0.14)
+		_covering = bool(GameState.settings["see_through"]) and on_screen(60.0) and _hides_something(area)
+	var goal := 0.5 if _covering else 1.0
+	if opacity != goal:
+		opacity = move_toward(opacity, goal, delta * 4.0)
+		queue_redraw()
+
+func _hides_something(area: Rect2) -> bool:
+	var r := Rect2(area.position + position, area.size).grow_individual(0, 0, 0, -4)
+	for e in level.active_entities():
+		if e != self and (e.reveal > 0 or e is Player) and e.depth() < depth() - 0.5 and r.has_point(e.position - Vector2(0, 8)):
+			return true
+	return false
 
 ## Slide by (dx, dy) with wall collision. Returns true if something blocked the way.
 func slide(dx: float, dy: float, keep_off_ledges: bool = false) -> bool:

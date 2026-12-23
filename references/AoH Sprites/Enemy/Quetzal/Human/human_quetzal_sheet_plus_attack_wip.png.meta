@@ -1,0 +1,975 @@
+fileFormatVersion: 2
+guid: 837260f3420dfd34fbb91715c54a4495
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8979740246248097888
+    second: human_quetzal_sheet_plus_attack_wip_0
+  - first:
+      213: 3310631001817491752
+    second: human_quetzal_sheet_plus_attack_wip_1
+  - first:
+      213: 1432708962761959345
+    second: human_quetzal_sheet_plus_attack_wip_2
+  - first:
+      213: -3022214934432474308
+    second: human_quetzal_sheet_plus_attack_wip_3
+  - first:
+      213: 1289940935488730544
+    second: human_quetzal_sheet_plus_attack_wip_4
+  - first:
+      213: -6365737510785894082
+    second: human_quetzal_sheet_plus_attack_wip_5
+  - first:
+      213: -3500160874931459491
+    second: human_quetzal_sheet_plus_attack_wip_6
+  - first:
+      213: 1645347576853009734
+    second: human_quetzal_sheet_plus_attack_wip_7
+  - first:
+      213: 8222741020410122295
+    second: human_quetzal_sheet_plus_attack_wip_8
+  - first:
+      213: 3203735897874366453
+    second: human_quetzal_sheet_plus_attack_wip_9
+  - first:
+      213: 5838183967770186964
+    second: human_quetzal_sheet_plus_attack_wip_10
+  - first:
+      213: 5188986741911807592
+    second: human_quetzal_sheet_plus_attack_wip_11
+  - first:
+      213: -8683044766471524022
+    second: human_quetzal_sheet_plus_attack_wip_12
+  - first:
+      213: -7501967722355971470
+    second: human_quetzal_sheet_plus_attack_wip_13
+  - first:
+      213: 6120256089218380221
+    second: human_quetzal_sheet_plus_attack_wip_14
+  - first:
+      213: 5327267158197816401
+    second: human_quetzal_sheet_plus_attack_wip_15
+  - first:
+      213: -8503379993113442693
+    second: human_quetzal_sheet_plus_attack_wip_16
+  - first:
+      213: -4794090448072559049
+    second: human_quetzal_sheet_plus_attack_wip_17
+  - first:
+      213: 1481877952204730825
+    second: human_quetzal_sheet_plus_attack_wip_18
+  - first:
+      213: 5546680465904575962
+    second: human_quetzal_sheet_plus_attack_wip_19
+  - first:
+      213: 3959342974059480901
+    second: human_quetzal_sheet_plus_attack_wip_20
+  - first:
+      213: 7291314514781723144
+    second: human_quetzal_sheet_plus_attack_wip_21
+  - first:
+      213: 8973522604450306439
+    second: human_quetzal_sheet_plus_attack_wip_22
+  - first:
+      213: -3457626179119696426
+    second: human_quetzal_sheet_plus_attack_wip_23
+  - first:
+      213: 4385724772342366165
+    second: human_quetzal_sheet_plus_attack_wip_24
+  - first:
+      213: 1094012132990916135
+    second: human_quetzal_sheet_plus_attack_wip_25
+  - first:
+      213: -5022341381513168826
+    second: human_quetzal_sheet_plus_attack_wip_26
+  - first:
+      213: -1018923123722361008
+    second: human_quetzal_sheet_plus_attack_wip_27
+  - first:
+      213: -1496940782960499035
+    second: human_quetzal_sheet_plus_attack_wip_28
+  - first:
+      213: -3722346930622839600
+    second: human_quetzal_sheet_plus_attack_wip_29
+  - first:
+      213: 8823653381542803963
+    second: human_quetzal_sheet_plus_attack_wip_30
+  - first:
+      213: 1548020870728305110
+    second: human_quetzal_sheet_plus_attack_wip_31
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1599
+        width: 111
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06885e06d227e9c70800000000000000
+      internalID: 8979740246248097888
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_1
+      rect:
+        serializedVersion: 2
+        x: 109
+        y: 1200
+        width: 230
+        height: 241
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8292abd0b59b1fd20800000000000000
+      internalID: 3310631001817491752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_2
+      rect:
+        serializedVersion: 2
+        x: 509
+        y: 1200
+        width: 230
+        height: 240
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b7e1f7f53102e310800000000000000
+      internalID: 1432708962761959345
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_3
+      rect:
+        serializedVersion: 2
+        x: 909
+        y: 1200
+        width: 230
+        height: 235
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3b954e878fee06d0800000000000000
+      internalID: -3022214934432474308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_4
+      rect:
+        serializedVersion: 2
+        x: 1309
+        y: 800
+        width: 238
+        height: 632
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b57a09427ac6e110800000000000000
+      internalID: 1289940935488730544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_5
+      rect:
+        serializedVersion: 2
+        x: 1709
+        y: 1200
+        width: 230
+        height: 229
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e393a38067b58a7a0800000000000000
+      internalID: -6365737510785894082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_6
+      rect:
+        serializedVersion: 2
+        x: 2109
+        y: 1200
+        width: 230
+        height: 232
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d5a6df89a3eec6fc0800000000000000
+      internalID: -3500160874931459491
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_7
+      rect:
+        serializedVersion: 2
+        x: 2509
+        y: 1200
+        width: 230
+        height: 235
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6459f5a57e275d610800000000000000
+      internalID: 1645347576853009734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_8
+      rect:
+        serializedVersion: 2
+        x: 2909
+        y: 1200
+        width: 230
+        height: 236
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7301491646b0d1270800000000000000
+      internalID: 8222741020410122295
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_9
+      rect:
+        serializedVersion: 2
+        x: 155
+        y: 800
+        width: 184
+        height: 232
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5fff7f233d4f57c20800000000000000
+      internalID: 3203735897874366453
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_10
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 800
+        width: 151
+        height: 227
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d4925cf265650150800000000000000
+      internalID: 5838183967770186964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_11
+      rect:
+        serializedVersion: 2
+        x: 1006
+        y: 800
+        width: 132
+        height: 225
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8666dd703fbf20840800000000000000
+      internalID: 5188986741911807592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_12
+      rect:
+        serializedVersion: 2
+        x: 1798
+        y: 800
+        width: 149
+        height: 393
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4176a52ac0af7780800000000000000
+      internalID: -8683044766471524022
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_13
+      rect:
+        serializedVersion: 2
+        x: 2198
+        y: 800
+        width: 149
+        height: 393
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27aa6888a18a3e790800000000000000
+      internalID: -7501967722355971470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_14
+      rect:
+        serializedVersion: 2
+        x: 109
+        y: 403
+        width: 246
+        height: 239
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db178449c748fe450800000000000000
+      internalID: 6120256089218380221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_15
+      rect:
+        serializedVersion: 2
+        x: 509
+        y: 403
+        width: 230
+        height: 238
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15c4cfb51414ee940800000000000000
+      internalID: 5327267158197816401
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_16
+      rect:
+        serializedVersion: 2
+        x: 909
+        y: 403
+        width: 230
+        height: 235
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b764f48f2fcedf980800000000000000
+      internalID: -8503379993113442693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_17
+      rect:
+        serializedVersion: 2
+        x: 1309
+        y: 403
+        width: 230
+        height: 227
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 736ba8d3328f77db0800000000000000
+      internalID: -4794090448072559049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_18
+      rect:
+        serializedVersion: 2
+        x: 1709
+        y: 403
+        width: 230
+        height: 224
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c175ad6520b09410800000000000000
+      internalID: 1481877952204730825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_19
+      rect:
+        serializedVersion: 2
+        x: 2109
+        y: 403
+        width: 230
+        height: 227
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad527d40f74c9fc40800000000000000
+      internalID: 5546680465904575962
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_20
+      rect:
+        serializedVersion: 2
+        x: 2509
+        y: 403
+        width: 230
+        height: 230
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54701c8157962f630800000000000000
+      internalID: 3959342974059480901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_21
+      rect:
+        serializedVersion: 2
+        x: 2909
+        y: 403
+        width: 230
+        height: 236
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80ad63f8be3ff2560800000000000000
+      internalID: 7291314514781723144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_22
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 2
+        width: 294
+        height: 223
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 789d236d34b588c70800000000000000
+      internalID: 8973522604450306439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_23
+      rect:
+        serializedVersion: 2
+        x: 475
+        y: 2
+        width: 294
+        height: 222
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d5ba733f4b0400d0800000000000000
+      internalID: -3457626179119696426
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_24
+      rect:
+        serializedVersion: 2
+        x: 839
+        y: 73
+        width: 156
+        height: 194
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5dff812a1793ddc30800000000000000
+      internalID: 4385724772342366165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_25
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 2
+        width: 191
+        height: 289
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72614e61d36be2f00800000000000000
+      internalID: 1094012132990916135
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_26
+      rect:
+        serializedVersion: 2
+        x: 1348
+        y: 2
+        width: 188
+        height: 286
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 648b92e7f1f0d4ab0800000000000000
+      internalID: -5022341381513168826
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_27
+      rect:
+        serializedVersion: 2
+        x: 1678
+        y: 47
+        width: 75
+        height: 105
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 057e81541de0cd1f0800000000000000
+      internalID: -1018923123722361008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_28
+      rect:
+        serializedVersion: 2
+        x: 1727
+        y: 3
+        width: 228
+        height: 228
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a628ddf94cc93be0800000000000000
+      internalID: -1496940782960499035
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_29
+      rect:
+        serializedVersion: 2
+        x: 1928
+        y: 88
+        width: 70
+        height: 107
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d4c57d3031975cc0800000000000000
+      internalID: -3722346930622839600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_30
+      rect:
+        serializedVersion: 2
+        x: 2173
+        y: 3
+        width: 182
+        height: 227
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf97804300ae37a70800000000000000
+      internalID: 8823653381542803963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: human_quetzal_sheet_plus_attack_wip_31
+      rect:
+        serializedVersion: 2
+        x: 2338
+        y: 88
+        width: 60
+        height: 107
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d9c6a8b7ccab7510800000000000000
+      internalID: 1548020870728305110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      human_quetzal_sheet_plus_attack_wip_0: 8979740246248097888
+      human_quetzal_sheet_plus_attack_wip_1: 3310631001817491752
+      human_quetzal_sheet_plus_attack_wip_10: 5838183967770186964
+      human_quetzal_sheet_plus_attack_wip_11: 5188986741911807592
+      human_quetzal_sheet_plus_attack_wip_12: -8683044766471524022
+      human_quetzal_sheet_plus_attack_wip_13: -7501967722355971470
+      human_quetzal_sheet_plus_attack_wip_14: 6120256089218380221
+      human_quetzal_sheet_plus_attack_wip_15: 5327267158197816401
+      human_quetzal_sheet_plus_attack_wip_16: -8503379993113442693
+      human_quetzal_sheet_plus_attack_wip_17: -4794090448072559049
+      human_quetzal_sheet_plus_attack_wip_18: 1481877952204730825
+      human_quetzal_sheet_plus_attack_wip_19: 5546680465904575962
+      human_quetzal_sheet_plus_attack_wip_2: 1432708962761959345
+      human_quetzal_sheet_plus_attack_wip_20: 3959342974059480901
+      human_quetzal_sheet_plus_attack_wip_21: 7291314514781723144
+      human_quetzal_sheet_plus_attack_wip_22: 8973522604450306439
+      human_quetzal_sheet_plus_attack_wip_23: -3457626179119696426
+      human_quetzal_sheet_plus_attack_wip_24: 4385724772342366165
+      human_quetzal_sheet_plus_attack_wip_25: 1094012132990916135
+      human_quetzal_sheet_plus_attack_wip_26: -5022341381513168826
+      human_quetzal_sheet_plus_attack_wip_27: -1018923123722361008
+      human_quetzal_sheet_plus_attack_wip_28: -1496940782960499035
+      human_quetzal_sheet_plus_attack_wip_29: -3722346930622839600
+      human_quetzal_sheet_plus_attack_wip_3: -3022214934432474308
+      human_quetzal_sheet_plus_attack_wip_30: 8823653381542803963
+      human_quetzal_sheet_plus_attack_wip_31: 1548020870728305110
+      human_quetzal_sheet_plus_attack_wip_4: 1289940935488730544
+      human_quetzal_sheet_plus_attack_wip_5: -6365737510785894082
+      human_quetzal_sheet_plus_attack_wip_6: -3500160874931459491
+      human_quetzal_sheet_plus_attack_wip_7: 1645347576853009734
+      human_quetzal_sheet_plus_attack_wip_8: 8222741020410122295
+      human_quetzal_sheet_plus_attack_wip_9: 3203735897874366453
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

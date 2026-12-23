@@ -107,7 +107,7 @@ func _swap(items: Array, width: float, y: float, title: String = "", rows: int =
 func _main_menu(at: String = "") -> void:
 	var items: Array = []
 	if GameState.has_progress():
-		items.append({"label": "Continue", "act": GameState.go.bind(GameState.WORLD_MAP)})
+		items.append({"label": "Continue", "act": GameState.to_map})
 		items.append({"label": "New Game", "act": _confirm_new})
 	else:
 		items.append({"label": "Start Game", "act": GameState.new_game})

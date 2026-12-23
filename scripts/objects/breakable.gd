@@ -28,6 +28,8 @@ func spawned() -> void:
 
 func tick(delta: float) -> void:
 	_shake = maxf(_shake - delta, 0.0)
+	if _tall > 1:
+		make_way(Rect2(-16, -16 * _tall - 8, 32, 16 * _tall + 8), delta)
 	if type == "bramble":
 		for p in level.players:
 			if touching(p, 1.75, -8.0, box_height) and p.vulnerable():

@@ -184,7 +184,7 @@
 ],
 "objects": [
 {"t":"door","x":3,"y":19,"pair":2,"face":1},
-{"t":"sign","x":6,"y":17,"text":"THE PUMPS BROKE YEARS AGO. HOP ACROSS OR HOLD YOUR BREATH."},
+{"t":"sign","x":6,"y":17,"text":"THE PUMPS BROKE YEARS AGO. HOP ACROSS OR HOLD YOUR BREATH. DASH IN THE AIR TO GET FURTHER!"},
 {"t":"hopper","x":14,"y":19},
 {"t":"coin","x":10,"y":19},
 {"t":"coin","x":12,"y":19},

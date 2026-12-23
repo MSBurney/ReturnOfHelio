@@ -1,8 +1,14 @@
 class_name HeroPose
 extends RefCounted
 
-## Poses Helio, Anigi and the secret character. Shared by gameplay, menus and the world map.
+## Poses Helio, Anigi, the secret character, and the angels and demons of the tactical battles.
+## Shared by gameplay, menus, the story scenes and the world map.
 
+## Which optional parts each character has; everyone has a head, body, feet and hands.
+## They come as "front" sprites only (tail beads) or in eight directions (the rest).
+const WINGED: Array[String] = ["helio", "guardian", "archangel", "cherub"]
+const TAILED: Array[String] = ["helio", "wrath", "sloth"]
+const ARMED: Array[String] = ["guardian", "archangel", "cherub", "wrath", "sloth"]     ## something in the right hand
 const FORMS: Array[String] = ["default", "serpent", "bush", "phocid", "metal"]
 
 var puppet := Puppet.new()
@@ -113,17 +119,21 @@ func draw(ci: CanvasItem, anim: String, dir: int, color: Color, speed: float = 0
 	puppet.add(p + ("blink" if blink else "head"), head, true, 1.0)
 	puppet.add(p + "hand", hand[0], fox, 0.5)      # her sleeves have a front and a back
 	puppet.add(p + "hand", hand[1], fox, 0.5)
-	if who == "helio":
+	if who in WINGED:
 		puppet.add(p + "wingl%d" % flap, body + Vector3(-3.0, -3.2, 3.4))
 		puppet.add(p + "wingr%d" % flap, body + Vector3(3.0, -3.2, 3.4))
+	if who in ARMED:
+		puppet.add(p + "gear", (hand[1] as Vector3) + Vector3(0, 1.0, 0.5), true, 0.6)
+	if who == "guardian":
+		puppet.add(p + "shield", (hand[0] as Vector3) + Vector3(-1.0, 2.0, 0.5), true, 0.7)
 	if anim == "cart":
 		pass
 	elif fox:                                # one big brush, drawn at three stages of its swish
 		puppet.add(p + "tail%d" % clampi(roundi(sin(t * 3.4 + w * 0.5) * 1.4) + 1, 0, 2), body + Vector3(0, -3.0, -2.4), true, -1.0)
-	else:
+	elif who == "anigi" or who in TAILED:
 		var sway := sin(t * 5.0 + w * 0.5) * 1.5
-		var root := (body + Vector3(0, 0, -2.6)) if who == "helio" else (head + Vector3(0, -3.4, 1.0))
-		var drop := 0.7 if who == "helio" else -1.8
+		var root := (body + Vector3(0, 0, -2.6)) if who != "anigi" else (head + Vector3(0, -3.4, 1.0))
+		var drop := 0.7 if who != "anigi" else -1.8
 		for i in 3:
 			puppet.add(p + "tail%d" % i, root + Vector3(sway * (i + 1) * 0.5, -4.6 - i * 2.8, i * drop), false)
 	puppet.draw(ci, dir, color, origin, squash)

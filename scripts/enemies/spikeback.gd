@@ -16,7 +16,7 @@ func setup(o: Dictionary) -> void:
 	aim_height = 9.0
 
 func is_spiky() -> bool:
-	return (s == S.GUARD and t > 0.12) or s == S.CURL or s == S.ROLL
+	return _frozen <= 0.0 and ((s == S.GUARD and t > 0.12) or s == S.CURL or s == S.ROLL)
 
 func _go(n: S) -> void:
 	s = n
@@ -75,7 +75,7 @@ func hit(amount: int, dir: Vector2, kind: String, source: Entity = null) -> bool
 	return super.hit(amount, dir, kind, source)
 
 func pose() -> void:
-	if s == S.ROLL:
+	if s == S.ROLL and _frozen <= 0.0:
 		puppet.add("spikeback_out", Vector3(0, 0, 9.0 + absf(sin(clock * 20.0)) * 2.0))
 		return
 	feet("spikeback_foot", 5.0)
@@ -84,7 +84,7 @@ func pose() -> void:
 		puppet.add("spikeback_head", Vector3(sin(clock * 9.0) * 2.0 if s == S.DIZZY else 0.0, 8.0, 7.5))
 
 func _draw() -> void:
-	if s == S.ROLL:
+	if s == S.ROLL and _frozen <= 0.0:
 		var keep := face
 		face = Vector2.from_angle(clock * 22.0)
 		super._draw()

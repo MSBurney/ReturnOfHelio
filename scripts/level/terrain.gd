@@ -123,6 +123,14 @@ func _write_height(x: int, y: int) -> void:
 				z += 8.0
 	_img.set_pixel(x, y, Color8(int((z + 1024.0) / 8.0), ramp, 0, 255))
 
+## Is a point out of sight behind taller ground? The same walk toward the viewer as in entity.gdshader.
+func hides(p: Vector3) -> bool:
+	for i in range(1, 60):
+		var s := i * 0.5
+		if height_at(p.x + s, p.y + s) > p.z + s * 8.0 + 1.0:
+			return true
+	return false
+
 func height_at(x: float, y: float) -> float:
 	var cx := floori(x / Tiles.CELL)
 	var cy := floori(y / Tiles.CELL)
