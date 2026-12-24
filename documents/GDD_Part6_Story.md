@@ -211,7 +211,7 @@ The Godai are elemental deities, each consisting of an **Angel** and **Dragon** 
 |-----------|---------|------|--------|
 | **Mr. Truffles** | Moltose | Young dragon, rides on Anigi's shoulder | Default (makes Helio jealous) |
 
-### Anigi's Companions
+### Lien's Companions
 
 | Character | Species | Role | Unlock |
 |-----------|---------|------|--------|
@@ -219,12 +219,12 @@ The Godai are elemental deities, each consisting of an **Angel** and **Dragon** 
 | **Fūze** | Godai | Wind Godai | Free Ariel in Sadiran Desert |
 | **Chi-Tsu** | Godai | Stone Godai | Free Quagon in Lutetia, Aurelia |
 | **Hyōri** | Godai | Ice Godai, Lien's mother | Free Penemue in Labolian Highlands |
-| **Ka-Hi** | Godai | Fire Godai | Free Quadamr in Rat Kingdom |
+| **Ka-Hi** | Godai | Fire Godai, Lien's father | Free Quadamr in Rat Kingdom |
 | **Helio (Drake Form)** | Balloon Dragon | Possible filler character; Lien would briefly turn Helio to his adult form for these sections | Available after first Lien level |
 | **Noxia (Adult Form)** | Balloon Dragon and Wyvern Hybrid | Possible filler character; Lien would briefly turn Noxia to her adult form for these sections | Available after finding Noxia |
 | **Pitlio** | Hybrid fusion of the Angel, Biblio, and the Wrath Demon, the Pitmaster | This is only a filler 2P character for if we have any Lien sections that take place before the first Godai is united | Default |
 | **Pyrael** | Seraph (Dragon) | Filler character if needed for 2P | Comaya Ruins |
-| **Ahmuzca** | Mesodragon | Young dragon, rides on Anigi's shoulder | Panco Ruins |
+| **Ahmuzca** | Mesodragon | Dragon-God worshipped by the Yukkans and rival to Quetzal | Panco Ruins |
 
 
 
