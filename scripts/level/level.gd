@@ -47,7 +47,11 @@ var _check_room := ""
 var _check_pos := Vector3.ZERO
 var _check_form := "default"
 var _targets: Array[Entity] = []
-var _boxes: Array[Entity] = []
+var draw_area := Rect2()                ## things outside are not redrawn
+var _boxes: Dictionary = {}             ## area of the room -> solid objects in it, see _boxes_near()
+const BOX_AREA := 4.0                   ## size of such an area, world units
+const BOX_MARGIN := 1.25                ## slack of floor_at() plus how far a box may move within a frame
+const NO_BOXES: Array[Entity] = []
 var _active: Array[Entity] = []
 var _crumbles: Array[Dictionary] = []
 var _shake_time := 0.0
@@ -152,6 +156,7 @@ func _load_room(r: RoomData) -> void:
 		if is_instance_valid(e) and not (e is Player):
 			e.queue_free()
 	entities.clear()
+	_boxes.clear()
 	_eye = NAN
 	_stood.clear()
 	_crumbles.clear()
@@ -271,19 +276,48 @@ func _physics_process(delta: float) -> void:
 func _refresh_lists() -> void:
 	_active.clear()
 	_targets.clear()
-	_boxes.clear()
 	var view := view_rect().grow(150.0)
+	draw_area = view_rect().grow(70.0)
+	var lost := false
 	for i in range(entities.size() - 1, -1, -1):
 		var e := entities[i]
 		if not is_instance_valid(e) or e.is_queued_for_deletion():
 			entities.remove_at(i)
+			lost = true
 			continue
-		if e.is_box:
-			_boxes.append(e)
+		if e.is_box != (e.boxed_at.x < INF) or (e.is_box and e.boxed_at != Vector4(e.world_pos.x, e.world_pos.y, e.box_half.x, e.box_half.y)):
+			_file_box(e)
 		if e.always_tick or view.has_point(e.position):
 			_active.append(e)
 			if e.homing_target:
 				_targets.append(e)
+	if lost:                                # whatever is gone also has to leave the lists
+		_boxes.clear()
+		for e in entities:
+			e.boxed_in.clear()
+			e.boxed_at.x = INF
+			if e.is_box:
+				_file_box(e)
+
+## Notes in which areas a solid object lies, whenever it moved, appeared or stopped being solid.
+func _file_box(e: Entity) -> void:
+	for k in e.boxed_in:
+		(_boxes[k] as Array[Entity]).erase(e)
+	e.boxed_in.clear()
+	e.boxed_at.x = INF
+	if not e.is_box:
+		return
+	var at := e.world_pos
+	e.boxed_at = Vector4(at.x, at.y, e.box_half.x, e.box_half.y)
+	var reach := e.box_half + Vector2(BOX_MARGIN, BOX_MARGIN)
+	for ay in range(floori((at.y - reach.y) / BOX_AREA), floori((at.y + reach.y) / BOX_AREA) + 1):
+		for ax in range(floori((at.x - reach.x) / BOX_AREA), floori((at.x + reach.x) / BOX_AREA) + 1):
+			var k := ay * 4096 + ax
+			if not _boxes.has(k):
+				var list: Array[Entity] = []
+				_boxes[k] = list
+			(_boxes[k] as Array[Entity]).append(e)
+			e.boxed_in.append(k)
 
 func active_entities() -> Array[Entity]:
 	return _active.filter(func(e: Variant) -> bool: return is_instance_valid(e) and not e.is_queued_for_deletion())
@@ -306,14 +340,25 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("coop_toggle"):
 		toggle_co_op()
 
+## In a browser a click beside the game takes the keyboard away from it, so it pauses.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT and OS.has_feature("web"):
+		if not (finished or _busy or data == null):
+			hud.open_pause()
+
 # ------------------------------------------------------------------ collision queries
+## The solid objects around a point. floor_at() and blocked_at() are asked a hundred times per frame, so they must not
+## look at every crate in the room.
+func _boxes_near(x: float, y: float) -> Array[Entity]:
+	return _boxes.get(floori(y / BOX_AREA) * 4096 + floori(x / BOX_AREA), NO_BOXES)
+
 ## Highest surface that something with its feet at z can stand on. Sets floor_box.
 ## step: how far above the feet a surface may be and still be stepped onto.
 func floor_at(x: float, y: float, z: float, ignore: Entity = null, step: float = 7.0) -> float:
 	floor_box = null
 	var best := terrain.height_at(x, y)
-	for b in _boxes:
-		if b == ignore or not is_instance_valid(b) or not b.is_box or not b.box_contains(x, y, 0.25):
+	for b in _boxes_near(x, y):
+		if not is_instance_valid(b) or absf(x - b.world_pos.x) > b.box_half.x + 0.25 or absf(y - b.world_pos.y) > b.box_half.y + 0.25 or b == ignore or not b.is_box:
 			continue
 		var top := b.box_top()
 		if top > best and top <= z + step:
@@ -325,8 +370,8 @@ func floor_at(x: float, y: float, z: float, ignore: Entity = null, step: float =
 func blocked_at(x: float, y: float, z: float, tall: float, ignore: Entity = null, step: float = 7.0) -> bool:
 	if terrain.height_at(x, y) > z + step:
 		return true
-	for b in _boxes:
-		if not is_instance_valid(b) or b == ignore or b.one_way or not b.is_box or not b.box_contains(x, y):
+	for b in _boxes_near(x, y):
+		if not is_instance_valid(b) or absf(x - b.world_pos.x) > b.box_half.x or absf(y - b.world_pos.y) > b.box_half.y or b == ignore or b.one_way or not b.is_box:
 			continue
 		if b.box_top() > z + step and b.world_pos.z < z + tall:
 			return true

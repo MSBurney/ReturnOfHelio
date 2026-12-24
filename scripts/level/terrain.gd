@@ -168,8 +168,11 @@ func hides(p: Vector3) -> bool:
 func height_at(x: float, y: float) -> float:
 	var cx := floori(x / Tiles.CELL)
 	var cy := floori(y / Tiles.CELL)
-	if not room.inside(cx, cy):
+	if cx < 0 or cy < 0 or cx >= room.w or cy >= room.h:
 		return -1000.0
+	var i := cy * room.w + cx
+	if room.tiles[i] == Tiles.GROUND or room.tiles[i] == Tiles.PATH:      # nearly always, and this is asked all the time
+		return room.heights[i] * Tiles.BLOCK
 	return Tiles.surface(room.height(cx, cy), room.tile(cx, cy), x / Tiles.CELL - cx, y / Tiles.CELL - cy)
 
 func tile_at(x: float, y: float) -> int:

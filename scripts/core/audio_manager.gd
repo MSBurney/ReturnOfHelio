@@ -3,12 +3,11 @@ extends Node
 ## Music, jingles and sound effects. Files are looked up by name in assets/audio;
 ## replace a file (or rerun tools/audio/gen_audio.py) to change a sound.
 
-const MUSIC_DIR := "res://assets/audio/music/%s.ogg"
 const SFX_DIR := "res://assets/audio/sfx/%s.wav"
 const VOICES := 12
 
-var _music: AudioStreamPlayer
-var _jingle: AudioStreamPlayer
+var _music := SongPlayer.new()
+var _jingle := SongPlayer.new()
 var _voices: Array[AudioStreamPlayer] = []
 var _cache: Dictionary = {}
 var _track := ""
@@ -20,17 +19,14 @@ func _ready() -> void:
 		if AudioServer.get_bus_index(b) == -1:
 			AudioServer.add_bus()
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, b)
-	_music = _player("Music")
-	_jingle = _player("Music")
+	add_child(_music)
+	add_child(_jingle)
 	_jingle.finished.connect(resume_music)
 	for i in VOICES:
-		_voices.append(_player("SFX"))
-
-func _player(bus: String) -> AudioStreamPlayer:
-	var p := AudioStreamPlayer.new()
-	p.bus = bus
-	add_child(p)
-	return p
+		var p := AudioStreamPlayer.new()
+		p.bus = "SFX"
+		add_child(p)
+		_voices.append(p)
 
 func _stream(path: String) -> AudioStream:
 	if not _cache.has(path):
@@ -62,13 +58,9 @@ func play_music(track: String) -> void:
 	if track == _track and (_music.playing or _jingle.playing):
 		return
 	_track = track
-	var s := _stream(MUSIC_DIR % track)
-	if s is AudioStreamOggVorbis:
-		(s as AudioStreamOggVorbis).loop = true
-	_music.stream = s
-	_music.volume_db = 0.0
-	_music.stream_paused = false
-	if s and not _jingle.playing:
+	_music.stop()
+	_music.choose(track, true)
+	if not _jingle.playing:
 		_music.play()
 
 ## One-shot tune. The music stops underneath it, or pauses and picks up again afterwards.
@@ -77,15 +69,15 @@ func play_jingle(n: String, stop_music: bool) -> void:
 		_music.stop()
 		_track = ""
 	else:
-		_music.stream_paused = true
-	_jingle.stream = _stream(MUSIC_DIR % n)
+		_music.hold(true)
+	_jingle.choose(n, false)
 	_jingle.play()
 
 func resume_music() -> void:
 	if _track == "":
 		return
 	_jingle.stop()
-	_music.stream_paused = false
+	_music.hold(false)
 	if not _music.playing:
 		_music.play()
 
@@ -94,11 +86,15 @@ func stop_music() -> void:
 	_music.stop()
 	_jingle.stop()
 
+## Quieter music under the pause menu. Changing scenes always ends it, see GameState.go().
 func duck(on: bool) -> void:
-	_music.volume_db = -9.0 if on else 0.0
+	_music.set_volume(-9.0 if on else 0.0)
 
 func set_bus_volume(bus: String, db: float) -> void:
 	var i := AudioServer.get_bus_index(bus)
 	if i >= 0:
 		AudioServer.set_bus_volume_db(i, db)
 		AudioServer.set_bus_mute(i, db <= -79.0)
+	var music := AudioServer.get_bus_volume_db(0) + AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Music"))
+	_music.set_bus_volume(music)
+	_jingle.set_bus_volume(music)

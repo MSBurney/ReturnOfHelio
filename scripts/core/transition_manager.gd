@@ -26,6 +26,15 @@ func uncover(time: float = 0.26) -> void:
 	await _run(1.0, 0.0, time)
 	_rect.visible = false
 
+## Shows the wipe wide open for a moment, see TitleScreen._warm_up().
+func warm_up() -> void:
+	_mat.set_shader_parameter("amount", 0.0)
+	_rect.visible = true
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not _changing:
+		_rect.visible = false
+
 func _run(a: float, b: float, time: float) -> void:
 	if _tween:
 		_tween.kill()

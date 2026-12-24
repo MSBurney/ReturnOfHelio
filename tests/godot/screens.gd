@@ -91,7 +91,7 @@ func level() -> void:
 func over() -> void:
 	GameState._reset()
 	GameState.play_campaign("tempura_keep")
-	await wait(1.4)
+	await until(func() -> bool: return get_tree().current_scene is Level and (get_tree().current_scene as Level).room != null and not TransitionManager.busy())
 	var lv: Level = get_tree().current_scene
 	lv._load_room(lv.data.room("throne")); lv._place_players(Tiles.cell_center(14, 18, 16)); await wait(1.4); await shot("boss1")
 	for i in 5:
@@ -620,3 +620,44 @@ func omoa(which: String) -> void:
 	ck("all lines", lines == (9 if which == "omoa_solo" else 11), lines); await wait(0.8); ck("map", get_tree().current_scene is WorldMap)
 func omoa1() -> void: await omoa("omoa_solo")
 func omoa2() -> void: await omoa("omoa_duo")
+func music_db() -> float: return AudioManager._music._db
+func restart() -> void:              # the music is quieter in the pause menu and has to come back, however that ends
+	GameState._reset(); var t := await title_fresh(); await click(Vector2(213, 60)); ck("a click starts", t._started)
+	for way: String in ["Restart Level", "Leave Level", "Resume"]:
+		GameState.play_campaign("higuera_hills"); await until(func() -> bool: return get_tree().current_scene is Level and not TransitionManager.busy()); await wait(1.2)
+		var lv: Level = get_tree().current_scene; var old := lv.get_instance_id(); ck("full volume before", music_db() == 0.0 and AudioManager._music.playing, music_db())
+		await act("pause"); await wait(0.2); ck("quieter in the pause menu", music_db() < -5.0, music_db())
+		var p: PauseMenu = lv.hud._overlay; p._menu.select(way); await act("ui_accept")
+		if way != "Resume": await wait(0.2); p._ask_menu.select("Yes"); await act("ui_accept"); await until(func() -> bool: return get_tree().current_scene != null and get_tree().current_scene.get_instance_id() != old); await wait(1.0)
+		ck("full volume after " + way, music_db() == 0.0 and AudioManager._music.playing and not get_tree().paused, music_db())
+	GameState.play_flight("omoa_skies"); await until(func() -> bool: return sky() != null); await wait(1.5); await act("pause"); await wait(0.2); ck("quieter in the sky", music_db() < -5.0)
+	sky().hud._panel._menu.select("Leave"); await act("ui_accept"); await wait(1.5); ck("full volume after the sky", music_db() == 0.0, music_db())
+func prompts() -> void:              # keyboard and gamepad are named everywhere, and a gamepad alone gets through the menus
+	var ti := await title_fresh(); await wait(0.6); await shot("pr_title")
+	await pad(JOY_BUTTON_A); await wait(0.3); ti._menu.select("How to Play"); await shot("pr_menu"); await pad(JOY_BUTTON_A); await wait(0.2)
+	ck("help opens", ti._panel is HowToPlay)
+	for i in 3: await shot("pr_help%d" % i); await pad(JOY_BUTTON_DPAD_RIGHT)
+	ck("pages go round", (ti._panel as HowToPlay).page == HowToPlay.Page.LEVELS)
+	await pad(JOY_BUTTON_B); await wait(0.2); ck("back in the menu", ti._panel == null and ti._menu != null and ti._menu.items[ti._menu.index]["label"] == "How to Play")
+	ti._options(); await wait(0.1); (ti._panel as OptionsPanel)._controls(); await wait(0.1); await shot("pr_options")
+	GameState._reset(); GameState.player_count = 1; GameState.story_seen = ["opening", "rescue"]
+	GameState.go(GameState.WORLD_MAP); await until(func() -> bool: return get_tree().current_scene is WorldMap); await wait(1.0); await shot("pr_map")
+	GameState.play_campaign("higuera_hills"); await until(func() -> bool: return get_tree().current_scene is Level and (get_tree().current_scene as Level).room != null and not TransitionManager.busy())
+	var lv := get_tree().current_scene as Level; lv.hud._hud.banner_t = 9.0; lv.players[0]._invuln = 9999.0; var n := 0
+	for o in lv.entities.duplicate():
+		if is_instance_valid(o) and o is SignPost and n < 4:
+			lv.players[0].respawn_at(o.world_pos + Vector3(2.4, 0, 2)); lv._place_players(lv.players[0].world_pos); await wait(3.4)
+			ck("sign has no raw token", not lv.hud._hud.speech.contains("{"), lv.hud._hud.speech); await shot("pr_sign%d" % n); n += 1
+	lv.hud.hint(FormOrb.FORM_HINTS["phocid"]); await wait(0.1); await shot("pr_hint")
+	await pad(JOY_BUTTON_START); await wait(0.3); await shot("pr_pause"); var p: PauseMenu = lv.hud._overlay
+	p._menu.select("How to Play"); await pad(JOY_BUTTON_A); await wait(0.2); await pad(JOY_BUTTON_X); await wait(0.2); ck("X goes back", p._menu.visible and lv.hud._overlay == p)
+	p._menu.select("Player 2 Joins"); await pad(JOY_BUTTON_A); await wait(0.3); ck("player 2 joins without a keyboard", lv.players.size() == 2 and lv.hud._overlay == null)
+	await pad(JOY_BUTTON_START); await wait(0.3); await shot("pr_pause2"); (lv.hud._overlay as PauseMenu)._menu.select("Player 2 Leaves"); await pad(JOY_BUTTON_A); await wait(0.3); ck("player 2 leaves", lv.players.size() == 1)
+	lv.hud.open_map(); await wait(0.3); await shot("pr_room"); lv.hud.close()
+	for who: String in ["DualSense Wireless Controller", "Nintendo Switch Pro Controller"]:
+		InputManager.show_pad(who); var h := HowToPlay.make(HowToPlay.Page.LEVELS); lv.hud.add_child(h); await wait(0.1); await shot("pr_%s" % InputManager.pad_kind); h.queue_free()
+	InputManager.show_pad("")
+	var b := await open_battle(); await wait(0.4); await shot("pr_battle_help"); await pad(JOY_BUTTON_A); await wait(0.5); await shot("pr_battle"); await pad(JOY_BUTTON_X); await wait(0.3); ck("X opens the battle menu", b._menu != null); await shot("pr_battle_menu")
+	GameState.play_flight("omoa_skies"); await until(func() -> bool: return get_tree().current_scene is Flight and not TransitionManager.busy()); await wait(2.0); sky().hud._banner_t = 9.0; sky().hud._lines = []; sky().hud.note(InputManager.expand("Hold {attack} to shoot")); await wait(0.15); await shot("pr_sky")
+	await pad(JOY_BUTTON_START); await wait(0.3); await shot("pr_skypause"); sky().hud._panel._help(); await wait(0.2); await shot("pr_skyhelp"); sky().hud.close()
+	GameState.play_story("opening"); await until(func() -> bool: return get_tree().current_scene is StoryScene and not TransitionManager.busy()); await wait(2.5); await shot("pr_story")

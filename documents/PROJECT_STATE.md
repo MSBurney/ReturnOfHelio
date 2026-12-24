@@ -1,6 +1,6 @@
 # Return of Helio: state and direction of the project
 
-Last updated: 2026-12-23. Game version 0.2.0, Godot 4.8.
+Last updated: 2026-12-23. Game version 0.3.2, Godot 4.8.
 
 This document is for everyone working on the game, and for any AI assistant helping them. It says what the game is meant to be, what exists today, what has been decided and why, and what comes next.
 
@@ -68,6 +68,9 @@ Between levels you walk around a small world map. Enemies patrol its paths, and 
 | 2026-12-23 | Pickups now fly to the hero and punches reach farther and aim. First flying level, *Omoa Skies*, built as an experiment. |
 | 2026-12-23 | Punches reworked after playing: the hero no longer turns toward the enemy, instead the fists grow and lean toward it. |
 | 2026-12-23 | Version 0.3.0. Salt, nightweed and shading show heights. *Omoa Skies* became the beginning of the game and a stop on the world map. The storm scene is gone. A script builds a Windows version to hand out. |
+| 2026-12-23 | Story documents changed: *Lien's Companions* in GDD part 6, story draft and Godai database moved to `documents/`, *Helio Series Bible* added. |
+| 2026-12-23 | Version 0.3.1. Browser version for itch.io: loads 6 MB instead of 15, plays its music from MIDI files, runs well on slow computers. Page text, pictures and checklist are ready in `documents/itch/`. Fixed the music staying quiet after *Restart Level*. |
+| 2026-12-23 | Version 0.3.2. Every prompt, hint and sign names both the key and the gamepad button, and *How to Play* shows all controls. Signs in the first level now say how to run, jump and punch. |
 
 ---
 
@@ -310,6 +313,10 @@ By simulated players of different skill, not by people. Tunnel Brawl and Frozen 
 | Battles are turn-based, a full tactical RPG mode | Decided | Chosen over short action fights |
 | Story is not a priority for the vertical slice | Decided | Gameplay comes first. A short opening and a matching ending were added on 2026-12-23 at the owner's request |
 | Important hidden things must show through walls, without spoiling the graphics | Decided | Players lost track of doors, enemies and themselves |
+| The browser version plays its music from MIDI files with a player of its own | Decided; how it sounds is a working choice | It loads faster. The player imitates the sound chip of the recordings, so both versions sound alike |
+| In the browser the game pauses when the page takes the keyboard away | Working choice | Otherwise the hero dies while someone reads the comments |
+| Controls are always shown for keyboard and gamepad together | Decided | The game supports both, but its texts hardly mentioned the gamepad |
+| Button names follow the gamepad (Xbox, PlayStation, Nintendo) | Working choice | An X means a different button on each of them |
 | Shoulder buttons and extra keys switch between party members in battles | Decided | Quicker than moving the cursor |
 | Beginner-friendly battles | Decided | See section 5 |
 | Keep the Tempura Keep shortcut | Decided | It is a good secret |
@@ -344,6 +351,8 @@ Godot 4.8, typed GDScript, Compatibility renderer, 426 x 240 pixels scaled up.
 | `assets` | Images and sound |
 | `tools` | Python scripts that generate art, audio and the four levels |
 | `tests` | Automated tests; `tests/README.md` explains them |
+| `tools/web` | Loading page, MIDI player and small engine of the browser version; its `README.md` explains them |
+| `documents/itch` | Page text, pictures and checklist for itch.io |
 | `build` | Finished versions made by `tools/release.py`. Not in Git |
 | `references` | Concept art and sprites from an earlier game, for looking at. Not used by the game and not exported |
 
@@ -375,6 +384,7 @@ Always loaded: `GameState` (progress, settings, changing scenes), `AudioManager`
 | A flying level: enemies, land, text | `data/flights/omoa_skies.json`; its format is explained at the top of `scripts/flight/flight.gd` |
 | Unit stats, experience, difficulty | Top of `scripts/tactics/tactics_board.gd` |
 | A new object or enemy | A script extending `Entity` or `Enemy`, plus an entry in `object_db.gd` |
+| How controls are named in texts, gamepad labels | `expand()` and `PADS` in `scripts/core/input_manager.gd`; help pages in `scripts/ui/how_to_play.gd` |
 | Room themes and their music | `scripts/level/themes.gd` |
 | Menu options | `scripts/ui/options_panel.gd` |
 
@@ -388,7 +398,11 @@ Always loaded: `GameState` (progress, settings, changing scenes), `AudioManager`
 2. **Testing can overwrite your save.** The save is `user://progress.json`, chosen by the project name. `tests/run.py` avoids this by working on a renamed copy. Do the same for tests of your own.
 3. **The fox is called `vixen` in code, sprites and saves.** Do not rename it, or existing saves lose her.
 4. **Do not follow file paths or class names from the GDD.** Things like `IsoEntity`, `level_loader.gd` and `GameManager` are gone.
-5. **`isometric_platformer_prototype/` and `resources/`** are empty leftovers.
+5. **The browser version uses a cut-down engine.** 3D, Godot's own physics and navigation, `RichTextLabel` and regular expressions are missing there, although they work in the editor. `tools/web/README.md` says how to add them back.
+6. **A song exists twice:** as a recording and as a MIDI file. After changing `tools/audio/songs.py`, run `gen_audio.py` and `gen_midi.py`.
+7. **Objects redraw only when needed.** `Entity.sync()` skips what is outside the picture, and `sync_as(number)` draws again only when the number changes. If something looks frozen, the number is missing a detail.
+8. **Never write a key or button into a text.** Write `{jump}`, `{attack}` and so on; `InputManager.expand()` fills in both. The list is in `README.md`.
+9. **`isometric_platformer_prototype/` and `resources/`** are empty leftovers.
 
 ### Tests
 
@@ -433,7 +447,17 @@ These are suggestions, not yet agreed.
 
 The world of Yaqar is losing its water. The demon Lord Tempura wants to control what is left. Five elemental beings, the Godai, keep the balance; the water one, Lien, is young and has run away to stop him. **Helio**, a cocky treasure-loving dragon, and **Anigi**, a dragon priestess who leads the dragon armies, rescue Lien and travel to free the others. The tone is dark fantasy with humor.
 
-**A newer story draft** is in `references/Documents` (*Return of Helio - Story Draft.pdf*, with a database of the Godai). The game does not follow it everywhere yet:
+**The Helio Series Bible** (`documents/Helio Series Bible.docx.pdf`) is the fullest source for characters and world, across all planned games. It is full of spoilers and says of itself that it is only for people working on the series, so do not quote it in public texts. What matters for this game:
+
+- Helio cannot speak by himself. He speaks through an amulet that Anigi made.
+- Fort Omoa is the home of Helio and Anigi.
+- Lien is half angel and half dragon, the child of Hyōri (ice) and Ka-Hi (fire). GDD part 6 now says the same about Ka-Hi.
+- Never reveal whether the Gemfather exists.
+- One point to clear up: it also lists "Lien's Father: Evil serpentine dragon" among the villains, which does not fit Ka-Hi.
+
+Nothing in the demo contradicts it so far.
+
+**A newer story draft** is in `documents/Return of Helio - Story Draft.pdf`, with a database of the Godai next to it. The game does not follow it everywhere yet:
 
 | Story draft | Game today |
 |---|---|
@@ -487,7 +511,9 @@ The world of Yaqar is losing its water. The demon Lord Tempura wants to control 
 - [x] Level editor
 - [x] Music and sound for every screen
 - [x] Options, key rebinding, comfort settings
-- [x] Web version exports, runs smoothly and keeps settings after a reload (checked in Microsoft Edge)
+- [x] Web version exports, runs smoothly and keeps progress after a reload (checked in Microsoft Edge and Firefox)
+- [x] Controls explained for keyboard, mouse and gamepad everywhere
+- [x] Browser version ready to upload (`python tools/release.py --web`), and everything for the itch.io page in `documents/itch/`
 
 ### Still open
 
@@ -498,15 +524,15 @@ The world of Yaqar is losing its water. The demon Lord Tempura wants to control 
 - [ ] Salt, nightweed and shading judged by someone who does not know what they mean
 - [ ] A physical gamepad tried in menus, levels and battles
 - [ ] Music and sound judged by ear
-- [ ] Web version tried in Firefox, Safari and Chrome, and on a slower computer
-- [ ] itch.io page: description, screenshots, cover image. On hold until the prototype is ready for release
+- [ ] Browser version tried in Safari and Chrome, and on a computer that is really slow (so far only a simulated one)
+- [ ] itch.io page created from `documents/itch/README.md`, first as a draft
 
 ### Suggested order
 
 1. Both of you play the whole thing once and write down what annoys you.
 2. Fix those things.
 3. Give the Windows version to a few people who have never seen the game, and watch them play the first ten minutes.
-4. Upload to itch.io as a private page and let a few people try it.
+4. Create the itch.io page as a draft with the checklist in `documents/itch/README.md`, then let a few people try it.
 5. Then decide whether to deepen the battles or add levels.
 
 ### Later, not for the slice

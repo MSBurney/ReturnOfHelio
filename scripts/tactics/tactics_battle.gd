@@ -18,8 +18,8 @@ const SKILLS := {                 ## shown while pointing at a unit
 const PRIZES := {"serpent": "Serpent", "bush": "Burning Bush", "phocid": "Phocid", "metal": "Metalsaur"}
 const HELP := [
 	["GOAL", 1], ["DO NOT LOSE YOUR LEADER ★, ANIGI.", 1], ["", 0],
-	["MOVE EACH UNIT ONCE PER TURN, THEN ATTACK.", 0], ["LB / RB, OR Q / E: SWAP TO ANOTHER UNIT.", 1], ["SURVIVORS IN REACH HIT BACK AT HALF STRENGTH.", 0], ["", 0],
-	["NOT SURE? PRESS ATTACK FOR A HINT, OR TO UNDO.", 1], ["", 0],
+	["MOVE EACH UNIT ONCE PER TURN, THEN ATTACK.", 0], ["{prev}  {next}: SWAP TO ANOTHER UNIT.", 1], ["SURVIVORS IN REACH HIT BACK AT HALF STRENGTH.", 0], ["", 0],
+	["NOT SURE? {back} OPENS A MENU WITH HINT AND UNDO.", 1], ["", 0],
 	["FIRE BEATS ICE, ICE BEATS WIND,", 2], ["WIND BEATS FIRE.", 2], ["", 0],
 	["FORESTS AND FORTS PROTECT. FORTS HEAL.", 0], ["FLIES: CROSSES ANYTHING, GETS NO COVER.", 0], ["POINT AT A UNIT TO SEE WHAT ITS SKILL DOES.", 0],
 ]
@@ -802,9 +802,9 @@ func _draw_front() -> void:
 		UI.window(f, Rect2(33, 24, 360, 206), 0)
 		UI.center(f, "HOW TO PLAY", Vector2(213, 34), UI.GOLD)
 		for i in HELP.size():
-			UI.center(f, _goal_text() if i == 0 else HELP[i][0], Vector2(213, 50 + i * 10.6), [UI.WHITE, UI.SKY, UI.GREEN][HELP[i][1]])
+			UI.center(f, _goal_text() if i == 0 else InputManager.expand(HELP[i][0]), Vector2(213, 50 + i * 10.6), [UI.WHITE, UI.SKY, UI.GREEN][HELP[i][1]])
 		if int(_t * 2.0) % 3 != 0:
-			UI.center(f, "PRESS JUMP", Vector2(213, 212), UI.GOLD)
+			UI.center(f, InputManager.expand("PRESS {ok}, OR CLICK"), Vector2(213, 212), UI.GOLD)
 
 func _turn_text() -> String:
 	return "TURN %d OF %d" % [mini(board.turn, board.survive), board.survive] if board.survive > 0 else "TURN %d" % board.turn
@@ -829,7 +829,7 @@ func _draw_report(f: CanvasItem) -> void:
 		f.draw_rect(Rect2(84, y + 10, 259, 3), Color.BLACK)
 		f.draw_rect(Rect2(84, y + 10, roundf(259 * r[4]), 3), UI.GOLD)
 	if int(_t * 2.0) % 3 != 0:
-		UI.center(f, "PRESS JUMP", Vector2(213, top + tall - 18), UI.GOLD)
+		UI.center(f, InputManager.expand("PRESS {ok}, OR CLICK"), Vector2(213, top + tall - 18), UI.GOLD)
 
 func _draw_unit(f: CanvasItem, u: TacticsBoard.Unit, r: Rect2) -> void:
 	UI.window(f, r, 0 if u.side == TacticsBoard.HERO else 2)
@@ -857,7 +857,7 @@ func _prompt() -> String:
 					return SKILLS[u.skill]
 				return "ORANGE: WHERE IT CAN GO. RED: WHAT IT CAN HIT"
 			var left := board.side_units(TacticsBoard.HERO).filter(func(x: TacticsBoard.Unit) -> bool: return not x.acted).size()
-			return "%d LEFT TO MOVE. LB/RB OR Q/E: SWAP. ATTACK: HINT" % left
+			return InputManager.expand("%d LEFT TO MOVE.  {prev} {next}: SWAP.  {back}: HINT" % left)
 		S.MOVE:
 			if not _hint.is_empty():
 				var t: TacticsBoard.Unit = _hint["target"]

@@ -7,6 +7,7 @@ extends CanvasLayer
 var level: Level
 var _hud: Hud
 var _overlay: Control = null
+var _odd := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -15,8 +16,11 @@ func _ready() -> void:
 	_hud.level = level
 	add_child(_hud)
 
+## Called every step of the game. Text is slow to draw, so every second step will do; only the homing mark has to keep up.
 func refresh() -> void:
-	_hud.queue_redraw()
+	_odd = not _odd
+	if _odd or level.players.any(func(p: Player) -> bool: return p.target != null):
+		_hud.queue_redraw()
 
 func queue_redraw_all() -> void:
 	_hud.queue_redraw()
@@ -27,7 +31,7 @@ func show_banner(title: String, sub: String) -> void:
 	_hud.banner_t = 0.0
 
 func hint(text: String) -> void:
-	_hud.hint = text
+	_hud.hint = InputManager.expand(text)
 	_hud.hint_t = 4.5
 
 func say(text: String, entity: Entity) -> void:
@@ -52,6 +56,7 @@ func _open(c: Control) -> void:
 	c.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(c)
 	get_tree().paused = true
+	_hud.queue_redraw()
 	AudioManager.duck(true)
 
 func close() -> void:

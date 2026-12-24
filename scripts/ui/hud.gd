@@ -43,7 +43,7 @@ func _draw() -> void:
 	_counters()
 	if boss and is_instance_valid(boss):
 		_boss()
-	if level.finished:
+	if level.finished or get_tree().paused:      # the menu has its own text down there
 		pass
 	elif speaker and is_instance_valid(speaker):
 		_speech()
@@ -87,7 +87,7 @@ func _counters() -> void:
 	UI.right(self, str(level.coins), Vector2(404, 7 - (2 if _coin_pop > 0.0 else 0)))
 	var x := 418
 	for i in range(2, -1, -1):
-		if level.data.count("relic") > 0:
+		if _relics_in(level.data) > 0:
 			if level.relics[i]:
 				Sprites.draw_icon(self, "relic_0", Rect2(x - 10, 18, 11, 12))
 			else:
@@ -99,6 +99,15 @@ func _counters() -> void:
 		x -= 13
 	if GameState.settings["show_timer"]:
 		UI.right(self, UI.time_text(level.time), Vector2(420, 33), UI.WHITE)
+
+var _counted: LevelData = null
+var _relic_count := 0
+
+func _relics_in(data: LevelData) -> int:
+	if data != _counted:
+		_counted = data
+		_relic_count = data.count("relic")
+	return _relic_count
 
 func _reticles() -> void:
 	for p in level.players:

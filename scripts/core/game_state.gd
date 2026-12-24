@@ -81,6 +81,9 @@ func _ready() -> void:
 	battles = parsed["battles"] if parsed is Dictionary else []
 	_reset()
 	load_progress()
+	if OS.has_feature("web"):           # a browser only goes fullscreen on a click or key press, and leaves it on Esc by itself
+		settings["fullscreen"] = false
+		get_window().size_changed.connect(func() -> void: settings["fullscreen"] = is_fullscreen())
 	apply_settings.call_deferred()
 
 func _process(_delta: float) -> void:
@@ -273,6 +276,7 @@ func set_player_count(n: int) -> void:
 # ------------------------------------------------------------------ scene flow
 func go(scene: String) -> void:
 	get_tree().paused = false
+	AudioManager.duck(false)
 	Engine.time_scale = 1.0
 	TransitionManager.change_scene(scene)
 
@@ -391,10 +395,12 @@ func apply_settings() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	var want := DisplayServer.WINDOW_MODE_FULLSCREEN if settings["fullscreen"] else DisplayServer.WINDOW_MODE_WINDOWED
-	var full := DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
-	if full != bool(settings["fullscreen"]):
+	if is_fullscreen() != bool(settings["fullscreen"]):
 		DisplayServer.window_set_mode(want)
 	get_window().content_scale_stretch = Window.CONTENT_SCALE_STRETCH_INTEGER if settings["pixel_perfect"] else Window.CONTENT_SCALE_STRETCH_FRACTIONAL
+
+func is_fullscreen() -> bool:
+	return DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
 
 func save_progress() -> void:
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)

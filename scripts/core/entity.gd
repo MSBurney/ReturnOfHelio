@@ -24,6 +24,8 @@ var is_box := false
 var box_half := Vector2(1.0, 1.0)
 var box_height := 16.0
 var one_way := false              ## can be jumped through from below
+var boxed_in: PackedInt32Array = []   ## kept by Level: in which lists of solid objects it is ...
+var boxed_at := Vector4(INF, 0, 0, 0) ## ... and its place and size at that time
 var last_move := Vector3.ZERO     ## movement this frame, applied to riders
 
 var fx := 0                       ## Sprites.Fx
@@ -31,6 +33,7 @@ var opacity := 1.0
 var squash := Vector2.ONE
 var draw_depth_bias := 0.0
 var _covering := false
+var _seen_as := Vector4(NAN, 0, 0, 0)
 var _look_clock := 0.0
 var reveal := 0                  ## Sprites.Reveal: how it shines through walls
 
@@ -75,7 +78,18 @@ func depth() -> float:
 func sync() -> void:
 	position = IsoUtils.world_to_screen(world_pos).round()
 	z_index = clampi(int((depth() + draw_depth_bias) * 10.0) + 10, 1, 4000)
-	queue_redraw()
+	if level == null or level.draw_area.has_point(position):
+		queue_redraw()
+
+## Like sync(), for things that look the same most of the time: draws again only if this number,
+## the place or the opacity changed.
+func sync_as(look: int) -> void:
+	var now := Vector4(look, world_pos.x + world_pos.y * 1000.0, world_pos.z, opacity)
+	if now == _seen_as:
+		return
+	if level.draw_area.has_point(IsoUtils.world_to_screen(world_pos)):
+		_seen_as = now
+	sync()
 
 func ctx(extra_fx: int = 0) -> Color:
 	return Sprites.ctx(world_pos.z, depth(), (fx | extra_fx) + reveal * 16, opacity)

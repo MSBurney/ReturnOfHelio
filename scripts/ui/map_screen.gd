@@ -143,7 +143,7 @@ func _draw() -> void:
 	var n := level.relics.count(true)
 	UI.right(self, "KEYS %d   RELICS %d/%d" % [level.keys, n, level.data.count("relic")], Vector2(418, 5))
 	draw_rect(Rect2(0, 224, 426, 16), Color.BLACK)
-	UI.center(self, "MOVE TO LOOK AROUND - MAP OR CANCEL TO CLOSE", Vector2(213, 228), UI.SKY)
+	UI.center(self, InputManager.expand("{move}: LOOK AROUND     {map}: CLOSE"), Vector2(213, 228), UI.SKY)
 
 func _marker(r: RoomData, o: Dictionary, p: Vector2) -> void:
 	var k := "%s|%s@%d,%d" % [r.id, o["t"], o["x"], o["y"]]

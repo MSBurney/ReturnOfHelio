@@ -1,7 +1,7 @@
 extends Node
 
 ## Movement, combat, objects, the level editor, new moves, level spots, difficulty, the magnet, aimed punches, ledges and the flying level, checked in small test rooms.
-## argument: name of a group below (moves, combat, things, edit, flow, fresh, spots, modes, magnet, fists, ledges, flight)
+## argument: name of a group below (moves, combat, things, edit, flow, fresh, spots, modes, magnet, fists, ledges, flight, boxes, controls)
 
 var lv: Level
 var ok := 0
@@ -527,3 +527,53 @@ func flight() -> void:
 			if free < 8: narrow.append([d, free])
 		check("section %d has a way through" % i, narrow.is_empty(), narrow.slice(0, 4))
 	GameState.settings["levels"] = "Normal"; GameState.set_player_count(1)
+
+## The lookup of solid objects by area must say the same as asking every object.
+func boxes() -> void:
+	seed(4); var seen := 0; var wrong := 0
+	for f: String in ["higuera_hills", "copperline_mine", "frostbell_peaks", "tempura_keep"]:
+		var l := LevelData.load_file("res://data/levels/%s.json" % f)
+		for r in l.rooms:
+			if lv: lv.queue_free(); await fr(2)
+			lv = Level.new(); lv.playtest = true; add_child(lv); lv.begin(l, r.id); lv.players[0]._invuln = 999.0
+			for round in 6:
+				await fr(12)
+				var solid := lv.entities.filter(func(e: Variant) -> bool: return is_instance_valid(e) and not e.is_queued_for_deletion() and e.is_box); seen += solid.size()
+				for i in 150:
+					var c: Vector3 = solid.pick_random().world_pos if solid.size() and i % 2 else Vector3(randf() * r.w * 2, randf() * r.h * 2, 0)
+					var x := c.x + randf_range(-2, 2); var y := c.y + randf_range(-2, 2); var z := c.z + randf_range(-20, 60)
+					var floor_z := lv.terrain.height_at(x, y); var ground := floor_z; var hit := floor_z > z + 7.0
+					for b: Entity in solid:
+						if b.box_contains(x, y, 0.25) and b.box_top() > floor_z and b.box_top() <= z + 7.0: floor_z = b.box_top()
+						if b.box_contains(x, y) and not b.one_way and b.box_top() > z + 7.0 and b.world_pos.z < z + 14.0: hit = true
+					var cell := Vector2i(floori(x / 2), floori(y / 2))
+					var plain := Tiles.surface(r.height(cell.x, cell.y), lv.room.tile(cell.x, cell.y), x / 2 - cell.x, y / 2 - cell.y) if lv.room.inside(cell.x, cell.y) else -1000.0
+					if lv.floor_at(x, y, z) != floor_z or lv.blocked_at(x, y, z, 14.0) != hit or ground != plain: wrong += 1
+	check("enough solid objects", seen > 300, seen); check("same answers", wrong == 0, wrong)
+
+## Texts name the controls for keyboard and gamepad through InputManager.expand().
+func controls() -> void:
+	var a := UI.PAD_MARK + String.chr(0xE000)
+	InputManager.show_pad(""); check("both controls", InputManager.expand("PRESS {jump}!") == "PRESS J/" + a + "!", InputManager.expand("PRESS {jump}!"))
+	check("capitals, player 2", InputManager.expand("{JUMP}", 2) == "Z/" + a, InputManager.expand("{JUMP}", 2))
+	check("other braces stay", InputManager.expand("A {WHAT} B { C") == "A {WHAT} B { C", InputManager.expand("A {WHAT} B { C"))
+	InputManager.custom = {"p1_jump": KEY_H}; check("follows changed keys", InputManager.expand("{jump}").begins_with("H/")); InputManager.custom = {}
+	for who: Array in [["DualSense Wireless Controller", "sony"], ["Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)", "sony"], ["Nintendo Switch Pro Controller", "nintendo"], ["Xbox Series Controller", "xbox"], ["Generic USB Joystick", "xbox"]]:
+		InputManager.show_pad(who[0]); check("%s is %s" % who, InputManager.pad_kind == who[1], InputManager.pad_kind)
+	InputManager.show_pad(""); var missing := []
+	for i in 22:
+		if not UI.font().has_char(0xE000 + i): missing.append(i)
+	check("font has every button", missing.is_empty(), missing)
+	var texts: Array = FormOrb.FORM_HINTS.values()
+	for h: Array in TacticsBattle.HELP: texts.append(h[0])
+	for page: Array in HowToPlay.ROWS:
+		for r: Array in page: texts.append_array(r)
+	for f: String in ["higuera_hills", "copperline_mine", "frostbell_peaks", "tempura_keep"]:
+		for r in LevelData.load_file("res://data/levels/%s.json" % f).rooms:
+			for o: Dictionary in r.objects: texts.append(str(o.get("text", "")))
+	var raw := texts.map(func(s: String) -> String: return InputManager.expand(s)).filter(func(s: String) -> bool: return s.contains("{"))
+	check("every text resolves", texts.size() > 60 and raw.is_empty(), raw)
+	GameState.player_count = 1; InputManager.apply()
+	var e := InputEventJoypadButton.new(); e.button_index = JOY_BUTTON_A; e.device = 1; e.pressed = true; Input.parse_input_event(e); Input.flush_buffered_events()
+	check("alone, any gamepad works", Input.is_action_pressed("p1_jump"))
+	e = e.duplicate(); e.pressed = false; Input.parse_input_event(e); await fr(2)

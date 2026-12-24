@@ -8,7 +8,7 @@ Written 2026-12-23 to help the owners decide.
 >
 > **How to judge it:** play it once alone and once together, then answer three questions. Did you always know what would hit you? Did it feel like flying? Would you play it again?
 >
-> The story draft in `references/Documents` answers part of question 3 below: *Omoa Skies* opens the game. It names Happyday as player 2 there and lists Pitlio as unconfirmed. The test follows it, and Pitlio is not built.
+> The story draft (`documents/Return of Helio - Story Draft.pdf`) answers part of question 3 below: *Omoa Skies* opens the game. It names Happyday as player 2 there and lists Pitlio as unconfirmed. The test follows it, and Pitlio is not built.
 
 ## What is already decided
 

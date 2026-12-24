@@ -13,8 +13,8 @@ const MENU := {
 	"ui_down": [[KEY_DOWN, KEY_S], [JOY_BUTTON_DPAD_DOWN], [JOY_AXIS_LEFT_Y, 1.0]],
 	"ui_left": [[KEY_LEFT, KEY_A], [JOY_BUTTON_DPAD_LEFT], [JOY_AXIS_LEFT_X, -1.0]],
 	"ui_right": [[KEY_RIGHT, KEY_D], [JOY_BUTTON_DPAD_RIGHT], [JOY_AXIS_LEFT_X, 1.0]],
-	"ui_accept": [[KEY_ENTER, KEY_SPACE, KEY_Z, KEY_J], [JOY_BUTTON_A], []],
-	"ui_cancel": [[KEY_ESCAPE, KEY_X, KEY_K, KEY_BACKSPACE], [JOY_BUTTON_B], []],
+	"ui_accept": [[KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_Z, KEY_J], [JOY_BUTTON_A], []],
+	"ui_cancel": [[KEY_ESCAPE, KEY_X, KEY_K, KEY_BACKSPACE], [JOY_BUTTON_B, JOY_BUTTON_X], []],
 	"pause": [[KEY_ESCAPE, KEY_P], [JOY_BUTTON_START], []],
 	"map": [[KEY_TAB, KEY_M], [JOY_BUTTON_BACK], []],
 	"unit_prev": [[KEY_Q, KEY_PAGEUP], [JOY_BUTTON_LEFT_SHOULDER], []],         # battles: previous and next party member
@@ -24,11 +24,105 @@ const MENU := {
 const GAME_ACTIONS: Array[String] = ["move_up", "move_down", "move_left", "move_right", "jump", "attack", "dash"]
 const LABELS := {"move_up": "Up", "move_down": "Down", "move_left": "Left", "move_right": "Right", "jump": "Jump / Homing", "attack": "Attack", "dash": "Dash"}
 
+## What is printed on the buttons, as characters of the font (BUTTONS in tools/art/gen_ui.py).
+const PADS := {
+	"xbox": {"jump": 0, "ok": 0, "back": 1, "attack": 2, "dash2": 3, "prev": 8, "dash": 9, "next": 9, "map": 14, "pause": 15},
+	"sony": {"jump": 4, "ok": 4, "back": 5, "attack": 6, "dash2": 7, "prev": 10, "dash": 11, "next": 11, "map": 16, "pause": 17},
+	"nintendo": {"jump": 1, "ok": 1, "back": 0, "attack": 3, "dash2": 2, "prev": 12, "dash": 13, "next": 13, "map": 18, "pause": 19},
+}
+const PAD_COLORS := {
+	"xbox": {0: Color("58d854"), 1: Color("f87858"), 2: Color("3cbcfc"), 3: Color("f8b800")},
+	"sony": {4: Color("6888fc"), 5: Color("f87858"), 6: Color("f878f8"), 7: Color("58d854")},
+	"nintendo": {},
+}
+const PAD_NAMES := {"sony": ["ps3", "ps4", "ps5", "playstation", "dualshock", "dualsense", "sony", "054c"], "nintendo": ["nintendo", "switch", "joy-con", "pro controller", "057e"]}
+
+var pad_kind := ""                   ## which of PADS the prompts show: the gamepad used last
 var custom: Dictionary = {}          ## "p1_jump" -> keycode
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	apply()
+	show_pad("")
+	Input.joy_connection_changed.connect(func(device: int, on: bool) -> void:
+		if on:
+			show_pad(_pad_name(device)))
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton and event.pressed:
+		show_pad(_pad_name(event.device))
+
+func _pad_name(device: int) -> String:
+	if OS.has_feature("web"):        # Godot calls them all the same there
+		return str(JavaScriptBridge.eval("(navigator.getGamepads()[%d] || {}).id || ''" % device))
+	return Input.get_joy_name(device)
+
+## Picks the button names that fit a gamepad. Browsers put the maker's number into the name.
+func show_pad(device_name: String) -> void:
+	var kind := "xbox"
+	for k: String in PAD_NAMES:
+		for part: String in PAD_NAMES[k]:
+			if device_name.to_lower().contains(part):
+				kind = k
+	if kind == pad_kind:
+		return
+	pad_kind = kind
+	UI.pad_colors = {}
+	for i: int in PAD_COLORS[kind]:
+		UI.pad_colors[_sign(i)[1]] = PAD_COLORS[kind][i]
+
+func _sign(i: int) -> String:
+	return UI.PAD_MARK + String.chr(0xE000 + i)
+
+## The gamepad's button for something, as it is printed on it.
+func pad_sign(what: String) -> String:
+	return _sign({"dpad": 20, "stick": 21}.get(what, PADS[pad_kind].get(what, 0)))
+
+## The keys for something. In a browser Esc also ends full screen, so another key is named there.
+func key_sign(what: String, player: int = 1) -> String:
+	var web := OS.has_feature("web")
+	match what:
+		"ok": return "ENTER"
+		"back": return "K" if web else "ESC"
+		"pause": return "P" if web else "ESC"
+		"map": return "TAB"
+		"prev": return "Q"
+		"next": return "E"
+		"move":
+			var names: Array = ["move_up", "move_left", "move_down", "move_right"].map(func(a: String) -> String: return key_name(player, a).to_upper())
+			if names == ["UP", "LEFT", "DOWN", "RIGHT"]:
+				return "ARROW KEYS"
+			return ("" if names.all(func(n: String) -> bool: return n.length() == 1) else " ").join(names)
+	return key_name(player, what).to_upper()
+
+## Fills in controls, so that no text has to name a key or button itself:
+##   {jump} {attack} {dash} {move} {ok} {back} {pause} {map} {prev} {next}    keyboard and gamepad, "J/(A)"
+##   {keys:jump:2}  only the key, of player 2     {pad:jump}  only the button     {solo:text}  only for one player
+## Signs in levels can use them too, in capitals or not.
+func expand(text: String, player: int = 1) -> String:
+	if not text.contains("{"):
+		return text
+	var out := ""
+	for part in text.split("{"):
+		var end := part.find("}")
+		if end < 0:
+			out += part if out == "" else "{" + part
+			continue
+		var word := part.left(end)
+		var bits := word.to_lower().split(":")
+		var known: bool = bits[-1] in ["move", "dpad", "stick"] or PADS["xbox"].has(bits[0 if bits.size() == 1 else 1])
+		if bits[0] == "solo" and bits.size() == 2:
+			out += word.substr(5) if GameState.player_count == 1 else ""
+		elif bits[0] == "pad" and known:
+			out += pad_sign(bits[1])
+		elif bits[0] == "keys" and bits.size() == 3:
+			out += key_sign(bits[1], int(bits[2]))
+		elif bits.size() == 1 and known:
+			out += "%s/%s" % [key_sign(word.to_lower(), player), pad_sign("dpad" if word.to_lower() == "move" else word.to_lower())]
+		else:
+			out += "{" + word + "}"
+		out += part.substr(end + 1)
+	return out
 
 func key_for(player: int, action: String) -> int:
 	var fallback: int = (LEFT_KEYS if player == 1 else RIGHT_KEYS)[action]
@@ -41,7 +135,7 @@ func apply() -> void:
 		_clear("p2_" + a)
 		_key("p1_" + a, key_for(1, a))
 		_key("p1_" + a if solo else "p2_" + a, key_for(2, a))
-		_pad("p1_" + a, a, 0)
+		_pad("p1_" + a, a, -1 if solo else 0)      # alone, any gamepad will do
 		if not solo:
 			_pad("p2_" + a, a, 1)
 	if solo:

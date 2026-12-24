@@ -127,7 +127,7 @@ func _act() -> void:
 func charge(n: float) -> void:
 	if gauge < GAUGE and gauge + n >= GAUGE:
 		AudioManager.play_sfx("charge")
-		flight.hud.note("WAVE READY!  PRESS %s" % InputManager.key_name(player_id, "jump"))
+		flight.hud.note(InputManager.expand("WAVE READY!  PRESS {jump}", player_id))
 	gauge = minf(gauge + n, GAUGE)
 
 func hurt() -> void:

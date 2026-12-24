@@ -8,7 +8,7 @@ The demo has four levels, a flying level, two bosses, two secret exits, a walkab
 
 ## Controls
 
-Alone, you can use either set. In co-op, player 1 has the left set and player 2 the right one. Gamepads work too, and keys can be changed under Options > Controls.
+Alone, you can use either set. In co-op, player 1 has the left set and player 2 the right one. Gamepads work too, and keys can be changed under Options > Controls. *How to Play* in the title, map and pause menus shows all controls.
 
 | | Left set | Right set | Gamepad |
 |---|---|---|---|
@@ -18,7 +18,7 @@ Alone, you can use either set. In co-op, player 1 has the left set and player 2 
 | Dash (or Jump + Attack together), once per jump in the air | L or Shift | C | RB or Y |
 | Map | Tab or M | | Back |
 | Pause | Esc or P | | Start |
-| Player 2 joins or leaves | F2 | | |
+| Player 2 joins or leaves | F2 | | Start, then *Player 2 Joins* |
 | Battles: previous / next party member | Q / E, also Page Up / Page Down or Tab | | LB / RB |
 
 - **Co-op slingshot:** run apart until the band between you is stretched and clicks, then one of you lets go of the direction. That one is shot past the other.
@@ -64,6 +64,14 @@ On the title screen, before pressing start, enter **↑ ↑ ↓ ↓ ← → ← 
 - **Change her name:** `HEROES` (short, for menus) and `SECRET_HERO_NAME` (full) in `scripts/core/game_state.gd`. Files and saves still call her `vixen`.
 - **Change the code:** `SECRET_CODE` in `scripts/ui/title_screen.gd`, and the hint in `scripts/ui/demo_complete.gd`.
 - **Change her look:** `VIXEN` (colors) and `vixen()` (shapes) in `tools/art/gen_sprites.py`.
+
+## Controls in texts
+
+No text names a key or button itself. Write `{jump}` and the game shows both, for example **J/Ⓐ**, with the player's own key and the labels of the gamepad in use (Xbox, PlayStation or Nintendo).
+
+- Available: `{move}` `{jump}` `{attack}` `{dash}` `{ok}` `{back}` `{pause}` `{map}` `{prev}` `{next}`. They work in signs too, also in your own levels.
+- In code: `InputManager.expand("PRESS {jump}")`. The button symbols are letters of the font, drawn in `tools/art/gen_ui.py`.
+- The help pages are in `scripts/ui/how_to_play.gd`.
 
 ## Story scenes
 
@@ -122,6 +130,8 @@ Your levels are saved in `user://levels`. When the game is started from the Godo
 
 **Add a level:** build it in the editor, put the file in `data/levels` and add it to `data/campaign.json`.
 
+**Change a song:** edit `tools/audio/songs.py`, then run `gen_audio.py` (recordings) and `gen_midi.py` (MIDI files for the browser) in the same folder.
+
 **Change art or sound:** edit the files in `assets` directly, or change a generator and run it again (needs `numpy`, `pillow` and `soundfile`). Generators overwrite their output, including `tools/levels/build.py`, which rewrites the four campaign levels.
 
 ## Tests
@@ -139,8 +149,10 @@ They need Python and Godot. On Windows, write `py` instead of `python` if the la
 
 It needs the export templates (in Godot: Editor > Manage Export Templates). It builds from a temporary copy, starts the result once to see that it runs, and adds a short READ ME for players. Raise `config/version` in `project.godot` first; the title screen shows it.
 
-## Export for itch.io
+## The browser version for itch.io
 
-1. In Godot: Editor > Manage Export Templates, and install the templates for your version.
-2. Project > Export > Web > Export Project, into `build/web`.
-3. Zip the contents of `build/web`, upload it to itch.io and tick "This file will be played in the browser". Thread support is off, so no special settings are needed. A viewport of 1278 x 720 fits.
+`python tools/release.py --web` also makes `build/ReturnOfHelio-<version>-web.zip`. Upload that file as it is. [documents/itch/README.md](documents/itch/README.md) lists every setting of the itch.io page, and the page text, cover and screenshots are next to it.
+
+It loads about 6 MB, because it has a smaller engine and plays its music from MIDI files. [tools/web/README.md](tools/web/README.md) explains both. *Project > Export* in Godot works too, but gives a larger version without them.
+
+    node tests/web.mjs build/ReturnOfHelio-0.3.2-web      plays it in a real browser and looks for errors (needs Node 22 or newer)

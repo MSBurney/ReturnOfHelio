@@ -51,7 +51,7 @@ func tick(delta: float) -> void:
 			if not p.is_dead and touching(p, 1.15, -18.0, 16.0):
 				_collect(p)
 				return
-	sync()
+	sync_as(int(_t * 9.0) % 6 * 1000 + int(_t * 8.0) % 6 * 100 - int(roundf(_bob())))
 
 func _magnet(delta: float) -> void:
 	if _hunter and (not is_instance_valid(_hunter) or _hunter.is_dead or _flat_distance(_hunter) > LET_GO):
@@ -123,9 +123,12 @@ func _collect(p: Player) -> void:
 		remember()
 	queue_free()
 
+func _bob() -> float:
+	return -8.0 if _loose else -8.0 + sin(_t * 3.0) * 1.6
+
 func _draw() -> void:
 	draw_shadow()
-	var bob := Vector2(0, -8.0 if _loose else -8.0 + sin(_t * 3.0) * 1.6).round()
+	var bob := Vector2(0, _bob()).round()
 	match type:
 		"coin": spr("coin_%d" % (int(_t * 9.0) % 6), bob)
 		"key": spr("key_%d" % (int(_t * 8.0) % 6), bob)

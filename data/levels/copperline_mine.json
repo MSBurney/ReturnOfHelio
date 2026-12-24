@@ -185,7 +185,7 @@
 ],
 "objects": [
 {"t":"door","x":3,"y":19,"pair":2,"face":1},
-{"t":"sign","x":6,"y":17,"text":"THE PUMPS BROKE YEARS AGO. HOP ACROSS OR HOLD YOUR BREATH. DASH IN THE AIR TO GET FURTHER!"},
+{"t":"sign","x":6,"y":17,"text":"THE PUMPS BROKE YEARS AGO. HOP ACROSS OR HOLD YOUR BREATH. {DASH} IN THE AIR GETS YOU FURTHER!"},
 {"t":"hopper","x":14,"y":19},
 {"t":"coin","x":10,"y":19},
 {"t":"coin","x":12,"y":19},
@@ -302,7 +302,7 @@
 ],
 "objects": [
 {"t":"door","x":3,"y":30,"pair":1,"face":1},
-{"t":"sign","x":6,"y":27,"text":"HOP IN! THE CART STEERS ITSELF. JUMP TO CLEAR THE GAPS."},
+{"t":"sign","x":6,"y":27,"text":"HOP IN! THE CART STEERS ITSELF. {JUMP} CLEARS THE GAPS."},
 {"t":"cart","x":9,"y":30,"face":1,"speed":13},
 {"t":"checkpoint","x":5,"y":32},
 {"t":"lamp","x":3,"y":26},
@@ -470,7 +470,7 @@
 {"t":"sign","x":31,"y":30,"text":"HEAVY FEET? THE TIME STONE TURNS YOU BACK TO YOUR OLD SELF."},
 {"t":"form","x":35,"y":32,"form":"metal"},
 {"t":"switch","x":35,"y":35,"ch":1},
-{"t":"sign","x":34,"y":31,"text":"METALSAUR: DASH THROUGH CRACKED ROCK. THE SWITCH OPENS A SHORTCUT TO THE YARD."},
+{"t":"sign","x":34,"y":31,"text":"METALSAUR: DASH THROUGH CRACKED ROCK WITH {DASH}. THE SWITCH OPENS A SHORTCUT TO THE YARD."},
 {"t":"oneup","x":42,"y":33},
 {"t":"coin","x":41,"y":32},
 {"t":"coin","x":43,"y":32},

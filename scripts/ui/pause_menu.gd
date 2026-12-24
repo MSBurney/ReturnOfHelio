@@ -11,6 +11,10 @@ func build() -> void:
 		{"label": "Map", "act": func() -> void:
 			hud.close()
 			hud.open_map()},
+		{"label": "How to Play", "act": _help},
+		{"label": "Player 2 Joins" if level.players.size() == 1 else "Player 2 Leaves", "act": func() -> void:
+			hud.close()
+			level.toggle_co_op()},
 		{"label": "Options", "act": _options},
 		{"label": "Restart Level", "act": func() -> void: _ask("Restart from the beginning?", level.restart), "off": level.playtest},
 		{"label": "Back to Editor" if level.playtest else "Leave Level", "act": func() -> void:
@@ -19,13 +23,21 @@ func build() -> void:
 				level.playtest_ended.emit("stopped")
 			else:
 				_ask("Leave? Progress in this level is lost.", GameState.leave_level)},
-	], 150, Vector2(213, 78), "PAUSE")
+	], 150, Vector2(213, 70), "PAUSE")
 	_menu.cancelled.connect(hud.close)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause") and _menu.visible:
 		get_viewport().set_input_as_handled()
 		hud.close()
+
+func _help() -> void:
+	_menu.visible = false
+	var h := HowToPlay.make(HowToPlay.Page.LEVELS)
+	h.closed.connect(func() -> void:
+		h.queue_free()
+		_menu.visible = true)
+	add_child(h)
 
 func _options() -> void:
 	_menu.visible = false
@@ -48,7 +60,8 @@ func _back() -> void:
 
 func _draw() -> void:
 	shade()
-	UI.center(self, level.data.title, Vector2(213, 40), UI.GOLD)
+	UI.center(self, level.data.title, Vector2(213, 34), UI.GOLD)
 	if level.room.title != "" and level.room.title != level.data.title:
-		UI.center(self, level.room.title, Vector2(213, 53), UI.SKY)
-	UI.center(self, "%s   COINS %d/%d   SCORE %d" % [UI.time_text(level.time), level.coins, level.coins_total, level.score], Vector2(213, 196))
+		UI.center(self, level.room.title, Vector2(213, 47), UI.SKY)
+	UI.center(self, "%s   COINS %d/%d   SCORE %d" % [UI.time_text(level.time), level.coins, level.coins_total, level.score], Vector2(213, 202))
+	UI.center(self, InputManager.expand("{ok}: CHOOSE     {back}: BACK"), Vector2(213, 222), UI.DIM)

@@ -409,11 +409,12 @@ const HELP := [
 ]
 
 func _draw_help() -> void:
-	var r := Rect2(43, 24, 340, 192)
+	var r := Rect2(43, 24, 340, 198)
 	UI.window(self, r, 0)
 	UI.center(self, "HOW TO BUILD", Vector2(213, 33), UI.GOLD)
 	for i in HELP.size():
 		UI.text(self, HELP[i][0], Vector2(58, 48 + i * 11), UI.GOLD)
 		UI.text(self, HELP[i][1], Vector2(200, 48 + i * 11))
 	UI.center(self, "Jump clears 1 block, double jump clears 2.", Vector2(213, 184), UI.SKY)
-	UI.center(self, "Two doors with the same number connect.", Vector2(213, 196), UI.SKY)
+	UI.center(self, "Two doors with the same number connect.", Vector2(213, 195), UI.SKY)
+	UI.center(self, "Building needs a mouse. Gamepads work while testing.", Vector2(213, 206), UI.SKY)

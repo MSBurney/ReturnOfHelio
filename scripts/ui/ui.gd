@@ -11,6 +11,11 @@ const PINK := Color("f85898")
 const GREEN := Color("58d854")
 const SCREEN := Vector2(426, 240)
 
+## Gamepad buttons are letters of the font (tools/art/gen_ui.py), each with this invisible mark in front, so that
+## texts without any are not searched. InputManager puts them into texts and sets their colours.
+const PAD_MARK := "\uE0FF"
+static var pad_colors: Dictionary = {}
+
 static var _font: Font
 static var _win: Texture2D
 static var _icons: Texture2D
@@ -31,6 +36,10 @@ static func text(ci: CanvasItem, s: String, p: Vector2, color: Color = WHITE, sh
 		for o: Vector2 in [Vector2(1, 1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0), Vector2(0, -1)]:
 			ci.draw_string(font(), q + o, s, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color.BLACK)
 	ci.draw_string(font(), q, s, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, color)
+	if s.contains(PAD_MARK):
+		for i in range(1, s.length()):
+			if s[i - 1] == PAD_MARK:
+				ci.draw_string(font(), q + Vector2(width(s.left(i)), 0), s[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, pad_colors.get(s[i], Color("d8d8d8")))
 
 static func center(ci: CanvasItem, s: String, p: Vector2, color: Color = WHITE, shade: bool = true) -> void:
 	text(ci, s, p - Vector2(width(s) * 0.5, 0), color, shade)

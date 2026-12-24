@@ -373,7 +373,8 @@ func _draw_front() -> void:
 		f.draw_rect(Rect2(Vector2.ZERO, UI.SCREEN), Color(0.9, 0.95, 1.0, (0.12 if GameState.reduced_flashes() else 0.5) * minf(_bolt / 0.2, 1.0)))
 	f.draw_rect(Rect2(0, 0, 426, 14), Color.BLACK)
 	f.draw_rect(Rect2(0, 226, 426, 14), Color.BLACK)
-	UI.right(f, "ESC / START: SKIP", Vector2(420, 3), UI.DIM)
+	UI.text(f, InputManager.expand("{ok}: NEXT"), Vector2(6, 3), UI.DIM)
+	UI.right(f, InputManager.expand("{pause}: SKIP"), Vector2(420, 3), UI.DIM)
 	if _speaker == "":
 		return
 	var box := Rect2(28, 160, 370, 62)

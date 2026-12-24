@@ -13,7 +13,7 @@ func tick(_delta: float) -> void:
 		_near = p != null
 		if _near:
 			AudioManager.play_sfx("text", -4.0)
-			level.hud.say(str(prop("text", "")), self)
+			level.hud.say(InputManager.expand(str(prop("text", "")), p.player_id), self)
 		else:
 			level.hud.hush(self)
 	sync()

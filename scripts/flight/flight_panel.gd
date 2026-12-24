@@ -24,9 +24,13 @@ func build() -> void:
 		Kind.PAUSE:
 			_menu = menu([
 				{"label": "Resume", "act": flight.hud.close},
+				{"label": "How to Play", "act": _help},
+				{"label": "Player 2 Joins" if flight.heroes.size() == 1 else "Player 2 Leaves", "act": func() -> void:
+					flight.hud.close()
+					flight.toggle_co_op()},
 				{"label": "Options", "act": _options},
 				{"label": "Restart Section", "act": flight.retry},
-			] + _ways_out(), 150, Vector2(213, 90), "PAUSE")
+			] + _ways_out(), 150, Vector2(213, 82), "PAUSE")
 			_menu.cancelled.connect(flight.hud.close)
 		Kind.FAILED:
 			dim = 0.8
@@ -75,6 +79,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif kind == Kind.RESULTS and event.is_action_pressed("ui_accept"):
 		clock = 10.0
 
+func _help() -> void:
+	_menu.visible = false
+	var h := HowToPlay.make(HowToPlay.Page.FLYING)
+	h.closed.connect(func() -> void:
+		h.queue_free()
+		_menu.visible = true)
+	add_child(h)
+
 func _options() -> void:
 	_menu.visible = false
 	var o := OptionsPanel.new()
@@ -89,6 +101,7 @@ func _draw() -> void:
 		Kind.PAUSE:
 			UI.center(self, str(flight.info["title"]).to_upper(), Vector2(213, 52), UI.GOLD)
 			UI.center(self, "COINS %d   SCORE %d" % [flight.coins, flight.score], Vector2(213, 66))
+			UI.center(self, InputManager.expand("{ok}: CHOOSE     {back}: BACK"), Vector2(213, 222), UI.DIM)
 		Kind.FAILED:
 			UI.center(self, "SPLASHDOWN!", Vector2(213, 60), UI.PINK)
 			UI.center(self, "YOU START AGAIN FROM %s" % ("THE BOSS" if flight.boss else "THIS SECTION"), Vector2(213, 76), UI.SKY)

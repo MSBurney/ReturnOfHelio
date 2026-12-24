@@ -35,7 +35,7 @@ func tick(delta: float) -> void:
 		for p in level.players:
 			if touching(p, 1.75, -8.0, box_height) and p.vulnerable():
 				p.hurt_by(1, Vector2(p.world_pos.x - world_pos.x, p.world_pos.y - world_pos.y))
-	sync()
+	sync_as(int(_shake * 1000.0))
 
 func stepped_on(p: Player) -> void:
 	if type == "cracked" and p.form == "metal":

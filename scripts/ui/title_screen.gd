@@ -11,7 +11,7 @@ var _world: Node2D
 var _terrain: Terrain
 var _front: Control
 var _menu: MenuList
-var _panel: OptionsPanel
+var _panel: Overlay
 var _choosing: MenuList             ## the menu that asks for a difficulty
 var _helio := HeroPose.new()
 var _anigi := HeroPose.new()
@@ -25,6 +25,7 @@ var _stick := ""
 var _cheer_t := 0.0
 
 func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE     # or clicks would never get to _unhandled_input
 	_helio.who = GameState.hero
 	_anigi.who = "anigi"
 	_anigi.time = 1.3
@@ -43,6 +44,24 @@ func _ready() -> void:
 	_front.draw.connect(_draw_front)
 	add_child(_front)
 	AudioManager.play_music("title")
+	if not OS.is_userfs_persistent():
+		_say("THIS BROWSER WINDOW WILL NOT KEEP YOUR SAVE")
+		_note_t = 12.0
+	if OS.has_feature("web"):
+		_warm_up()
+
+## Browsers prepare a shader when it is first seen, and the game stands still meanwhile. So the ones the title does
+## not need are shown once behind the loading screen, which waits for helioReady() (tools/web/shell.html).
+func _warm_up() -> void:
+	var n := Node2D.new()
+	n.material = Sprites.material()
+	n.draw.connect(func() -> void: Sprites.draw(n, "coin_0", UI.SCREEN * 0.5))
+	add_child(n)
+	TransitionManager.warm_up()
+	for i in 4:
+		await get_tree().process_frame
+	n.queue_free()
+	JavaScriptBridge.eval("window.helioReady && window.helioReady()")
 
 func _process(delta: float) -> void:
 	_t += delta
@@ -118,6 +137,7 @@ func _main_menu(at: String = "") -> void:
 	items.append({"label": "Players", "get": func() -> int: return GameState.player_count, "set": GameState.set_player_count, "options": [1, 2]})
 	items.append({"label": "Level Editor", "act": func() -> void: GameState.open_editor("")})
 	items.append({"label": "My Levels", "act": _my_levels})
+	items.append({"label": "How to Play", "act": _help})
 	items.append({"label": "Options", "act": _options})
 	if not OS.has_feature("web"):
 		items.append({"label": "Quit", "act": get_tree().quit})
@@ -145,14 +165,20 @@ func _pick_difficulty() -> void:
 	_choosing.cancelled.connect(_main_menu)
 
 func _options() -> void:
+	_open_panel(OptionsPanel.new(), "Options")
+
+func _help() -> void:
+	_open_panel(HowToPlay.make(HowToPlay.Page.LEVELS), "How to Play")
+
+func _open_panel(p: Overlay, from: String) -> void:
 	_menu.queue_free()
 	_menu = null
-	_panel = OptionsPanel.new()
-	_panel.closed.connect(func() -> void:
+	_panel = p
+	p.connect("closed", func() -> void:
 		_panel.queue_free()
 		_panel = null
-		_main_menu("Options"))
-	add_child(_panel)
+		_main_menu(from))
+	add_child(p)
 
 # ------------------------------------------------------------------ custom levels
 static func user_levels() -> Array[String]:
@@ -235,7 +261,7 @@ func _draw_front() -> void:
 		f.draw_set_transform(Vector2.ZERO)
 	if not _started and int(_t * 2.0) % 2 == 0:
 		UI.center(f, "PRESS START", Vector2(213, 150), UI.WHITE)
-		UI.center(f, "ENTER, SPACE OR (A)", Vector2(213, 164), UI.SKY)
+		UI.center(f, InputManager.expand("CLICK, ENTER, SPACE OR {pad:ok}"), Vector2(213, 164), UI.SKY)
 	if is_instance_valid(_choosing) and _choosing == _menu:
 		UI.center(f, DIFFICULTY_NOTES[_choosing.items[_choosing.index]["label"]], Vector2(213, 205), UI.SKY)
 		UI.center(f, "YOU CAN CHANGE THIS LATER UNDER OPTIONS", Vector2(213, 218), UI.DIM)

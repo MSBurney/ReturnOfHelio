@@ -22,15 +22,25 @@ If Godot is not found, set the `GODOT` environment variable to the full path of 
 |---|---|
 | scripts compile | Loads every script and shader. If this fails, the rest is skipped |
 | locks | Calculates whether anything behind a lock can be reached without its key, using the longest jumps |
-| checks | Movement, fighting, objects, level editor, newer moves, level spots, difficulty, the magnet, aimed punches, whether salt and nightweed on ledges tell the truth, the rules of the flying level |
+| checks | Movement, fighting, objects, level editor, newer moves, level spots, difficulty, the magnet, aimed punches, whether every text that names a control finds its key and button, whether salt and nightweed on ledges tell the truth, the rules of the flying level, collisions with solid objects |
 | routes | A bot finishes every level through every exit, with real button presses |
 | flight | A simple pilot flies Omoa Skies alone and as two, on each difficulty. It must reach the end, with at most three falls on Easy and Normal |
 | random | Mashes buttons in levels, battles and the flying level, looking for errors and dead ends |
 | odds | Simulates each battle many times. Following the hints must win at least 85% on Easy and Normal |
 | limits | Measures how high and far each form gets, and looks for climbing that should not work |
-| screens | Drives the menus, stories, map and battles, and saves pictures to look through |
+| screens | Drives the menus, stories, map and battles, listens whether the music is back at full volume after a restart, and saves pictures to look through |
 
 The windows of `screens` open outside the visible screen. They run in real time, so a very busy computer can make one fail. Run that one again on its own before looking for a bug, for example `python tests/run.py "screens story"`.
+
+## The browser version
+
+```
+python tools/release.py --web
+node tests/web.mjs build/ReturnOfHelio-0.3.2-web              Edge or Chrome
+node tests/web.mjs build/ReturnOfHelio-0.3.2-web --firefox
+```
+
+This needs Node 22 or newer. It starts the finished game in a real browser, inside a page like the one on itch.io, and plays from the title to the world map. It checks that music starts with the first click, gets quieter in the pause menu and comes back after a restart, that the game pauses when the page takes the keyboard away, and that the browser reports no errors. Then it reloads the page and goes on with a simulated gamepad. `--shots folder` saves pictures: look whether *Continue* is in the menu after the reload. `--slow 4` pretends that the processor is four times slower.
 
 ## When something fails
 

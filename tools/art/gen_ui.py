@@ -81,6 +81,26 @@ _ ...... ...... ...... ...... ...... ...... ######
 \u2713 ......# .....## #...##. ##.##.. .###... ..#.... .......
 \u2026 ........ ........ ........ ........ ........ ##.##.## ##.##.##
 """
+# Gamepad buttons: letters cut out of a disc or a pill. The game puts them into texts, see PADS in input_manager.gd.
+TINY={'A':"### #.# ### #.# #.#",'B':"##. #.# ##. #.# ##.",'C':"### #.. #.. #.. ###",'E':"### #.. ##. #.. ###",'H':"#.# #.# ### #.# #.#",'I':"# # # # #",'K':"#.# #.# ##. #.# #.#",
+'L':"#.. #.. #.. #.. ###",'N':"#..# ##.# #.## #..# #..#",'O':"### #.# #.# #.# ###",'P':"### #.# ### #.. #..",'R':"##. #.# ##. #.# #.#",'S':"### #.. ### ..# ###",'T':"### .#. .#. .#. .#.",
+'X':"#.# #.# .#. #.# #.#",'Y':"#.# #.# .#. .#. .#.",'1':".#. ##. .#. .#. ###",'+':"... .#. ### .#. ...",'-':"... ... ### ... ..."}
+DISC="..#####.. .#######. ######### ######### ######### ######### ######### .#######. ..#####..".split()
+SIGNS={'cross':"#...# .#.#. ..#.. .#.#. #...#",'circle':".###. #...# #...# #...# .###.",'square':"##### #...# #...# #...# #####",'triangle':"..#.. ..#.. .#.#. .#.#. #####"}
+PAD=0xE000        # first of the private characters, in this order; 0xE0FF is an invisible mark in front of each
+BUTTONS=['A','B','X','Y','cross','circle','square','triangle','LB','RB','L1','R1','L','R','BACK','START','SHARE','OPTIONS','-','+','dpad','STICK']
+def button(n):
+    if n=='dpad': return "...###... ...###... ...###... ######### ######### ######### ...###... ...###... ...###...".split()
+    if n in SIGNS or (len(n)==1 and n in 'ABXY'):
+        rows=[list(r) for r in DISC]; cut=(SIGNS[n] if n in SIGNS else TINY[n]).split()
+    else:                                              # a pill as long as its word
+        cut=['.'.join(p) for p in zip(*[TINY[c].split() for c in n])]; w=len(cut[0])+4
+        rows=[list('.'+'#'*(w-2)+'.')]+[list('#'*w) for _ in range(7)]+[list('.'+'#'*(w-2)+'.')]
+    x0=(len(rows[0])-len(cut[0]))//2
+    for j,r in enumerate(cut):
+        for i,c in enumerate(r):
+            if c=='#': rows[2+j][x0+i]='.'
+    return [''.join(r) for r in rows]
 def font():
     gl={}
     for ln in F.strip().split("\n"):
@@ -93,17 +113,20 @@ def font():
         for j,r in enumerate(rows):
             for i,c in enumerate(r):
                 if c=='#': im[y+j,x+i]=(255,255,255,255)
-        chars.append((code,x,y,w,7,w+1)); x+=w+2
+        chars.append((code,x,y,w,len(rows),w+1)); x+=w+2
     for c,r in gl.items(): put(ord(c),r)
     for c in "abcdefghijklmnopqrstuvwxyz":
         q=[k for k in chars if k[0]==ord(c.upper())][0]; chars.append((ord(c),)+q[1:])
-    chars.append((32,0,60,1,1,5))
+    x,y=0,y+10
+    for i,n in enumerate(BUTTONS): put(PAD+i,button(n))
+    assert y<50
+    chars+=[(32,0,60,1,1,5),(PAD+0xFF,0,60,1,1,0)]
     save(im,f"{OUT}/font8.png")
     with open(f"{OUT}/font8.fnt","w",encoding="utf-8",newline="\n") as f:
         f.write('info face="Helio8" size=8 bold=0 italic=0 charset="" unicode=1 stretchH=100 smooth=0 aa=1 padding=0,0,0,0 spacing=0,0\n')
         f.write('common lineHeight=10 base=8 scaleW=256 scaleH=64 pages=1 packed=0\npage id=0 file="font8.png"\n')
         f.write(f'chars count={len(chars)}\n')
-        for c in chars: f.write(f'char id={c[0]} x={c[1]} y={c[2]} width={c[3]} height={c[4]} xoffset=0 yoffset=1 xadvance={c[5]} page=0 chnl=15\n')
+        for c in chars: f.write(f'char id={c[0]} x={c[1]} y={c[2]} width={c[3]} height={c[4]} xoffset=0 yoffset={0 if c[4]>7 else 1} xadvance={c[5]} page=0 chnl=15\n')
 
 def seg(px,py,a,b):
     a,b=np.array(a,float),np.array(b,float); ba=b-a

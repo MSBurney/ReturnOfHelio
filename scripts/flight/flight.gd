@@ -276,10 +276,7 @@ func _happen(e: Dictionary) -> void:
 	elif e.has("talk"):
 		talk(e["talk"])
 	elif e.has("note"):
-		var text := str(e["note"])
-		for a: String in ["attack", "jump", "dash"]:
-			text = text.replace("{%s}" % a, InputManager.key_name(1, a))
-		hud.note(text, 4.0)
+		hud.note(InputManager.expand(str(e["note"])), 4.0)
 
 func _add(f: Flyer, spot: Vector2) -> void:
 	f.flight = self
@@ -502,3 +499,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		hud.open_pause()
 	elif event.is_action_pressed("coop_toggle"):
 		toggle_co_op()
+
+## In a browser a click beside the game takes the keyboard away from it, so it pauses.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT and OS.has_feature("web"):
+		if hud and not (finished or failed or TransitionManager.busy()):
+			hud.open_pause()

@@ -14,10 +14,10 @@ def higuera():
     r.fill(36,10,14,14,1).fill(38,4,12,6,5).fill(36,3,2,2,5).fill(42,3,5,2,8); r.ramp(36,12,N,2,1,4)
     r.fill(50,15,2,7,4); r.tile(36,17,13,2,PATH)
     r.put('start',4,18)
-    r.put('sign',8,15,text="WELCOME BACK, HELIO! JUMP, THEN JUMP AGAIN IN THE AIR FOR EXTRA HEIGHT.")
+    r.put('sign',8,15,text="WELCOME BACK, HELIO! RUN WITH {MOVE}, JUMP WITH {JUMP}. JUMP AGAIN IN THE AIR FOR EXTRA HEIGHT.")
     r.put('sign',5,13,text="WHITE SALT SHOWS HOW HIGH THE WATER ONCE STOOD. YOU CAN JUMP THERE! PURPLE NIGHTWEED ONLY GROWS OUT OF REACH.")
     r.put('sign',14,15,text="DEEP WATER! YOU CAN SWIM, BUT NOT FOR LONG.")
-    r.put('sign',22,20,text="JUMP NEAR AN ENEMY, THEN JUMP AGAIN TO HOME IN ON IT!")
+    r.put('sign',22,20,text="{JUMP} NEAR AN ENEMY, THEN {JUMP} AGAIN TO HOME IN ON IT! OR PUNCH IT WITH {ATTACK}.")
     r.put('sign',48,20,text="SOMETHING HUMS BEHIND THIS DOOR. IT NEEDS A KEY. BURROWS HIDE ALL SORTS OF THINGS...")
     r.put('relic',5,5,index=1); r.put('tree',10,5); r.put('tree',3,9); r.put('bush',14,9); r.put('bush',2,22); r.put('palm',14,22)
     r.coins(7,18,13,18,4); r.coins(6,9,9,9,3); r.coins(17,17,18,17,2)
@@ -29,7 +29,7 @@ def higuera():
     r.put('spring',42,11,power=2,aim='up'); r.coins(39,17,46,17,4); r.coins(36,11,36,5,4); r.put('hopper',47,7); r.ring(40,7)
     r.put('door',44,5,pair=1,face=S); r.put('door',49,18,pair=3,face=W,locked=True); r.many('tree',(49,4),(39,4),(37,23)); r.put('bush',47,23)
 
-    r.fill(6,32,6,4,1); r.put('sign',12,22,text="A TREASURE ISLE! RUN, JUMP, JUMP AGAIN, THEN DASH IN THE AIR TO REACH IT.")        # needs the air dash
+    r.fill(6,32,6,4,1); r.put('sign',12,22,text="A TREASURE ISLE! RUN, JUMP, JUMP AGAIN, THEN DASH IN THE AIR WITH {DASH} TO REACH IT.")        # needs the air dash
     r.coins(8,24,8,31,5,arc=2,z=2); r.bonus('itembox',7,34,holds='oneup'); r.ring(9,34); r.put('spring',11,32,power=3,aim='up-right')
     r.put('bolted',43,22); r.put('sign',42,20,text="BOLTED CRATES TAKE TWO HEROES! RUN APART TO STRETCH THE BAND. WHOEVER LETS GO FIRST IS SHOT ACROSS!")
 
@@ -37,12 +37,12 @@ def higuera():
     b.fill(2,13,2,7,4).fill(4,10,12,3,4).fill(4,13,12,7,1).fill(16,16,4,2,1,CRUMBLE).fill(20,12,10,8,1).fill(24,8,6,4,2).fill(24,4,6,4,3).fill(10,4,3,3,4)
     b.put('door',4,16,pair=2,face=E); b.put('nibbler',11,16); b.many('barrel',(8,13),(9,13),(14,19)); b.put('lamp',6,13); b.put('lamp',22,12)
     b.coins(7,17,13,17,4); b.coins(16,16,19,16,3); b.many('hopper',(25,14),(23,18)); b.put('key',27,5); b.ring(27,5); b.many('crystal',(29,4),(25,4),(29,19))
-    b.put('sign',26,9,text="LANTERNS! JUMP, THEN JUMP AGAIN TO HOME FROM ONE TO THE NEXT.")
+    b.put('sign',26,9,text="LANTERNS! JUMP, THEN KEEP PRESSING {JUMP} TO HOME FROM ONE TO THE NEXT.")
     b.put('lantern',21,6,z=4); b.put('lantern',17,6,z=4); b.put('relic',11,5,index=2); b.coins(28,14,28,18,3)
 
     h=Room('hollow','Serpent Hollow',42,24,theme='temple')
     h.fill(1,8,2,9,5).fill(3,8,9,9,1).fill(12,5,8,12,5).fill(14,1,3,3,8).fill(28,6,11,11,4).fill(28,4,11,2,7)
-    h.put('door',3,12,pair=3,face=E); h.put('form',7,12,form='serpent'); h.put('sign',9,10,text="THE SERPENT LEAPS HIGH AND GLIDES WHILE YOU HOLD JUMP.")
+    h.put('door',3,12,pair=3,face=E); h.put('form',7,12,form='serpent'); h.put('sign',9,10,text="THE SERPENT LEAPS HIGH AND GLIDES WHILE YOU HOLD {JUMP}.")
     h.many('pillar',(4,8),(10,8),(4,16),(28,6),(38,6),(28,16)); h.many('torch',(12,5),(12,16)); h.coins(12,11,18,11,4); h.coins(20,11,27,11,6,arc=1,z=5)
     h.put('relic',15,2,index=3); h.many('buzzfly',(23,8),(25,14)); h.many('hopper',(32,8),(32,14)); h.put('goal',36,11,exit='secret'); h.ring(32,11)
 
@@ -51,7 +51,7 @@ def higuera():
     c.fill(10,30,10,4,1); c.ramp(12,33,N,4,1,2)
     c.tile(3,37,9,2,PATH); c.tile(12,34,4,5,PATH); c.tile(10,25,10,2,PATH)
     c.put('door',3,38,pair=1,face=E); c.put('nibbler',10,36); c.put('nibbler',18,31); c.coins(6,38,14,38,5); c.coins(13,33,13,28,4); c.many('tree',(4,35),(16,41)); c.put('bush',19,33)
-    c.put('spikeback',13,24,face=E); c.put('sign',11,28,text="SPIKEBACKS POP THEIR SPIKES WHEN YOU JUMP. WAIT, OR DASH INTO THEM! (JUMP+ATTACK OR DASH)")
+    c.put('spikeback',13,24,face=E); c.put('sign',11,28,text="SPIKEBACKS POP THEIR SPIKES WHEN YOU JUMP. WAIT, OR DASH INTO THEM WITH {DASH}!")
     c.put('platform',20,25,size=2,dx=6,z=3,speed=5); c.coins(21,25,26,25,3,z=4); c.put('tree',19,22); c.put('palm',19,29)
     c.put('checkpoint',31,28); c.put('itembox',34,26,holds='oneup'); c.put('spitter',34,18); c.put('nibbler',31,24); c.coins(30,23,30,18,4)
     c.put('lantern',25,18,z=7); c.put('lantern',21,18,z=7); c.put('buzzfly',23,15); c.coins(12,17,16,17,3); c.put('hopper',13,18); c.put('tree',10,14)
@@ -71,13 +71,13 @@ def copperline():
 
     f=Room('flooded','Flooded Cut',34,28)
     f.fill(1,16,2,8,4).fill(3,16,6,8,1).fill(9,8,16,16,1,WATER).fill(13,18,3,3,1).fill(18,14,3,3,2).fill(13,10,3,3,1).fill(25,8,6,11,2).fill(25,6,6,2,5).fill(12,6,3,2,5)
-    f.put('door',3,19,pair=2,face=E); f.put('sign',6,17,text="THE PUMPS BROKE YEARS AGO. HOP ACROSS OR HOLD YOUR BREATH. DASH IN THE AIR TO GET FURTHER!"); f.put('hopper',14,19); f.coins(10,19,12,19,2); f.coins(16,17,17,16,2); f.ring(19,15)
+    f.put('door',3,19,pair=2,face=E); f.put('sign',6,17,text="THE PUMPS BROKE YEARS AGO. HOP ACROSS OR HOLD YOUR BREATH. {DASH} IN THE AIR GETS YOU FURTHER!"); f.put('hopper',14,19); f.coins(10,19,12,19,2); f.coins(16,17,17,16,2); f.ring(19,15)
     f.put('fan',14,11,power=5); f.put('relic',13,6,index=1); f.put('spitter',29,16); f.put('hopper',27,14); f.put('key',28,9); f.ring(28,9); f.put('buzzfly',21,11); f.many('crystal',(25,8),(30,8),(30,18)); f.put('heart',3,22)
 
     l=Room('line','The Long Rail',66,42)
     l.fill(1,26,2,8,8).fill(3,26,8,8,6); l.rail([(9,30),(20,30)],6); l.rail([(23,30),(30,30),(30,20)],6); l.rail([(30,16),(30,8),(38,8)],6); l.rail([(39,8),(46,8)],5); l.rail([(50,8),(56,8),(56,18)],4); l.rail([(56,22),(56,30)],3)
     l.fill(52,31,9,7,3).fill(61,31,2,7,6).fill(40,32,4,4,4)
-    l.put('door',3,30,pair=1,face=E); l.put('sign',6,27,text="HOP IN! THE CART STEERS ITSELF. JUMP TO CLEAR THE GAPS."); l.put('cart',9,30,face=E,speed=13); l.put('checkpoint',5,32); l.many('lamp',(3,26),(10,33))
+    l.put('door',3,30,pair=1,face=E); l.put('sign',6,27,text="HOP IN! THE CART STEERS ITSELF. {JUMP} CLEARS THE GAPS."); l.put('cart',9,30,face=E,speed=13); l.put('checkpoint',5,32); l.many('lamp',(3,26),(10,33))
     l.coins(12,30,19,30,4); l.coins(21,30,22,30,2,z=8); l.coins(25,30,29,30,3); l.coins(30,27,30,22,3); l.coins(30,19,30,17,3,z=8); l.coins(30,14,30,10,3); l.coins(32,8,38,8,3); l.coins(41,8,45,8,3); l.coins(47,8,49,8,3,z=7); l.coins(56,10,56,16,3); l.coins(56,19,56,21,3,z=6); l.coins(56,24,56,29,3)
     l.many('nibbler',(26,30),(56,13)); l.put('hopper',34,8); l.put('door',60,34,pair=6,face=W); l.put('checkpoint',58,36); l.many('lamp',(52,37),(60,31))
     l.put('lantern',49,34,z=5); l.put('lantern',46,34,z=5); l.put('relic',41,33,index=2); l.put('oneup',42,34)
@@ -88,7 +88,7 @@ def copperline():
     d.fill(3,26,3,4,5).fill(7,26,6,4,5).fill(6,26,1,4,1).fill(4,19,6,7,1).fill(4,17,6,2,5)
     d.put('door',3,34,pair=6,face=E); d.put('sign',9,36,text="THE CONVEYORS PULL. RIDE THE ONE THAT GOES YOUR WAY."); d.put('crusher',16,35); d.put('crusher',20,34); d.put('nibbler',9,33); d.coins(12,35,22,35,5); d.coins(13,32,22,32,4)
     d.put('knight',28,33,face=W); d.put('checkpoint',24,37); d.put('door',28,28,pair=7,face=S,locked=True); d.many('lamp',(24,28),(32,28)); d.put('barrel',31,37); d.put('barrel',32,37); d.put('form',30,28,form='time'); d.put('sign',31,30,text="HEAVY FEET? THE TIME STONE TURNS YOU BACK TO YOUR OLD SELF.")
-    d.put('form',35,32,form='metal'); d.put('switch',35,35,ch=1); d.put('sign',34,31,text="METALSAUR: DASH THROUGH CRACKED ROCK. THE SWITCH OPENS A SHORTCUT TO THE YARD."); d.put('oneup',42,33); d.coins(41,32,43,32,2); d.coins(41,34,43,34,2)
+    d.put('form',35,32,form='metal'); d.put('switch',35,35,ch=1); d.put('sign',34,31,text="METALSAUR: DASH THROUGH CRACKED ROCK WITH {DASH}. THE SWITCH OPENS A SHORTCUT TO THE YARD."); d.put('oneup',42,33); d.coins(41,32,43,32,2); d.coins(41,34,43,34,2)
     d.put('gate',6,28,ch=1,face=S); d.put('door',6,19,pair=5,face=S); d.ring(6,22); d.put('crystal',4,24); d.put('crystal',9,19)
 
     s=Room('shaft','Lift Shaft',30,42)
@@ -113,7 +113,7 @@ def frostbell():
 
     g=Room('grotto','Echo Grotto',44,34)
     g.fill(1,21,2,9,5).fill(3,22,8,8,1).fill(11,6,22,24,1,WATER).fill(20,8,5,5,1).fill(26,18,4,4,2).fill(16,23,4,3,1).fill(33,5,8,7,2).fill(33,3,8,2,5).fill(19,6,7,2,4)
-    g.put('door',3,26,pair=2,face=E); g.put('form',8,24,form='phocid'); g.put('sign',6,23,text="PHOCID SWIMS AS LONG AS IT LIKES. ATTACK TO FREEZE ENEMIES, THEN PUSH THEM OR STAND ON THEM."); g.coins(12,25,15,25,3); g.put('hopper',17,24); g.coins(21,22,25,20,3); g.put('spitter',28,19); g.put('nibbler',27,21)
+    g.put('door',3,26,pair=2,face=E); g.put('form',8,24,form='phocid'); g.put('sign',6,23,text="PHOCID SWIMS AS LONG AS IT LIKES. {ATTACK} FREEZES ENEMIES. PUSH THEM OR STAND ON THEM."); g.coins(12,25,15,25,3); g.put('hopper',17,24); g.coins(21,22,25,20,3); g.put('spitter',28,19); g.put('nibbler',27,21)
     g.coins(22,14,22,18,3); g.put('key',21,9); g.put('form',23,11,form='phocid'); g.put('buzzfly',17,14); g.put('buzzfly',28,12); g.coins(27,9,32,9,4); g.put('relic',37,7,index=2); g.put('form',34,10,form='phocid'); g.put('hopper',38,9); g.many('crystal',(40,5),(33,5),(20,8),(3,22),(3,29)); g.put('heart',29,18)
 
     g.fill(3,20,8,2,5); g.put('door',9,22,pair=5,face=S)
@@ -145,7 +145,7 @@ def tempura():
     a.put('flame',31,26,delay=0); a.put('flame',33,27,delay=2); a.put('flame',35,26,delay=4); a.put('flame',32,24,delay=1); a.coins(30,27,36,27,4)
     a.put('door',31,14,pair=5,face=S,secret=True); a.coins(29,17,32,17,3)
     a.put('checkpoint',39,30); a.put('door',41,20,pair=1,face=S,locked=True); a.put('door',45,26,pair=2,face=W); a.many('statue',(38,20),(44,20)); a.put('hopper',42,24); a.put('sign',39,22,text="ONLY THE KEY OF THE GRINDING HALLS OPENS THE SUN TOWER."); a.many('barrel',(44,31),(45,31))
-    a.coins(29,30,36,30,6,arc=1,z=3); a.put('sign',26,30,text="FEELING BRAVE? JUMP TWICE AND DASH OVER THE GAP. NO FLAMES THERE!"); a.put('bolted',42,29,holds='oneup')
+    a.coins(29,30,36,30,6,arc=1,z=3); a.put('sign',26,30,text="FEELING BRAVE? JUMP TWICE AND DASH OVER THE GAP WITH {DASH}. NO FLAMES THERE!"); a.put('bolted',42,29,holds='oneup')
 
     h=Room('halls','Grinding Halls',42,46)
     h.fill(1,34,2,8,5).fill(3,34,8,8,1).fill(11,36,14,4,1).fill(25,32,10,10,1).fill(25,28,4,4,5).fill(30,28,5,4,5).fill(29,28,1,4,1).fill(24,16,12,12,1).fill(24,13,12,3,5).fill(6,17,8,9,1).fill(6,15,8,2,4)

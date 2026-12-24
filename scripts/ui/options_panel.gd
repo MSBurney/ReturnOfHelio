@@ -80,4 +80,4 @@ func _done() -> void:
 
 func _draw() -> void:
 	if _menu and _menu.title == "CONTROLS":
-		UI.center(self, "SOLO: BOTH SETS WORK. GAMEPADS WORK TOO.", Vector2(213, 226), UI.SKY)
+		UI.center(self, InputManager.expand("GAMEPAD: {pad:jump} JUMP  {pad:attack} {pad:back} ATTACK  {pad:dash} {pad:dash2} DASH"), Vector2(213, 226), UI.SKY)

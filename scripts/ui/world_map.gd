@@ -314,6 +314,7 @@ func _open_menu() -> void:
 	m.setup([
 		{"label": "Resume", "act": _close},
 		{"label": "Players", "get": func() -> int: return GameState.player_count, "set": GameState.set_player_count, "options": [1, 2]},
+		{"label": "How to Play", "act": _open_help},
 		{"label": "Options", "act": _open_options},
 		{"label": "Title Screen", "act": func() -> void:
 			GameState.save_progress()
@@ -326,6 +327,11 @@ func _open_options() -> void:
 	var o := OptionsPanel.new()
 	o.closed.connect(_open_menu)
 	_set_menu(o)
+
+func _open_help() -> void:
+	var h := HowToPlay.make(HowToPlay.Page.LEVELS)
+	h.closed.connect(_open_menu)
+	_set_menu(h)
 
 func _set_menu(m: Control) -> void:
 	if _menu:
@@ -364,9 +370,9 @@ func _draw_front() -> void:
 			if str(e.get("secret_next", "")) != "":
 				UI.right(f, "SECRET EXIT %s" % ("✓" if r["secret"] else "?"), Vector2(350, 215), UI.PINK if r["secret"] else UI.DIM)
 		if int(_t * 2.0) % 3 != 0:
-			UI.center(f, "JUMP TO FLY" if GameState.is_flight(e["id"]) else "JUMP TO ENTER", Vector2(213, 166), UI.WHITE)
+			UI.center(f, InputManager.expand("{jump}: FLY" if GameState.is_flight(e["id"]) else "{jump}: ENTER"), Vector2(213, 166), UI.WHITE)
 	elif not _patrols.is_empty() and not _busy:
-		UI.center(f, "JUMP OVER THE ENEMY, OR TOUCH IT TO FIGHT", Vector2(213, 222), UI.WHITE)
+		UI.center(f, InputManager.expand("{jump}: JUMP OVER THE ENEMY. TOUCH IT TO FIGHT"), Vector2(213, 222), UI.WHITE)
 	f.draw_rect(Rect2(0, 0, 426, 18), Color.BLACK)
 	Sprites.draw_icon(f, GameState.hero + "_default_head_1", Rect2(6, 0, 18, 17))
 	if GameState.rule("lives"):
@@ -376,6 +382,6 @@ func _draw_front() -> void:
 	if GameState.stash != "":
 		Sprites.draw_icon(f, "orb_" + GameState.stash, Rect2(140, 2, 14, 14))
 		UI.text(f, "READY", Vector2(158, 5), UI.GREEN)
-	Sprites.draw_icon(f, "coin_0", Rect2(222, 3, 11, 12))
-	UI.text(f, "%d/%d FOR 1UP" % [GameState.purse, GameState.COINS_PER_LIFE], Vector2(236, 5))
-	UI.right(f, "ESC: MENU", Vector2(420, 5), UI.DIM)
+	Sprites.draw_icon(f, "coin_0", Rect2(210, 3, 11, 12))
+	UI.text(f, "%d/%d FOR 1UP" % [GameState.purse, GameState.COINS_PER_LIFE], Vector2(224, 5))
+	UI.right(f, InputManager.expand("{pause}: MENU"), Vector2(420, 5), UI.DIM)

@@ -14,33 +14,34 @@ uniform vec2 hero_b = vec2(-9999.0);
 varying vec2 world;
 varying flat vec4 ctx;
 
-float surface(ivec2 c, vec2 f) {
-	vec4 t = texelFetch(heightmap, c, 0);
-	float z = round(t.r * 255.0) * 8.0 - 1024.0;
-	float r = round(t.g * 255.0);          // 0 = flat, otherwise ramp direction + 1
+// Height of the ground at f (0..1) inside a cell of the height map.
+float surface(vec2 cell, vec2 f) {
+	float z = cell.x, r = cell.y;          // r: 0 = flat, otherwise ramp direction + 1
 	if (r > 0.5) { z += 8.0 * (r < 1.5 ? 1.0 - f.y : r < 2.5 ? f.x : r < 3.5 ? f.y : 1.0 - f.x); }
 	return z;
 }
+// One way out and one look at the map per step: browsers take far longer to prepare anything more tangled.
 bool hidden(vec2 px, float feet, float depth) {
 	px = floor(px) + 0.5;
 	float z = max(depth * 4.0 - px.y, feet + 1.0);
 	float s = (px.y + z) / 4.0;
 	float d = px.x / 8.0;
 	vec2 p = vec2(s + d, s - d) * 0.5;
+	bool found = false;
 	for (int i = 0; i < 40; i++) {
-		if (z >= max_height) { return false; }
+		if (found || z >= max_height) { break; }
 		vec2 c = floor(p * 0.5);
 		vec2 edge = (c + 1.0) * 2.0 - p;
 		float t = max(min(edge.x, edge.y), 0.001);
 		if (all(greaterThanEqual(c, vec2(0.0))) && all(lessThan(c, room))) {
 			vec2 f0 = p * 0.5 - c;
-			if (surface(ivec2(c), f0) > z + 0.5) { return true; }
-			if (surface(ivec2(c), min(f0 + t * 0.5, vec2(1.0))) > z + t * 8.0 + 0.5) { return true; }
+			vec2 cell = round(texelFetch(heightmap, ivec2(c), 0).rg * 255.0) * vec2(8.0, 1.0) - vec2(1024.0, 0.0);
+			found = surface(cell, f0) > z + 0.5 || surface(cell, min(f0 + t * 0.5, vec2(1.0))) > z + t * 8.0 + 0.5;
 		}
 		p += t + 0.0005;
 		z += t * 8.0;
 	}
-	return false;
+	return found;
 }
 vec3 kind_color(float kind) {
 	return kind < 1.5 ? vec3(0.973, 0.345, 0.596)      // enemies

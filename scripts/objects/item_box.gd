@@ -20,7 +20,7 @@ func spawned() -> void:
 
 func tick(delta: float) -> void:
 	_bump = maxf(_bump - delta, 0.0)
-	sync()
+	sync_as(int(_bump * 1000.0) * 2 + int(_used))
 
 func hit(_amount: int, _dir: Vector2, _kind: String, _source: Entity = null) -> bool:
 	if _used:

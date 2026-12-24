@@ -11,7 +11,7 @@ const CREDITS := [
 	["THE LEVEL EDITOR IS ON THE TITLE SCREEN.", 0], ["BUILD SOMETHING!", 0], ["", 0], ["", 0], ["THANK YOU FOR PLAYING!", 1],
 ]
 ## Extra lines: how to find the secret character, or her place in the cast once found.
-const HINT := [["SOMEONE ELSE WANTS TO PLAY...", 2], ["ON THE TITLE SCREEN, PRESS", 0], ["↑ ↑ ↓ ↓ ← → ← → B A", 1], ["", 0], ["", 0]]
+const HINT := [["SOMEONE ELSE WANTS TO PLAY...", 2], ["ON THE TITLE SCREEN, WITH KEYS OR A GAMEPAD, PRESS", 0], ["↑ ↑ ↓ ↓ ← → ← → B A", 1], ["", 0], ["", 0]]
 const PARADE := ["helio", "anigi", "nibbler", "hopper", "buzzfly", "spikeback"]
 
 var _t := 0.0
@@ -97,4 +97,4 @@ func _draw() -> void:
 			Sprites.draw(self, "%s_2" % _parade[i], Vector2(0, -9.0 - hop - (10.0 if _parade[i] == "buzzfly" else 0.0)))
 		draw_set_transform(Vector2.ZERO)
 	if _t > 9.0 and int(_t * 2.0) % 2 == 0:
-		UI.center(self, "ACCEPT: TITLE", Vector2(213, 184), UI.DIM)
+		UI.center(self, InputManager.expand("{ok}: TITLE"), Vector2(213, 184), UI.DIM)
