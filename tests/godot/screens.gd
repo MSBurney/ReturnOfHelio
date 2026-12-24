@@ -207,43 +207,70 @@ func curs(b: TacticsBattle, c: Vector2i) -> void:
 	while b.cursor.x > c.x: await act("ui_left")
 	while b.cursor.y < c.y: await act("ui_down")
 	while b.cursor.y > c.y: await act("ui_up")
+func seen(b: TacticsBattle, c: Vector2i) -> bool:       ## is a square clear of the edges of the screen, the top bar and the prompt?
+	return Rect2(12, 50, 402, 184).has_point(b._mid(c) - b._camera.position + UI.SCREEN * 0.5)
+func field() -> void:                                   ## large battlefields: camera, map view, lines, nobody covered
+	GameState._reset(); GameState.hero = "helio"; GameState.settings["battles"] = "Normal"
+	for bid: String in ["bridge_ambush", "tunnel_brawl", "frozen_stand"]:
+		var b := await open_battle(true, bid); await until(func() -> bool: return b.state == b.S.BROWSE); await wait(0.5); await shot("fi_%s_0" % bid)
+		for u in b.board.units:
+			ck("%s: %s has ground under the feet" % [bid, u.name], b.board.terrain(u.cell)["cost"] > 0)
+			for o in b.board.units:
+				if u != o and TacticsBoard.distance(u.cell, o.cell) < 2: ck("%s: room between %s and %s at the start" % [bid, u.name, o.name], false)
+		for corner: Vector2i in [Vector2i.ZERO, Vector2i(b.board.w - 1, 0), Vector2i(b.board.w - 1, b.board.h - 1), Vector2i(0, b.board.h - 1)]:
+			b._mouse_led = false; b.cursor = corner; b._refresh(); await wait(0.9); ck("%s: corner %s can be seen" % [bid, corner], seen(b, corner), b._on_screen(corner)); await shot("fi_%s_c%d%d" % [bid, mini(corner.x, 1), mini(corner.y, 1)])
+		var slow := 0
+		for x in b.board.units: b.cursor = x.cell; var t0 := Time.get_ticks_usec(); b._refresh(); slow = maxi(slow, Time.get_ticks_usec() - t0)
+		print(bid, ": slowest look at a unit ", slow / 1000.0, " ms"); ck(bid + ": moving the cursor is quick", slow < 25000, slow)
+		var foe: TacticsBoard.Unit = b.board.side_units(1)[0]; b.cursor = foe.cell; b._refresh(); await wait(0.6); await shot("fi_%s_foe" % bid)
+		await key(KEY_E); await wait(0.6); var u := b.picked; ck(bid + ": picked unit in view", seen(b, u.cell), b._on_screen(u.cell)); await shot("fi_%s_pick" % bid)
+		var spots := b._moves.keys(); spots.sort_custom(func(x: Vector2i, y: Vector2i) -> bool: return b._dangers.get(x, []).size() * 100 + x.x > b._dangers.get(y, []).size() * 100 + y.x)
+		ck(bid + ": the whole move fits on the screen", spots.all(func(c: Vector2i) -> bool: return Rect2(0, 18, 426, 222).has_point(b._on_screen(c))))
+		await curs(b, spots[0]); await wait(0.5); await shot("fi_%s_go" % bid); ck(bid + ": a line for everyone in reach", b._links.size() == b._dangers.get(spots[0], []).size() and b._trail.size() > 0, b._links.size())
+		await key(KEY_M); await wait(0.1); ck(bid + ": map view", b._flat); await shot("fi_%s_flat" % bid)
+		await click(b._on_screen(spots[-1])); ck(bid + ": moving in the map view", await until(func() -> bool: return b.state == b.S.MENU and u.cell == spots[-1])); await shot("fi_%s_flatmenu" % bid)
+		await act("ui_cancel"); await act("ui_cancel"); await pad(JOY_BUTTON_Y); ck(bid + ": Y leaves the map view", not b._flat)
+	# the mouse at the edge of the screen moves the camera
+	var b := bat(); await mouse(Vector2(213, 120)); await wait(0.3); var was := b._goal; await mouse(Vector2(422, 120)); await wait(0.4); ck("edge of the screen scrolls", b._goal.x > was.x + 40.0, [was, b._goal]); await shot("fi_edge")
+	await mouse(Vector2(213, 120)); await wait(0.2); was = b._goal; await wait(0.3); ck("and stops again", b._goal == was)
+	var v: TacticsUnit = b._views[b.board.units[0]]; b._look(v.unit.cell); await wait(0.8); await mouse(b._on_screen(v.unit.cell) - Vector2(0, 24)); ck("pointing at a head finds its unit", b.cursor == v.unit.cell, b.cursor)
 func battle1() -> void:
 	GameState._reset(); GameState.hero = "helio"
 	var b := await open_battle(false)
 	await wait(0.6); ck("help shows the first time", b._help); await shot("b_help"); await act("ui_accept")
 	await wait(0.4); await shot("b_turn"); ck("player turn starts", await until(func() -> bool: return b.state == b.S.BROWSE))
 	await wait(0.2); await shot("b_browse")
-	await curs(b, Vector2i(5, 1)); await shot("b_foe")
+	await curs(b, Vector2i(8, 1)); await shot("b_foe")
 	await act("ui_cancel"); await wait(0.1); ck("field menu", b._menu != null); await shot("b_menu"); await act("ui_cancel")
 	ck("menu closes", b.state == b.S.BROWSE)
-	await curs(b, Vector2i(1, 4)); await act("ui_accept"); ck("hero picked", b.picked != null and b.picked.kind == "hero"); await wait(0.1); await shot("b_move")
-	await curs(b, Vector2i(3, 3)); await act("ui_accept"); await wait(0.25); await shot("b_leap"); await until(func() -> bool: return b.state == b.S.MENU)
-	ck("hero flies onto water", b.picked.cell == Vector2i(3, 3)); await wait(0.1); await shot("b_action")
-	await act("ui_cancel"); ck("move taken back", b.picked.cell == Vector2i(1, 4) and b.state == b.S.MOVE)
-	await curs(b, Vector2i(7, 7)); await act("ui_accept"); ck("too far is refused", b.state == b.S.MOVE)
+	await curs(b, Vector2i(2, 5)); await act("ui_accept"); ck("hero picked", b.picked != null and b.picked.kind == "hero"); await wait(0.1); await shot("b_move")
+	await curs(b, Vector2i(5, 4)); await act("ui_accept"); await wait(0.25); await shot("b_leap"); await until(func() -> bool: return b.state == b.S.MENU)
+	ck("hero flies onto water", b.picked.cell == Vector2i(5, 4)); await wait(0.1); await shot("b_action")
+	await act("ui_cancel"); ck("move taken back", await until(func() -> bool: return b.picked != null and b.picked.cell == Vector2i(2, 5) and b.state == b.S.MOVE, 2.0), b.state)
+	await curs(b, Vector2i(10, 10)); await act("ui_accept"); ck("too far is refused", b.state == b.S.MOVE)
 	await act("ui_cancel"); ck("unit put down", b.state == b.S.BROWSE and b.picked == null, [b.state, b.picked, b.cursor])
 	# set up a fight
 	var u := b.board.units
 	var put := func(i: int, c: Vector2i) -> void: u[i].cell = c; b._views[u[i]].place(c, 32.0)
-	put.call(2, Vector2i(5, 6)); put.call(7, Vector2i(6, 4)); put.call(1, Vector2i(3, 6)); put.call(3, Vector2i(6, 2))
-	u[7].cell = Vector2i(6, 3); b._views[u[7]].place(u[7].cell, 32.0)
+	put.call(2, Vector2i(8, 6)); put.call(5, Vector2i(10, 2)); put.call(1, Vector2i(6, 7)); put.call(3, Vector2i(9, 2))
+	u[7].cell = Vector2i(9, 3); b._views[u[7]].place(u[7].cell, 32.0)
 	b._refresh()
-	await curs(b, Vector2i(5, 6)); await act("ui_accept"); await curs(b, Vector2i(5, 4)); await act("ui_accept"); await until(func() -> bool: return b.state == b.S.MENU)
+	await curs(b, Vector2i(8, 6)); await act("ui_accept"); await curs(b, Vector2i(8, 4)); await act("ui_accept"); await until(func() -> bool: return b.state == b.S.MENU)
 	ck("attack offered", b._menu.items[0]["label"] == "Attack"); await act("ui_accept"); await wait(0.1); ck("aiming", b.state == b.S.TARGET); await shot("b_aim")
 	var f := b.board.forecast(b.picked, b.picked.cell, b._targets[b._aim]); var hp0: int = b._targets[b._aim].hp; var tgt := b._targets[b._aim]
 	await act("ui_accept"); await wait(0.25); await shot("b_hit"); await until(func() -> bool: return b.state == b.S.BROWSE)
 	ck("damage matches forecast", tgt.hp == hp0 - f["hit"] and u[2].hp == u[2].max_hp - f["back"]); await shot("b_after")
 	# ice dragon freezes
-	await curs(b, Vector2i(6, 2)); await act("ui_accept"); await act("ui_accept"); await until(func() -> bool: return b.state == b.S.MENU); await act("ui_accept")
+	await curs(b, Vector2i(9, 2)); await act("ui_accept"); await act("ui_accept"); await until(func() -> bool: return b.state == b.S.MENU); await act("ui_accept")
 	for i in 6:
 		if b._targets[b._aim].kind == "buzzfly": break
 		await act("ui_right")
 	await wait(0.1); await shot("b_ice"); var ice_t := b._targets[b._aim]; await act("ui_accept"); await wait(0.9); await shot("b_frozen"); await until(func() -> bool: return b.state == b.S.BROWSE)
 	ck("frozen or beaten", ice_t.frozen or not ice_t.alive(), [ice_t.name, ice_t.hp])
 	# rally
-	await curs(b, Vector2i(3, 6)); await act("ui_accept"); await curs(b, Vector2i(5, 5)); await act("ui_accept"); await until(func() -> bool: return b.state == b.S.MENU)
+	await curs(b, Vector2i(6, 7)); await act("ui_accept"); await curs(b, Vector2i(8, 5)); await act("ui_accept"); await until(func() -> bool: return b.state == b.S.MENU)
 	u[2].acted = true
-	ck("rally offered only next to a tired friend", b._menu.items.any(func(i: Dictionary) -> bool: return i["label"] == "Rally") == (TacticsBoard.distance(Vector2i(5, 5), u[2].cell) == 1))
+	ck("rally offered only next to a tired friend", b._menu.items.any(func(i: Dictionary) -> bool: return i["label"] == "Rally") == (TacticsBoard.distance(Vector2i(8, 5), u[2].cell) == 1))
 	if b._menu.items[b._menu.index]["label"] != "Rally": await act("ui_down")
 	await act("ui_accept"); await wait(0.1); await act("ui_accept"); await wait(0.2); await shot("b_rally"); await until(func() -> bool: return b.state == b.S.BROWSE)
 	ck("friend can act again", not u[2].acted and u[1].acted); await shot("b_grey")
@@ -255,8 +282,8 @@ func ends() -> void:
 	GameState.fresh_path = ""; GameState.hero = "vixen"; GameState.secret_hero = true; GameState.map_at = "higuera_hills"
 	var b := await open_battle(); await until(func() -> bool: return b.state == b.S.BROWSE)
 	ck("Tiera leads the way", b.board.units[0].name == "Tiera"); await shot("e_tiera")
-	b.board.units[4].hp = 1; b.board.units[1].cell = Vector2i(4, 1); b._views[b.board.units[1]].place(Vector2i(4, 1), 32.0)
-	await curs(b, Vector2i(4, 1)); for i in 3: await act("ui_accept"); await wait(0.1)
+	b.board.units[4].hp = 1; b.board.units[1].cell = Vector2i(7, 1); b._views[b.board.units[1]].place(Vector2i(7, 1), 32.0)
+	await curs(b, Vector2i(7, 1)); for i in 3: await act("ui_accept"); await wait(0.1)
 	await act("ui_accept"); ck("leader falls, battle over", await until(func() -> bool: return b.state == b.S.OVER)); await wait(1.0); await shot("e_win")
 	ck("army report", await until(func() -> bool: return not b._report.is_empty())); await wait(0.2); await shot("e_army"); await act("ui_accept")
 	await until(func() -> bool: return b._menu != null); await wait(0.1); await act("ui_down"); await wait(0.1); await shot("e_prize"); await act("ui_accept")
@@ -269,7 +296,7 @@ func ends() -> void:
 	GameState.record_clear({"level": "copperline_mine", "exit": "normal", "time": 61.2, "relics": [true, false, true], "coins": 40, "coins_total": 89, "score": 4000}); ck("enemy returns after a level", GameState.beaten.is_empty())
 	GameState.battle_to = "higuera_hills"
 	b = await open_battle(); await until(func() -> bool: return b.state == b.S.BROWSE)
-	b.board.units[1].hp = 1; b.board.units[1].cell = Vector2i(4, 1); b._views[b.board.units[1]].place(Vector2i(4, 1), 32.0)
+	b.board.units[1].hp = 1; b.board.units[1].cell = Vector2i(7, 1); b._views[b.board.units[1]].place(Vector2i(7, 1), 32.0)
 	b._end_turn()
 	ck("losing Anigi loses", await until(func() -> bool: return b.state == b.S.OVER and b._menu != null, 25.0)); await shot("e_lose")
 	await act("ui_down"); await act("ui_accept"); await wait(1.0); ck("restart works", bat() != null and bat() != b and bat().board.units[1].hp == 14)
@@ -309,7 +336,7 @@ func help() -> void:
 	await act("ui_accept"); await until(func() -> bool: return b.state == b.S.MENU); await wait(0.1); await shot("h_risk"); await act("ui_accept")
 	if b.state == b.S.TARGET: await act("ui_accept")
 	await until(func() -> bool: return b.state == b.S.BROWSE); ck("hint followed", u.cell == goal and u.acted)
-	await act("ui_cancel"); await label(b, "Undo"); ck("undo puts everything back", u.cell == was and not u.acted and b.board.snapshot().hash() == start.hash() and b._views[u].world_pos.x == was.x * 2 + 1.0)
+	await act("ui_cancel"); await label(b, "Undo"); ck("undo puts everything back", u.cell == was and not u.acted and b.board.snapshot().hash() == start.hash() and b._views[u].world_pos.x == TacticsUnit.spot(was, 0.0).x)
 	# undo across an enemy turn
 	await act("ui_cancel"); await label(b, "End Turn"); await until(func() -> bool: return b.board.turn == 2 and b.state == b.S.BROWSE, 25.0)
 	await act("ui_cancel"); await label(b, "Undo"); ck("undo reaches back a turn", b.board.turn == 1 and b.board.snapshot().hash() == start.hash())
@@ -332,7 +359,7 @@ func label2(b: TacticsBattle, l: String) -> void:
 func redo() -> void:
 	GameState._reset(); GameState.hero = "helio"; GameState.settings["battles"] = "Normal"
 	var b := await open_battle(); await until(func() -> bool: return b.state == b.S.BROWSE)
-	var a := b.board.units[1]; a.hp = 1; a.cell = Vector2i(4, 1); b._views[a].place(a.cell, 32.0); await curs(b, Vector2i(0, 0)); await curs(b, Vector2i(1, 4)); await act("ui_accept"); await wait(0.1); await shot("r_move"); await act("ui_accept"); await until(func() -> bool: return b.state == b.S.MENU); await label(b, "Wait"); await until(func() -> bool: return b.state == b.S.BROWSE)
+	var a := b.board.units[1]; a.hp = 1; a.cell = Vector2i(7, 1); b._views[a].place(a.cell, 32.0); await curs(b, Vector2i(0, 0)); await curs(b, Vector2i(2, 5)); await act("ui_accept"); await wait(0.1); await shot("r_move"); await act("ui_accept"); await until(func() -> bool: return b.state == b.S.MENU); await label(b, "Wait"); await until(func() -> bool: return b.state == b.S.BROWSE)
 	await act("ui_cancel"); await label(b, "End Turn"); ck("defeat", await until(func() -> bool: return b.state == b.S.OVER and b._menu != null, 25.0)); await wait(0.1); await shot("r_menu")
 	await label(b, "Redo This Turn"); await wait(0.2); ck("turn can be redone", b.state == b.S.BROWSE and a.alive() and b._views[a].visible and b.board.side_units(0).all(func(x: TacticsBoard.Unit) -> bool: return not x.acted) and b.board.winner() < 0); await shot("r_back")
 	b._end_turn(); await until(func() -> bool: return b.state == b.S.OVER and b._menu != null, 25.0); var old := b.get_instance_id(); await label(b, "Restart, Easier"); await until(func() -> bool: return bat() != null and bat().get_instance_id() != old, 5.0)
@@ -353,16 +380,16 @@ func coop() -> void:
 func pointer() -> void:
 	GameState._reset(); GameState.hero = "helio"
 	var b := await open_battle(); await until(func() -> bool: return b.state == b.S.BROWSE)
-	await click(b._on_screen(Vector2i(1, 4))); ck("mouse picks a unit", b.state == b.S.MOVE, [b.state, b.cursor])
+	await click(b._on_screen(Vector2i(2, 5))); ck("mouse picks a unit", b.state == b.S.MOVE, [b.state, b.cursor])
 	await click(Vector2(4, 30)); ck("click outside ignored", b.state == b.S.MOVE)
 	await click(b._on_screen(Vector2i(3, 2))); ck("mouse moves it", await until(func() -> bool: return b.state == b.S.MENU and b.picked.cell == Vector2i(3, 2)))
 	await click(Vector2(400, 200), 2); ck("right click takes back", b.state == b.S.MOVE or b.state == b.S.MENU, b.state)
 	while b.state != b.S.BROWSE: await act("ui_cancel")
-	for c: Vector2i in [Vector2i(0, 0), Vector2i(7, 0), Vector2i(0, 7), Vector2i(7, 7), Vector2i(3, 5)]:
-		await mouse(b._on_screen(c)); ck("hover %s" % c, b.cursor == c, b.cursor)
+	for c: Vector2i in [Vector2i(0, 0), Vector2i(10, 0), Vector2i(0, 10), Vector2i(10, 10), Vector2i(3, 5)]:
+		await mouse(Vector2(213, 120)); b._look(c); await wait(0.8); await mouse(b._on_screen(c)); ck("hover %s" % c, b.cursor == c, b.cursor)
 	await curs(b, Vector2i(3, 3)); await pad(JOY_BUTTON_DPAD_UP); ck("d-pad", b.cursor == Vector2i(3, 2), b.cursor); await stick(0, 1.0); ck("stick", b.cursor == Vector2i(4, 2), b.cursor)
 	await curs(b, Vector2i(0, 4)); await pad(JOY_BUTTON_A); ck("pad picks", b.state == b.S.MOVE); await pad(JOY_BUTTON_B); ck("pad cancels", b.state == b.S.BROWSE)
-	Input.action_press("ui_right"); await wait(0.9); Input.action_release("ui_right"); ck("holding repeats and stops at the edge", b.cursor == Vector2i(7, 4), b.cursor)
+	Input.action_press("ui_right"); await wait(1.5); Input.action_release("ui_right"); ck("holding repeats and stops at the edge", b.cursor == Vector2i(10, 4), b.cursor)
 func ax(axis: int, v: float) -> void:
 	var e := InputEventJoypadMotion.new(); e.axis = axis as JoyAxis; e.axis_value = v; e.device = 0
 	Input.parse_input_event(e)
@@ -444,13 +471,13 @@ func army() -> void:
 	GameState._reset(); GameState.hero = "helio"; GameState.settings["battles"] = "Normal"; GameState.army = {"hero": 150, "anigi": 90, "fire_dragon": 210, "ice_dragon": 30}
 	var b := await open_battle(true, "tunnel_brawl"); await until(func() -> bool: return b.state == b.S.BROWSE); await wait(0.2); await shot("a_mine")
 	var u := b.board.units; ck("levels applied", u[0].level == 2 and u[0].max_hp == 18 and u[0].atk == 8 and u[2].level == 3 and u[2].def == 2, [u[0].level, u[0].max_hp, u[2].level]); ck("newcomer joins at the average", u[4].level == 2, u[4].level)
-	await curs(b, Vector2i(4, 1)); await wait(0.1); await shot("a_spike"); b._help = true; await wait(0.1); await shot("a_help"); b._help = false
-	var sp: TacticsBoard.Unit = u.filter(func(q: TacticsBoard.Unit) -> bool: return q.kind == "spikeback")[0]; sp.cell = Vector2i(4, 1); var f := b.board.forecast(u[4], Vector2i(4, 2), sp); ck("spikes hit back in full", sp.kind == "spikeback" and f["back"] == b.board.damage(sp, u[4], Vector2i(4, 2)), f)
-	ck("no strike back from afar", b.board.forecast(u[2], Vector2i(4, 3), sp)["back"] == 0)
+	await curs(b, Vector2i(5, 1)); await wait(0.1); await shot("a_spike"); b._help = true; await wait(0.1); await shot("a_help"); b._help = false
+	var sp: TacticsBoard.Unit = u.filter(func(q: TacticsBoard.Unit) -> bool: return q.kind == "spikeback")[0]; sp.cell = Vector2i(5, 1); var f := b.board.forecast(u[4], Vector2i(5, 2), sp); ck("spikes hit back in full", sp.kind == "spikeback" and f["back"] == b.board.damage(sp, u[4], Vector2i(5, 2)), f)
+	ck("no strike back from afar", b.board.forecast(u[2], Vector2i(5, 3), sp)["back"] == 0)
 	for q: TacticsBoard.Unit in u:
 		if q.side == 1 and q != sp: q.hp = 0; b._views[q].visible = false
-	ck("no win while one is left", b.board.winner() < 0); sp.hp = 1; u[2].cell = Vector2i(4, 3); b._views[u[2]].place(u[2].cell, 32.0); u[3].hp = 0; b._views[u[3]].visible = false
-	await curs(b, Vector2i(4, 3)); for i in 3: await act("ui_accept"); await wait(0.1)
+	ck("no win while one is left", b.board.winner() < 0); sp.hp = 1; u[2].cell = Vector2i(5, 3); b._views[u[2]].place(u[2].cell, 32.0); u[3].hp = 0; b._views[u[3]].visible = false
+	await curs(b, Vector2i(5, 3)); for i in 3: await act("ui_accept"); await wait(0.1)
 	await act("ui_accept"); ck("beating everyone wins", await until(func() -> bool: return not b._report.is_empty(), 15.0)); await wait(0.2); await shot("a_report")
 	ck("experience: hit, defeat and standing", b._earned["fire_dragon"] == 210 + 12 + 25 + 30 and b._earned["ice_dragon"] == 30 and b._earned["anigi"] == 120, b._earned); ck("nothing counted before the prize", GameState.army["fire_dragon"] == 210)
 	GameState.battle_to = ""; await act("ui_accept"); await until(func() -> bool: return b._menu != null); await act("ui_accept"); await until(func() -> bool: return get_tree().current_scene is WorldMap); ck("army kept", GameState.army["fire_dragon"] == 277 and GameState.army["stone_dragon"] == 120 + 30, GameState.army)
@@ -529,8 +556,8 @@ func tour2() -> void: await tour("copperline_mine", hidden_spots("copperline_min
 func tour3() -> void: await tour("frostbell_peaks", hidden_spots("frostbell_peaks"))
 func tour4() -> void: await tour("tempura_keep", hidden_spots("tempura_keep"))
 func folks() -> void:
-	var b := await open_battle(true, "tunnel_brawl"); await until(func() -> bool: return b.state == b.S.BROWSE); await curs(b, Vector2i(4, 1)); await wait(0.2); await shot("folk1"); await curs(b, Vector2i(6, 3)); await wait(0.1); await shot("folk2")
-	b = await open_battle(true, "frozen_stand"); await until(func() -> bool: return b.state == b.S.BROWSE); await curs(b, Vector2i(7, 0)); await wait(3.2); await shot("folk3"); await curs(b, Vector2i(7, 2)); await wait(0.1); await shot("folk4")
+	var b := await open_battle(true, "tunnel_brawl"); await until(func() -> bool: return b.state == b.S.BROWSE); await curs(b, Vector2i(5, 1)); await wait(0.2); await shot("folk1"); await curs(b, Vector2i(6, 3)); await wait(0.1); await shot("folk2")
+	b = await open_battle(true, "frozen_stand"); await until(func() -> bool: return b.state == b.S.BROWSE); await curs(b, Vector2i(11, 0)); await wait(3.2); await shot("folk3"); await curs(b, Vector2i(10, 3)); await wait(0.1); await shot("folk4")
 func swap() -> void:
 	var b := await open_battle(true); await until(func() -> bool: return b.state == b.S.BROWSE); b.cursor = Vector2i(4, 4); b._refresh()
 	var party := b.board.side_units(0)
@@ -656,7 +683,7 @@ func prompts() -> void:              # keyboard and gamepad are named everywhere
 	lv.hud.open_map(); await wait(0.3); await shot("pr_room"); lv.hud.close()
 	for who: String in ["DualSense Wireless Controller", "Nintendo Switch Pro Controller"]:
 		InputManager.show_pad(who); var h := HowToPlay.make(HowToPlay.Page.LEVELS); lv.hud.add_child(h); await wait(0.1); await shot("pr_%s" % InputManager.pad_kind); h.queue_free()
-	InputManager.show_pad("")
+	InputManager.show_pad(""); var hb := HowToPlay.make(HowToPlay.Page.BATTLES); lv.hud.add_child(hb); await wait(0.1); await shot("pr_battles"); hb.queue_free()
 	var b := await open_battle(); await wait(0.4); await shot("pr_battle_help"); await pad(JOY_BUTTON_A); await wait(0.5); await shot("pr_battle"); await pad(JOY_BUTTON_X); await wait(0.3); ck("X opens the battle menu", b._menu != null); await shot("pr_battle_menu")
 	GameState.play_flight("omoa_skies"); await until(func() -> bool: return get_tree().current_scene is Flight and not TransitionManager.busy()); await wait(2.0); sky().hud._banner_t = 9.0; sky().hud._lines = []; sky().hud.note(InputManager.expand("Hold {attack} to shoot")); await wait(0.15); await shot("pr_sky")
 	await pad(JOY_BUTTON_START); await wait(0.3); await shot("pr_skypause"); sky().hud._panel._help(); await wait(0.2); await shot("pr_skyhelp"); sky().hud.close()

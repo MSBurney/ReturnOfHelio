@@ -3,12 +3,21 @@ extends Node2D
 
 ## A turn-based battle, started by touching an enemy on the world map. The rules are in TacticsBoard,
 ## the battles in data/battles.json. Run scenes/battle.tscn by itself to try the first one.
+##
+## The field is larger than the screen, so the camera follows the cursor. The map view shows all of it
+## from straight above, and everything can be done there as well.
 
 enum S { BUSY, BROWSE, MOVE, MENU, TARGET, RALLY, OVER }
 
 const GROUND := 2                 ## height of the battlefield in blocks
 const FIRST_REPEAT := 0.28
 const REPEAT := 0.09
+const EDGE := 12.0                ## the mouse this close to the edge of the screen moves the camera ...
+const PAN := 260.0                ## ... this fast
+const FRIEND := Color("3cbcfc")
+const ENEMY := Color("fc2850")
+const FLAT_COLORS := {".": Color("4c8c3c"), "f": Color("1c5c2c"), "h": Color("9c9c9c"), "b": Color("a8783c"), "w": Color("2454b8"), "r": Color("443838")}
+const FLAT_GROUND := {"mine": Color("7c6450"), "ice": Color("8cb8d8")}
 const ELEMENT_COLORS := {"fire": Color("f87858"), "ice": Color("3cbcfc"), "wind": Color("58d854")}
 const SKILLS := {                 ## shown while pointing at a unit
 	"FLIES": "FLIES: CROSSES ANYTHING, GETS NO COVER", "RALLY": "RALLY: LETS A FRIEND ACT AGAIN", "FREEZE": "FREEZE: THE TARGET MISSES A TURN",
@@ -18,9 +27,9 @@ const SKILLS := {                 ## shown while pointing at a unit
 const PRIZES := {"serpent": "Serpent", "bush": "Burning Bush", "phocid": "Phocid", "metal": "Metalsaur"}
 const HELP := [
 	["GOAL", 1], ["DO NOT LOSE YOUR LEADER ★, ANIGI.", 1], ["", 0],
-	["MOVE EACH UNIT ONCE PER TURN, THEN ATTACK.", 0], ["{prev}  {next}: SWAP TO ANOTHER UNIT.", 1], ["SURVIVORS IN REACH HIT BACK AT HALF STRENGTH.", 0], ["", 0],
-	["NOT SURE? {back} OPENS A MENU WITH HINT AND UNDO.", 1], ["", 0],
-	["FIRE BEATS ICE, ICE BEATS WIND,", 2], ["WIND BEATS FIRE.", 2], ["", 0],
+	["MOVE EACH UNIT ONCE PER TURN, THEN ATTACK.", 0], ["{prev}  {next}: SWAP TO ANOTHER UNIT.  {view}: MAP VIEW.", 1], ["SURVIVORS IN REACH HIT BACK AT HALF STRENGTH.", 0], ["", 0],
+	["NOT SURE? {back} OPENS A MENU WITH HINT AND UNDO.", 1], ["RED LINES SHOW WHO CAN ATTACK WHOM.", 1], ["", 0],
+	["FIRE BEATS ICE, ICE BEATS WIND,", 2], ["WIND BEATS FIRE.", 2],
 	["FORESTS AND FORTS PROTECT. FORTS HEAL.", 0], ["FLIES: CROSSES ANYTHING, GETS NO COVER.", 0], ["POINT AT A UNIT TO SEE WHAT ITS SKILL DOES.", 0],
 ]
 
@@ -31,6 +40,7 @@ var cursor := Vector2i.ZERO
 var picked: TacticsBoard.Unit = null
 
 var _terrain: Terrain
+var _grid: Node2D
 var _marks: Node2D
 var _bars: Node2D
 var _front: Overlay
@@ -57,6 +67,15 @@ var _banner_note := ""
 var _repeat := 0.0
 var _stick := StickSteps.new()
 var _shake := 0.0
+var _goal := Vector2.ZERO                ## where the camera is heading
+var _walker: TacticsUnit = null          ## the camera stays with whoever is walking
+var _mouse_led := false                  ## pointing with the mouse: the camera only moves at the edges
+var _mouse_at := Vector2.ZERO
+var _mouse_in := false
+var _flat := false                       ## map view
+var _trail: Array[Vector2i] = []         ## the way the picked unit would take
+var _links: Array = []                   ## [attacker, square it could strike]
+var _prey: Array[TacticsBoard.Unit] = [] ## who could be attacked from the square under the cursor
 var _t := 0.0
 
 func _ready() -> void:
@@ -80,9 +99,7 @@ func _ready() -> void:
 	add_child(_pops)
 	_camera = Camera2D.new()
 	add_child(_camera)
-	_camera.position = IsoUtils.world_to_screen(Vector3(board.w, board.h, GROUND * Tiles.BLOCK)) + Vector2(0, 8)
 	_camera.make_current()
-	_terrain.set_camera(_camera.position)
 	var ui := CanvasLayer.new()
 	add_child(ui)
 	_front = Overlay.new()
@@ -90,6 +107,8 @@ func _ready() -> void:
 	ui.add_child(_front)
 	GameState.camera_shake_requested.connect(func(amount: float, _time: float) -> void: _shake = maxf(_shake, amount))
 	cursor = board.leader(TacticsBoard.HERO).cell
+	_look(cursor)
+	_move_camera(100.0)
 	AudioManager.play_music(str(info.get("music", "boss")))
 	_begin()
 
@@ -102,27 +121,29 @@ func _layer(z: int, painter: Callable) -> Node2D:
 
 ## Turns the battle's letters into an ordinary room, so it looks like the rest of the game.
 func _build_field() -> void:
-	var r := RoomData.create("field", board.w, board.h)
-	for y in board.h:
-		for x in board.w:
-			var k := str(board.rows[y])[x]
+	var n := TacticsUnit.SPREAD
+	var r := RoomData.create("field", board.w * n, board.h * n)
+	for y in board.h * n:
+		for x in board.w * n:
+			var k := str(board.rows[y / n])[x / n]
 			r.put(x, y, GROUND, {"w": Tiles.WATER, "b": Tiles.PATH, "h": Tiles.PATH}.get(k, Tiles.GROUND))
 	_terrain = Terrain.new()
 	add_child(_terrain)
 	_terrain.show_room(r, str(info.get("theme", "grass")))
+	_grid = _layer(-1, _draw_grid)
 	_marks = _layer(0, _draw_marks)
 	for y in board.h:
 		for x in board.w:
 			var deco: String = {"f": {"mine": "mushroom", "ice": "snowman"}.get(info.get("theme", "grass"), "bush"), "r": "rock"}.get(str(board.rows[y])[x], "")
 			if deco == "":
 				continue
-			var e := ObjectDB.create(deco)
-			add_child(e)
-			e.setup({"t": deco})
-			e.world_pos = Tiles.cell_center(x, y, GROUND * Tiles.BLOCK)
-			if deco != "rock":                    # leave room for whoever stands here
-				e.world_pos -= Vector3(0.6, 0.6, 0)
-			e.sync()
+			# Trees keep to the sides, so that they hide neither who stands here nor who stands behind.
+			for o: Vector2 in [Vector2(-1.2, 1.2), Vector2(1.2, -1.2)] if deco != "rock" else [Vector2(-0.7, -0.7), Vector2(-0.6, 1.0), Vector2(1.0, -0.6)]:
+				var e := ObjectDB.create(deco)
+				add_child(e)
+				e.setup({"t": deco})
+				e.world_pos = TacticsUnit.spot(Vector2i(x, y), GROUND * Tiles.BLOCK) + Vector3(o.x, o.y, 0)
+				e.sync()
 
 # ------------------------------------------------------------------ turns
 func _begin() -> void:
@@ -166,11 +187,11 @@ func _phase(side: int) -> void:
 			u.acted = true
 			continue
 		cursor = u.cell
-		await _wait(0.2)
+		await _arrive(0.25)
 		await _walk(u, p["to"])
 		if p["target"]:
 			cursor = (p["target"] as TacticsBoard.Unit).cell
-			await _wait(0.25)
+			await _arrive(0.25)
 			if (p["target"] as TacticsBoard.Unit).side == side:
 				await _mend(u, p["target"])
 			else:
@@ -212,6 +233,7 @@ func _acted() -> void:
 func _walk(u: TacticsBoard.Unit, to: Vector2i) -> void:
 	var v: TacticsUnit = _views[u]
 	var cells := board.path(u, to)
+	_walker = v
 	for c in cells:
 		v.face = Vector2(c - u.cell)
 		var leap: bool = v.hero and (board.terrain(c)["cost"] == 0 or board.terrain(u.cell)["cost"] == 0)
@@ -219,8 +241,8 @@ func _walk(u: TacticsBoard.Unit, to: Vector2i) -> void:
 		if leap:
 			AudioManager.play_sfx("jump", -6.0)
 		var from := v.world_pos
-		var goal := Tiles.cell_center(c.x, c.y, from.z)
-		var time := 0.2 if leap else 0.13
+		var goal := TacticsUnit.spot(c, from.z)
+		var time := 0.24 if leap else 0.17
 		var k := 0.0
 		while k < 1.0:
 			k = minf(k + get_process_delta_time() * _speed() / time, 1.0)
@@ -231,6 +253,7 @@ func _walk(u: TacticsBoard.Unit, to: Vector2i) -> void:
 	v.anim = "idle"
 	v.lift = 0.0
 	v.place(u.cell, v.world_pos.z)
+	_walker = null
 
 func _fight(a: TacticsBoard.Unit, d: TacticsBoard.Unit) -> void:
 	var va: TacticsUnit = _views[a]
@@ -374,6 +397,7 @@ func _process(delta: float) -> void:
 	_bars.queue_redraw()
 	if not TransitionManager.busy() and not _help:
 		_steer(delta)
+	_move_camera(delta)
 
 func _steer(delta: float) -> void:
 	if state not in [S.BROWSE, S.MOVE, S.TARGET, S.RALLY]:
@@ -404,6 +428,7 @@ func _steer(delta: float) -> void:
 		step = held
 	if step == Vector2i.ZERO:
 		return
+	_mouse_led = false
 	if state == S.TARGET or state == S.RALLY:
 		_choose_target(_aim + (1 if step.x + step.y > 0 or step == Vector2i(1, -1) else -1))
 		return
@@ -438,8 +463,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if state not in [S.BROWSE, S.MOVE, S.TARGET, S.RALLY]:
 		return
+	if event.is_action_pressed("battle_view"):
+		get_viewport().set_input_as_handled()
+		_switch_view()
+		return
 	if event is InputEventMouseMotion or click:
-		var on_field := _point((make_input_local(event) as InputEventMouse).position)
+		_mouse_at = (event as InputEventMouse).position
+		_mouse_led = true
+		_mouse_in = true
+		var on_field := _point(_mouse_at)
 		if click and not on_field:
 			return
 	if click or event.is_action_pressed("ui_accept"):
@@ -449,10 +481,29 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_cancel()
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_MOUSE_EXIT or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_mouse_in = false
+
+## The square at a point of the screen.
+func _square(p: Vector2) -> Vector2i:
+	if _flat:
+		var r := _flat_rect()
+		return Vector2i(((p - r.position) / (r.size.x / board.w)).floor())
+	var at := p - UI.SCREEN * 0.5 + _camera.position
+	if state != S.MOVE:                     # people click on a character, not on the ground under its feet
+		var best: TacticsUnit = null
+		for v: TacticsUnit in _views.values():
+			if v.visible and Rect2(-11, -30, 22, 32).has_point(at - v.position) and (best == null or v.depth() > best.depth()):
+				best = v
+		if best:
+			return best.unit.cell
+	var w := IsoUtils.screen_to_world(at, GROUND * Tiles.BLOCK) / (Tiles.CELL * TacticsUnit.SPREAD)
+	return Vector2i(floori(w.x), floori(w.y))
+
 ## Moves the cursor to the mouse. Returns false if there is nothing to click there.
 func _point(p: Vector2) -> bool:
-	var at := IsoUtils.screen_to_world(p, GROUND * Tiles.BLOCK)
-	var c := Tiles.to_cell(at)
+	var c := _square(p)
 	if not board.inside(c):
 		return false
 	if state == S.TARGET or state == S.RALLY:
@@ -527,6 +578,8 @@ func _pick(u: TacticsBoard.Unit) -> void:
 	_before = board.snapshot()
 	_dangers = board.danger(u)
 	state = S.MOVE
+	if not _mouse_led:
+		_look(u.cell)
 	_refresh()
 
 ## Shoulder buttons: on to the next party member who can still act, whatever was being planned.
@@ -548,6 +601,7 @@ func _swap(way: int) -> void:
 	_hint = {}
 	var next: TacticsBoard.Unit = ready[posmod(i + way, ready.size()) if i >= 0 else (0 if way > 0 else ready.size() - 1)]
 	cursor = next.cell
+	_mouse_led = false
 	AudioManager.play_sfx("ui_move")
 	_pick(next)
 
@@ -585,7 +639,7 @@ func _action_menu() -> void:
 		picked.acted = true
 		_acted()})
 	var at := _on_screen(picked.cell)
-	_open(items, 92, Vector2(at.x + (68.0 if at.x < 250.0 else -68.0), clampf(at.y - 40.0, 22.0, 120.0))).cancelled.connect(_take_back)
+	_open(items, 92, Vector2(at.x + (76.0 if at.x < 250.0 else -76.0), clampf(at.y - 40.0, 34.0, 120.0))).cancelled.connect(_take_back)
 
 func _pick_target(next: S) -> void:
 	_close()
@@ -612,13 +666,16 @@ func _field_menu() -> void:
 			_close()
 			_history.append(board.snapshot())
 			_end_turn()},
+		{"label": "Map View", "act": func() -> void:
+			_resume()
+			_switch_view()},
 		{"label": "How to Play", "act": func() -> void:
 			_close()
 			_after_help = S.BROWSE
 			_help = true},
 		{"label": "Retreat", "act": _ask_retreat},
 		{"label": "Resume", "act": _resume},
-	], 130, Vector2(213, 70), str(info["title"]).to_upper()).cancelled.connect(_resume)
+	], 130, Vector2(213, 64), str(info["title"]).to_upper()).cancelled.connect(_resume)
 
 ## Picks a unit and points at a good move. The player still decides.
 func _give_hint() -> void:
@@ -627,9 +684,11 @@ func _give_hint() -> void:
 	if h.is_empty():
 		_browse()
 		return
+	_mouse_led = false
 	_pick(h["unit"])
 	_hint = h
 	cursor = h["to"]
+	_refresh()
 
 func _undo() -> void:
 	_close()
@@ -655,6 +714,8 @@ func _rewind(s: Dictionary) -> void:
 	AudioManager.play_music(str(info.get("music", "boss")))
 	AudioManager.play_sfx("respawn")
 	cursor = board.leader(TacticsBoard.HERO).cell
+	_mouse_led = false
+	_look(cursor)
 	_browse()
 
 func _try_easier() -> void:
@@ -699,6 +760,9 @@ func _say(text: String, note: String, time: float, clear: bool = true) -> void:
 func _refresh() -> void:
 	_moves = {}
 	_strikes = {}
+	_trail = []
+	_links = []
+	_prey = []
 	var u: TacticsBoard.Unit = null
 	if state == S.MOVE:
 		u = picked
@@ -709,83 +773,315 @@ func _refresh() -> void:
 	if u and not u.frozen:
 		_moves = board.destinations(u)
 		_strikes = board.threat(u)
+	if state == S.MOVE and _moves.has(cursor):
+		_trail = board.path(picked, cursor)
+		_prey = board.targets(picked, cursor)
+		for e: TacticsBoard.Unit in _dangers.get(cursor, []):
+			_links.append([e, cursor])
+	elif state == S.BROWSE and u and u.side == TacticsBoard.FOE:
+		for o in board.side_units(TacticsBoard.HERO):
+			if _strikes.has(o.cell):
+				_links.append([u, o.cell])
+	elif state == S.BROWSE and u:
+		for e: TacticsBoard.Unit in board.danger(u).get(cursor, []):
+			_links.append([e, cursor])
 
+## The middle of a square, where it lies on the field ...
+func _mid(c: Vector2i) -> Vector2:
+	return IsoUtils.world_to_screen(TacticsUnit.spot(c, GROUND * Tiles.BLOCK))
+
+## ... and on the screen, once the camera is there.
 func _on_screen(c: Vector2i) -> Vector2:
-	return IsoUtils.world_to_screen(Tiles.cell_center(c.x, c.y, GROUND * Tiles.BLOCK)) - _camera.position + UI.SCREEN * 0.5
+	if _flat:
+		return _flat_mid(c)
+	return _mid(c) - _goal + UI.SCREEN * 0.5
+
+# ------------------------------------------------------------------ camera
+## Puts a square in the middle of the screen, as far as the edge of the field allows.
+func _look(c: Vector2i) -> void:
+	_goal = _in_bounds(_mid(c) - Vector2(0, 6))
+
+func _in_bounds(p: Vector2) -> Vector2:
+	var s := Tiles.CELL * TacticsUnit.SPREAD
+	var top := GROUND * Tiles.BLOCK
+	var r := Rect2(-board.h * s * 8.0, -top, (board.w + board.h) * s * 8.0, (board.w + board.h) * s * 4.0).grow_individual(-172, -50, -172, -60)
+	return p.clamp(r.position, r.end)
+
+func _move_camera(delta: float) -> void:
+	var steering := state in [S.BROWSE, S.MOVE, S.TARGET, S.RALLY]
+	if steering and _mouse_led:
+		if _mouse_in and not _flat and not _help and state != S.TARGET and state != S.RALLY:
+			var way := Vector2(float(_mouse_at.x > UI.SCREEN.x - EDGE) - float(_mouse_at.x < EDGE), float(_mouse_at.y > UI.SCREEN.y - EDGE) - float(_mouse_at.y < EDGE))
+			if way != Vector2.ZERO:
+				_goal = _in_bounds(_goal + way * PAN * delta)
+				_point(_mouse_at)
+	elif state != S.MENU and state != S.OVER:
+		var at := (_walker.position if _walker else _mid(cursor)) - Vector2(0, 6)
+		var slack := Vector2(80, 34) if steering else Vector2(48, 20)
+		_goal = _in_bounds(_goal.clamp(at - slack, at + slack))
+	_camera.position = _camera.position.lerp(_goal, 1.0 - exp(-9.0 * delta * _speed()))
+	if _camera.position.distance_to(_goal) < 0.6:
+		_camera.position = _goal
+	_camera.force_update_scroll()
+	_terrain.set_camera(_camera.position)
+
+## Waits until the camera shows what is going on, and at least a moment.
+func _arrive(least: float) -> void:
+	await _wait(least)
+	for i in 60:
+		if _camera.position.distance_to(_goal) < 12.0:
+			return
+		await _frame()
+
+func _switch_view() -> void:
+	_flat = not _flat
+	AudioManager.play_sfx("ui_move")
+	if not _flat:
+		_mouse_led = false
+		_look(cursor)
 
 # ------------------------------------------------------------------ drawing
 func _diamond(ci: CanvasItem, c: Vector2i, inset: float, color: Color) -> void:
-	var m := IsoUtils.world_to_screen(Tiles.cell_center(c.x, c.y, GROUND * Tiles.BLOCK))
-	var a := Vector2(16.0 - inset * 2.0, 0)
-	var b := Vector2(0, 8.0 - inset)
+	var m := _mid(c)
+	var a := Vector2(32.0 - inset * 2.0, 0)
+	var b := Vector2(0, 16.0 - inset)
 	ci.draw_colored_polygon(PackedVector2Array([m - a, m - b, m + a, m + b]), color)
+
+## Lights up a square: a tint with a brighter rim, so that neighbours stay apart.
+func _light(ci: CanvasItem, c: Vector2i, color: Color) -> void:
+	_diamond(ci, c, 1.0, color)
+	var m := _mid(c)
+	ci.draw_polyline(PackedVector2Array([m - Vector2(28, 0), m - Vector2(0, 14), m + Vector2(28, 0), m + Vector2(0, 14), m - Vector2(28, 0)]), Color(color.lightened(0.35), 0.8), 1.0)
+
+## Outlines of the squares, and every other one a little darker: the ground's own pattern is smaller than a square.
+func _draw_grid() -> void:
+	var ci := _grid
+	for y in board.h:
+		for x in board.w:
+			if (x + y) % 2 == 0:
+				_diamond(ci, Vector2i(x, y), 0.0, Color(0, 0, 0.1, 0.13))
+			if str(board.rows[y])[x] == "r":
+				_diamond(ci, Vector2i(x, y), 1.0, Color(0, 0, 0.05, 0.6))
+	var half := Vector2(32, 16)
+	for i in board.w + 1:
+		ci.draw_line(_mid(Vector2i(i, 0)) + half * Vector2(0, -1), _mid(Vector2i(i, board.h - 1)) + half * Vector2(-1, 0), Color(0, 0, 0.1, 0.45), 1.0)
+	for i in board.h + 1:
+		ci.draw_line(_mid(Vector2i(0, i)) + half * Vector2(0, -1), _mid(Vector2i(board.w - 1, i)) + half * Vector2(1, 0), Color(0, 0, 0.1, 0.45), 1.0)
+
+## A flat ring on the ground that tells the sides apart.
+func _ring(ci: CanvasItem, at: Vector2, color: Color) -> void:
+	var pts := PackedVector2Array()
+	for i in 24:
+		pts.append(at + Vector2(cos(i * TAU / 24.0) * 17.0, sin(i * TAU / 24.0) * 8.5))
+	ci.draw_colored_polygon(pts, Color(color.darkened(0.55), 0.75))
+	pts.append(pts[0])
+	ci.draw_polyline(pts, Color.BLACK, 4.0)
+	ci.draw_polyline(pts, color, 2.0)
+
+## A curved line from an attacker to a square, with a light running along it.
+func _link(ci: CanvasItem, from: Vector2, to: Vector2, up: float) -> void:
+	var pts := PackedVector2Array()
+	for i in 25:
+		var k := i / 24.0
+		pts.append(from.lerp(to, k) - Vector2(0, sin(k * PI) * up))
+	ci.draw_polyline(pts, Color.BLACK, 4.0)
+	ci.draw_polyline(pts, ENEMY, 2.0)
+	var at := int(_t * 26.0) % 30
+	if at < 23:
+		ci.draw_polyline(pts.slice(at, at + 3), Color("fcc4b0"), 2.0)
+
+func _path_line(ci: CanvasItem, pts: PackedVector2Array) -> void:
+	if pts.size() < 2:
+		return
+	var tip := pts[-1]
+	var d := (tip - pts[-2]).normalized()
+	var side := Vector2(-d.y, d.x * (1.0 if _flat else 0.5))
+	pts[-1] = tip - d * 4.0
+	ci.draw_polyline(pts, Color.BLACK, 5.0)
+	ci.draw_colored_polygon(PackedVector2Array([tip + d * 5.0, tip - d * 6.0 + side * 9.0, tip - d * 6.0 - side * 9.0]), Color.BLACK)
+	ci.draw_polyline(pts, UI.WHITE, 2.0)
+	ci.draw_colored_polygon(PackedVector2Array([tip + d * 3.0, tip - d * 4.0 + side * 6.0, tip - d * 4.0 - side * 6.0]), UI.WHITE)
+
+## What a square is lit up in, or nothing.
+func _mark_color(c: Vector2i) -> Color:
+	if state == S.MOVE and not _hint.is_empty() and c == _hint["to"] and int(_t * 4.0) % 2 == 0:
+		return Color(0.97, 0.85, 0.2, 0.9)
+	if state == S.TARGET or state == S.RALLY:
+		for u in _targets:
+			if u.cell == c:
+				return Color(0.97, 0.22, 0.0, 0.6) if state == S.TARGET else Color(0.35, 0.85, 0.33, 0.6)
+	if _moves.has(c):
+		if state == S.MOVE and _dangers.has(c):
+			return Color(0.72, 0.15, 0.85, 0.65)
+		var u := board.unit_at(cursor) if state == S.BROWSE else null
+		return Color(1.0, 0.88, 0.1, 0.62) if u and u.side == TacticsBoard.FOE else Color(0.1, 0.4, 1.0, 0.68)
+	return Color(0.95, 0.05, 0.15, 0.72) if _strikes.has(c) else Color.TRANSPARENT
 
 func _draw_marks() -> void:
 	for y in board.h:                       # forts: low stone posts, so nobody is hidden behind them
 		for x in board.w:
+			var c := Vector2i(x, y)
+			var lit := _mark_color(c)
+			if lit.a > 0.0:
+				_light(_marks, c, lit)
 			if str(board.rows[y])[x] == "h":
-				var m := IsoUtils.world_to_screen(Tiles.cell_center(x, y, GROUND * Tiles.BLOCK))
-				for o: Vector2 in [Vector2(0, -7), Vector2(-14, 0), Vector2(14, 0), Vector2(-7, -3), Vector2(7, -3), Vector2(-7, 4), Vector2(7, 4)]:
-					var p := (m + o - Vector2(3, 6)).round()
-					_marks.draw_rect(Rect2(p, Vector2(6, 8)), Color.BLACK)
-					_marks.draw_rect(Rect2(p + Vector2(1, 1), Vector2(4, 6)), Color("7c7c7c"))
-					_marks.draw_rect(Rect2(p + Vector2(1, 1), Vector2(4, 2)), Color("fcfcfc"))
-	var foe := false
-	if state == S.BROWSE:
-		var u := board.unit_at(cursor)
-		foe = u != null and u.side == TacticsBoard.FOE
-	for c: Vector2i in _strikes:
-		if not _moves.has(c):
-			_diamond(_marks, c, 1.0, Color(0.97, 0.22, 0.0, 0.6))
-	for c: Vector2i in _moves:
-		var color := Color(0.97, 0.6, 0.0, 0.65) if foe else Color(0.1, 0.4, 1.0, 0.75)
-		if state == S.MOVE and _dangers.has(c):
-			color = Color(0.72, 0.15, 0.85, 0.75)
-		_diamond(_marks, c, 1.0, color)
-	if state == S.MOVE and not _hint.is_empty() and int(_t * 4.0) % 2 == 0:
-		_diamond(_marks, _hint["to"], 1.0, Color(0.97, 0.85, 0.2, 0.9))
-	if state == S.TARGET or state == S.RALLY:
-		for u in _targets:
-			_diamond(_marks, u.cell, 1.0, Color(0.97, 0.22, 0.0, 0.6) if state == S.TARGET else Color(0.35, 0.85, 0.33, 0.6))
+				for o: Vector2 in [Vector2(0, -13), Vector2(-26, 0), Vector2(26, 0), Vector2(-13, -7), Vector2(13, -7), Vector2(-13, 7), Vector2(13, 7)]:
+					var p := (_mid(c) + o - Vector2(4, 7)).round()
+					_marks.draw_rect(Rect2(p, Vector2(8, 10)), Color.BLACK)
+					_marks.draw_rect(Rect2(p + Vector2(1, 1), Vector2(6, 8)), Color("7c7c7c"))
+					_marks.draw_rect(Rect2(p + Vector2(1, 1), Vector2(6, 2)), Color("fcfcfc"))
+	for v: TacticsUnit in _views.values():
+		if v.visible:
+			_ring(_marks, v.position, _team_color(v.unit))
+	if _trail.size() > 0:
+		var pts := PackedVector2Array([_mid(picked.cell)])
+		for c in _trail:
+			pts.append(_mid(c))
+		_path_line(_marks, pts)
 	if state != S.OVER:
-		var m := IsoUtils.world_to_screen(Tiles.cell_center(cursor.x, cursor.y, GROUND * Tiles.BLOCK))
+		var m := _mid(cursor)
 		var g := 1.0 if int(_t * 4.0) % 2 == 0 else 0.0
-		var pts := PackedVector2Array([m + Vector2(-16 - g, 0), m + Vector2(0, -8 - g), m + Vector2(16 + g, 0), m + Vector2(0, 8 + g), m + Vector2(-16 - g, 0)])
-		_marks.draw_polyline(pts, Color.BLACK, 3.0)
-		_marks.draw_polyline(pts, UI.WHITE if state != S.BUSY else UI.DIM, 1.0)
+		var pts := PackedVector2Array([m + Vector2(-32 - g, 0), m + Vector2(0, -16 - g), m + Vector2(32 + g, 0), m + Vector2(0, 16 + g), m + Vector2(-32 - g, 0)])
+		_marks.draw_polyline(pts, Color.BLACK, 4.0)
+		_marks.draw_polyline(pts, UI.WHITE if state != S.BUSY else UI.DIM, 2.0)
+
+func _team_color(u: TacticsBoard.Unit) -> Color:
+	if u == picked:
+		return UI.GOLD
+	return ENEMY if u.side == TacticsBoard.FOE else (Color("9c9c9c") if u.acted else FRIEND)
 
 func _draw_bars() -> void:
+	if not _flat:
+		for l: Array in _links:
+			_link(_bars, (_views[l[0]] as TacticsUnit).position - Vector2(0, 14), _mid(l[1]) - Vector2(0, 2), 34.0)
+	var named := board.unit_at(cursor) if state != S.OVER and _walker == null and not _pops.busy() else null
 	for u: TacticsBoard.Unit in _views:
 		var v: TacticsUnit = _views[u]
 		if not v.visible:
 			continue
-		var p := v.position + Vector2(-9, 5)
-		_bars.draw_rect(Rect2(p, Vector2(18, 4)), Color.BLACK)
+		var p := v.position + Vector2(-11, 7)
+		_bars.draw_rect(Rect2(p, Vector2(22, 4)), Color.BLACK)
 		var k := float(u.hp) / u.max_hp
-		_bars.draw_rect(Rect2(p + Vector2(1, 1), Vector2(maxf(roundf(16.0 * k), 1.0 if u.hp > 0 else 0.0), 2)), UI.GREEN if u.side == TacticsBoard.HERO else Color("f83800"))
+		_bars.draw_rect(Rect2(p + Vector2(1, 1), Vector2(maxf(roundf(20.0 * k), 1.0 if u.hp > 0 else 0.0), 2)), UI.GREEN if u.side == TacticsBoard.HERO else Color("f83800"))
 		if u.element != "":
 			_bars.draw_rect(Rect2(p + Vector2(-6, -1), Vector2(6, 6)), Color.BLACK)
 			_bars.draw_rect(Rect2(p + Vector2(-5, 0), Vector2(4, 4)), ELEMENT_COLORS[u.element])
 		if u.frozen and u.trouble == "ASLEEP":
 			Sprites.draw(_bars, "zzz", v.position + Vector2(9, -26 - roundi(sin(_t * 3.0) * 2.0)))
-		if u.leader:
-			UI.text(_bars, "★", v.position + Vector2(-4, -39 - (4 if int(_t * 2.0) % 2 == 0 else 3)), UI.GOLD)
+		if u.leader and u != named:
+			UI.text(_bars, "★", v.position + Vector2(-4, -43 - (1 if int(_t * 2.0) % 2 == 0 else 0)), UI.GOLD)
+		if u in _prey and u != named and int(_t * 3.0) % 3 != 0:
+			UI.center(_bars, "!", v.position + Vector2(0, -40), UI.GOLD)
+	if named:
+		var v: TacticsUnit = _views[named]
+		var tip := v.position + Vector2(0, -34 - (6 if named.flies else 0) - (1 if int(_t * 3.0) % 2 == 0 else 0))
+		_bars.draw_colored_polygon(PackedVector2Array([tip + Vector2(0, 2), tip + Vector2(-7, -5), tip + Vector2(7, -5)]), Color.BLACK)
+		_bars.draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-4, -4), tip + Vector2(4, -4)]), _team_color(named))
+		UI.center(_bars, ("★ " if named.leader else "") + named.name.to_upper(), tip + Vector2(0, -15), UI.WHITE)
+
+# ------------------------------------------------------------------ map view and small map
+func _flat_rect() -> Rect2:
+	var s := floorf(minf(204.0 / board.w, 198.0 / board.h))
+	var size := Vector2(board.w, board.h) * s
+	return Rect2((Vector2(312, 138) - size * 0.5).round(), size)
+
+func _flat_mid(c: Vector2i) -> Vector2:
+	var r := _flat_rect()
+	return r.position + (Vector2(c) + Vector2(0.5, 0.5)) * (r.size.x / board.w)
+
+func _flat_color(k: String) -> Color:
+	return FLAT_GROUND.get(info.get("theme", "grass"), FLAT_COLORS["."]) if k == "." else FLAT_COLORS.get(k, FLAT_COLORS["."])
+
+## The whole field from straight above, a head for every unit.
+func _draw_flat(f: CanvasItem) -> void:
+	f.draw_rect(Rect2(0, 18, 426, 222), Color("001830"))
+	var r := _flat_rect()
+	var s := r.size.x / board.w
+	f.draw_rect(r.grow(2), Color.BLACK)
+	for y in board.h:
+		for x in board.w:
+			var c := Vector2i(x, y)
+			var k := str(board.rows[y])[x]
+			var q := Rect2(r.position + Vector2(c) * s, Vector2(s - 1, s - 1))
+			f.draw_rect(q, _flat_color(k))
+			if k == "w":
+				f.draw_rect(Rect2(q.position + Vector2(3, 5), Vector2(5, 1)), Color("6c98f0"))
+				f.draw_rect(Rect2(q.position + Vector2(8, 10), Vector2(5, 1)), Color("6c98f0"))
+			elif k == "h":
+				f.draw_rect(q.grow(-2), Color("5c5c5c"))
+			elif k == "f":
+				for o: Vector2 in [Vector2(3, 4), Vector2(9, 3), Vector2(6, 9)]:
+					f.draw_rect(Rect2(q.position + o, Vector2(4, 4)), Color("3ca848"))
+			var lit := _mark_color(c)
+			if lit.a > 0.0:
+				f.draw_rect(q, lit)
+	for u in board.units:
+		if u.alive():
+			var m := _flat_mid(u.cell).round()
+			f.draw_rect(Rect2(m - Vector2(s, s) * 0.5, Vector2(s - 1, s - 1)), Color.BLACK)
+			f.draw_rect(Rect2(m - Vector2(s, s) * 0.5 + Vector2(1, 1), Vector2(s - 3, s - 3)), _team_color(u).darkened(0.25))
+	if _trail.size() > 0:
+		var pts := PackedVector2Array([_flat_mid(picked.cell)])
+		for c in _trail:
+			pts.append(_flat_mid(c))
+		_path_line(f, pts)
+	for u in board.units:
+		if u.alive():
+			var m := _flat_mid(u.cell).round()
+			Sprites.draw_icon(f, (_views[u] as TacticsUnit).head(), Rect2(m - Vector2(9, 10), Vector2(17, 17)), Color(0.5, 0.5, 0.5) if u.acted else Color.WHITE)
+			f.draw_rect(Rect2(m + Vector2(-s * 0.5, s * 0.5 - 3), Vector2(s - 1, 3)), Color.BLACK)
+			f.draw_rect(Rect2(m + Vector2(-s * 0.5 + 1, s * 0.5 - 2), Vector2(maxf(roundf((s - 3) * u.hp / u.max_hp), 1.0), 1)), UI.GREEN if u.side == TacticsBoard.HERO else Color("fca044"))
+			if u.leader:
+				UI.text(f, "★", m + Vector2(1, -12), UI.GOLD)
+	for l: Array in _links:
+		_link(f, _flat_mid((l[0] as TacticsBoard.Unit).cell), _flat_mid(l[1]), 0.0)
+	var q := Rect2(r.position + Vector2(cursor) * s, Vector2(s - 1, s - 1)).grow(1.0 if int(_t * 4.0) % 2 == 0 else 0.0)
+	f.draw_rect(q, Color.BLACK, false, 4.0)
+	f.draw_rect(q, UI.WHITE, false, 2.0)
+
+## Bottom middle: where everybody is, and which part is on the screen.
+func _draw_small_map(f: CanvasItem) -> void:
+	var k := 4.0 / 64.0 * 1.5
+	var size := Vector2(board.w + board.h, (board.w + board.h) * 0.5) * 32.0 * k
+	var box := Rect2(Vector2(422 - size.x - 6, 38), size + Vector2(6, 6))
+	f.draw_rect(box, Color(0, 0, 0, 0.55))
+	var zero := box.position + Vector2(3 + board.h * 32.0 * k, 3 + GROUND * Tiles.BLOCK * k)
+	for y in board.h:
+		for x in board.w:
+			var letter := str(board.rows[y])[x]
+			var m := zero + _mid(Vector2i(x, y)) * k
+			f.draw_colored_polygon(PackedVector2Array([m - Vector2(3, 0), m - Vector2(0, 1.5), m + Vector2(3, 0), m + Vector2(0, 1.5)]), _flat_color(letter if letter in ["w", "r"] else ".").darkened(0.35))
+	for u in board.units:
+		if u.alive():
+			var m := (zero + (_views[u] as TacticsUnit).position * k).round()
+			f.draw_rect(Rect2(m - Vector2(2, 2), Vector2(4, 4)), Color.BLACK)
+			f.draw_rect(Rect2(m - Vector2(1, 1), Vector2(2, 2)) if u.cell != cursor or int(_t * 4.0) % 2 == 0 else Rect2(m - Vector2(2, 2), Vector2(4, 4)), _team_color(u))
+	var view := Rect2(zero + (_camera.position - UI.SCREEN * 0.5) * k, UI.SCREEN * k).intersection(box)
+	f.draw_rect(view, UI.WHITE, false, 1.0)
 
 func _draw_front() -> void:
 	var f := _front
+	var flat := _flat and state != S.BUSY and state != S.OVER
+	if flat:
+		_draw_flat(f)
+	elif state != S.OVER:
+		_draw_small_map(f)
 	f.draw_rect(Rect2(0, 0, 426, 18), Color.BLACK)
 	UI.text(f, _turn_text(), Vector2(6, 5), UI.GOLD)
 	UI.right(f, "★ " + str(info.get("goal", "")).to_upper(), Vector2(420, 5), UI.SKY)
 	if state != S.OVER:
 		var u := picked if state == S.TARGET else board.unit_at(cursor)
+		if u == null and state == S.MOVE:
+			u = picked
 		if u:
-			_draw_unit(f, u, Rect2(4, 178, 152, 58))
+			_draw_unit(f, u, Rect2(4, 178, 188, 58))
 		if state == S.TARGET:
-			_draw_forecast(f, Rect2(270, 178, 152, 58))
+			_draw_forecast(f, Rect2(4, 116, 188, 58) if flat else Rect2(270, 178, 152, 58))
 		elif not (state == S.BUSY):
-			_draw_ground(f)
+			_draw_ground(f, flat)
 		var tip := _prompt()
 		if tip != "" and _menu == null and not _help:
+			f.draw_rect(Rect2(0, 18, 426, 18), Color(0, 0, 0, 0.5))
 			UI.center(f, tip, Vector2(213, 24), UI.GOLD if not _hint.is_empty() and state != S.BROWSE else UI.WHITE)
 	if not _report.is_empty():
 		_draw_report(f)
@@ -833,14 +1129,16 @@ func _draw_report(f: CanvasItem) -> void:
 
 func _draw_unit(f: CanvasItem, u: TacticsBoard.Unit, r: Rect2) -> void:
 	UI.window(f, r, 0 if u.side == TacticsBoard.HERO else 2)
-	var p := r.position + Vector2(9, 8)
+	f.draw_rect(Rect2(r.position + Vector2(6, 6), Vector2(36, r.size.y - 12)), _team_color(u).darkened(0.6))
+	(_views[u] as TacticsUnit).portrait(f, r.position + Vector2(24, 44))
+	var p := r.position + Vector2(47, 8)
 	UI.text(f, u.name.to_upper(), p, UI.GOLD)
 	if u.element != "":
 		UI.right(f, u.element.to_upper(), Vector2(r.end.x - 9, p.y), ELEMENT_COLORS[u.element])
 	UI.text(f, "HP %d/%d" % [u.hp, u.max_hp], p + Vector2(0, 11), UI.WHITE)
 	UI.right(f, u.trouble if u.frozen else ("RAGING" if u.raging() else u.skill), Vector2(r.end.x - 9, p.y + 11), UI.SKY)
 	UI.text(f, "ATK %d" % u.power(), p + Vector2(0, 22), UI.PINK if u.raging() else UI.WHITE)
-	UI.center(f, "LV %d" % u.level, Vector2(r.get_center().x, p.y + 22), UI.GREEN)
+	UI.center(f, "LV %d" % u.level, Vector2((p.x + r.end.x - 9) * 0.5, p.y + 22), UI.GREEN)
 	UI.right(f, "DEF %d" % u.def, Vector2(r.end.x - 9, p.y + 22), UI.WHITE)
 	UI.text(f, "MOVE %d" % u.move, p + Vector2(0, 33), UI.WHITE)
 	UI.right(f, "RANGE %s" % ("%d" % u.reach_max if u.reach_min == u.reach_max else "%d-%d" % [u.reach_min, u.reach_max]), Vector2(r.end.x - 9, p.y + 33), UI.WHITE)
@@ -855,9 +1153,9 @@ func _prompt() -> String:
 					return u.trouble + ": IT MISSES ITS NEXT TURN"
 				if SKILLS.has(u.skill) and int(_t / 3.0) % 2 == 0:
 					return SKILLS[u.skill]
-				return "ORANGE: WHERE IT CAN GO. RED: WHAT IT CAN HIT"
+				return "YELLOW: WHERE IT CAN GO. RED: WHAT IT CAN HIT"
 			var left := board.side_units(TacticsBoard.HERO).filter(func(x: TacticsBoard.Unit) -> bool: return not x.acted).size()
-			return InputManager.expand("%d LEFT TO MOVE.  {prev} {next}: SWAP.  {back}: HINT" % left)
+			return InputManager.expand("%d LEFT.  {prev} {next}: SWAP.  {view}: MAP.  {back}: HINT" % left)
 		S.MOVE:
 			if not _hint.is_empty():
 				var t: TacticsBoard.Unit = _hint["target"]
@@ -871,11 +1169,13 @@ func _prompt() -> String:
 			return "CHOOSE WHO GOES AGAIN"
 	return ""
 
-func _draw_ground(f: CanvasItem) -> void:
+func _draw_ground(f: CanvasItem, flat: bool = false) -> void:
 	var t := board.terrain(cursor)
 	var r := Rect2(310, 200, 112, 36)
 	if picked and (state == S.MENU or state == S.MOVE and _moves.has(cursor)):      # what standing here could cost
 		r = Rect2(294, 189, 128, 47)
+	if flat:
+		r.position = Vector2(4, 174 - r.size.y)
 	UI.window(f, r, 1)
 	UI.text(f, t["name"], r.position + Vector2(9, 8), UI.WHITE)
 	var note := "FLYERS ONLY" if t["cost"] == 0 else ("DEF +%d" % t["cover"] if t["cover"] > 0 else "NO COVER")

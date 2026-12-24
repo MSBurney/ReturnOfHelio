@@ -26,6 +26,7 @@ const ROWS := [
 		["GO BACK", "ESC  K  X", "RIGHT CLICK", "{pad:back}"],
 		["BATTLE MENU", "ESC  K  X", "RIGHT CLICK", "{pad:back}", "HINT, UNDO, END TURN. ONLY WHILE NO UNIT IS PICKED"],
 		["OTHER UNIT", "Q  E", "", "{pad:prev} {pad:next}"],
+		["MAP VIEW", "M", "", "{pad:view}", "THE WHOLE FIELD FROM ABOVE. PLAY THERE TOO"],
 		["FASTER ENEMY TURN", "HOLD J", "", "HOLD {pad:ok}"],
 	],
 	[

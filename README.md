@@ -20,6 +20,7 @@ Alone, you can use either set. In co-op, player 1 has the left set and player 2 
 | Pause | Esc or P | | Start |
 | Player 2 joins or leaves | F2 | | Start, then *Player 2 Joins* |
 | Battles: previous / next party member | Q / E, also Page Up / Page Down or Tab | | LB / RB |
+| Battles: map view on / off | M or V | | Y or Back |
 
 - **Co-op slingshot:** run apart until the band between you is stretched and clicks, then one of you lets go of the direction. That one is shot past the other.
 - **Ice blocks:** Phocid's ice freezes most enemies for a few seconds. Push them, stand on them, use them on floor switches, or let them float on water as a stepping stone. Punches, dashes and fire break them.
@@ -85,14 +86,16 @@ Once a path opens on the world map, an enemy patrols it. Jump over it, turn back
 
 - **LB / RB**, or **Q / E**, jump between the party members who can still act.
 - Move with the arrow keys, D-pad or mouse. **Jump** selects, **Attack** or right-click goes back. Hold **Jump** to speed up the enemy's turn.
+- **The field is larger than the screen.** The camera follows the cursor; with the mouse, point at the edge of the screen. The small map at the top right shows where everybody is: blue is yours, red the enemy, gold the unit you picked.
+- **Map view (M, or Y on a gamepad)** shows the whole field from straight above. You can give orders there too.
 - There are three battles, one for each stretch of the map: defeat the leader (★), defeat everyone, or hold out for 5 turns. The goal is always at the top right, and losing Anigi loses the battle. Attacks never miss, and the forecast shows the exact result.
 - **Attack** opens a menu with *Hint* (suggests a unit, a place and a target) and *Undo* (as many moves as you like, even past an enemy turn). After a defeat you can redo the last turn.
-- While moving, blue cells are safe and purple ones can be attacked. The panel at the bottom right shows the most health you could lose there.
+- While moving, blue cells are safe and purple ones can be attacked. **Red lines** lead from the enemies who could strike the cell under the cursor, the white arrow shows the way, and a "!" marks who could be attacked from there. Point at an enemy to see where it can go (yellow), what it can hit (red) and whom it threatens (lines). The panel at the bottom right shows the most health you could lose there.
 - *Options > Difficulty > Battles* sets Easy, Normal or Hard. Hard uses the unit stats as written; the others weaken the enemies (`LEVELS` in `scripts/tactics/tactics_board.gd`).
 - Units earn experience for hitting, for defeating enemies and for still standing at the end, about one level per won battle, up to level 5. Levels are saved. A dragon that joins later starts at the army's average.
 - In co-op the players take turns commanding, one turn each.
 - **Try it straight away:** open `scenes/battle.tscn` in Godot and press **F6**.
-- **Change or add battles:** `data/battles.json` holds the map, both teams, the patrolled paths, and `"survive"` for hold-out battles. Without a leader (★) on the enemy side, everyone must be beaten. Map letters: `.` plain, `f` forest, `h` fort, `b` bridge, `w` water, `r` rock.
+- **Change or add battles:** `data/battles.json` holds the map, both teams, the patrolled paths, and `"survive"` for hold-out battles. Without a leader (★) on the enemy side, everyone must be beaten. Map letters: `.` plain, `f` forest, `h` fort, `b` bridge, `w` water, `r` rock. Maps can have any size; about 12 cells for every unit on the field keeps it clear. `SPREAD` in `scripts/tactics/tactics_unit.gd` is the size of a cell.
 - **Change unit stats:** `CLASSES` in `scripts/tactics/tactics_board.gd`. Growth per level is in `growth()`, experience in the `XP_` values.
 
 ## Level editor

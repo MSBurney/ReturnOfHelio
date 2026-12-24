@@ -17,7 +17,7 @@ PROJECT = HERE.parent
 SKIP = {'.git', '.godot', 'build', 'references', 'documents', 'isometric_platformer_prototype', '__pycache__', '_t'}
 LEVELS = ['higuera_hills', 'copperline_mine', 'frostbell_peaks', 'tempura_keep']
 ROUTES = ['higuera_hills_normal', 'higuera_hills_secret', 'copperline_mine_normal', 'copperline_mine_secret', 'frostbell_peaks_normal', 'tempura_keep_normal']
-SCREENS = ('title secret fox credits world level over editor menu8 menustick marker behind newplay folks swap army battle1 ends help redo restart '
+SCREENS = ('title secret fox credits world level over editor menu8 menustick marker behind newplay folks swap army field battle1 ends help redo restart '
            'coop pointer prompts pmap story story2 storyquit finale modesui newspots flight omoa1 omoa2 tour1 tour2 tour3 tour4').split()
 FAST = ['--headless', '--fixed-fps', '60', '--audio-driver', 'Dummy']
 # Godot prints these when a test quits in the middle of things (and one test pastes a broken level code on purpose)

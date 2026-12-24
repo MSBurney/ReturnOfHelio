@@ -19,6 +19,7 @@ const MENU := {
 	"map": [[KEY_TAB, KEY_M], [JOY_BUTTON_BACK], []],
 	"unit_prev": [[KEY_Q, KEY_PAGEUP], [JOY_BUTTON_LEFT_SHOULDER], []],         # battles: previous and next party member
 	"unit_next": [[KEY_E, KEY_PAGEDOWN, KEY_TAB], [JOY_BUTTON_RIGHT_SHOULDER], []],
+	"battle_view": [[KEY_M, KEY_V], [JOY_BUTTON_Y, JOY_BUTTON_BACK], []],       # battles: the whole field from above
 	"coop_toggle": [[KEY_F2], [], []],
 }
 const GAME_ACTIONS: Array[String] = ["move_up", "move_down", "move_left", "move_right", "jump", "attack", "dash"]
@@ -26,9 +27,9 @@ const LABELS := {"move_up": "Up", "move_down": "Down", "move_left": "Left", "mov
 
 ## What is printed on the buttons, as characters of the font (BUTTONS in tools/art/gen_ui.py).
 const PADS := {
-	"xbox": {"jump": 0, "ok": 0, "back": 1, "attack": 2, "dash2": 3, "prev": 8, "dash": 9, "next": 9, "map": 14, "pause": 15},
-	"sony": {"jump": 4, "ok": 4, "back": 5, "attack": 6, "dash2": 7, "prev": 10, "dash": 11, "next": 11, "map": 16, "pause": 17},
-	"nintendo": {"jump": 1, "ok": 1, "back": 0, "attack": 3, "dash2": 2, "prev": 12, "dash": 13, "next": 13, "map": 18, "pause": 19},
+	"xbox": {"jump": 0, "ok": 0, "back": 1, "attack": 2, "dash2": 3, "view": 3, "prev": 8, "dash": 9, "next": 9, "map": 14, "pause": 15},
+	"sony": {"jump": 4, "ok": 4, "back": 5, "attack": 6, "dash2": 7, "view": 7, "prev": 10, "dash": 11, "next": 11, "map": 16, "pause": 17},
+	"nintendo": {"jump": 1, "ok": 1, "back": 0, "attack": 3, "dash2": 2, "view": 2, "prev": 12, "dash": 13, "next": 13, "map": 18, "pause": 19},
 }
 const PAD_COLORS := {
 	"xbox": {0: Color("58d854"), 1: Color("f87858"), 2: Color("3cbcfc"), 3: Color("f8b800")},
@@ -86,6 +87,7 @@ func key_sign(what: String, player: int = 1) -> String:
 		"back": return "K" if web else "ESC"
 		"pause": return "P" if web else "ESC"
 		"map": return "TAB"
+		"view": return "M"
 		"prev": return "Q"
 		"next": return "E"
 		"move":
@@ -96,7 +98,7 @@ func key_sign(what: String, player: int = 1) -> String:
 	return key_name(player, what).to_upper()
 
 ## Fills in controls, so that no text has to name a key or button itself:
-##   {jump} {attack} {dash} {move} {ok} {back} {pause} {map} {prev} {next}    keyboard and gamepad, "J/(A)"
+##   {jump} {attack} {dash} {move} {ok} {back} {pause} {map} {view} {prev} {next}    keyboard and gamepad, "J/(A)"
 ##   {keys:jump:2}  only the key, of player 2     {pad:jump}  only the button     {solo:text}  only for one player
 ## Signs in levels can use them too, in capitals or not.
 func expand(text: String, player: int = 1) -> String:

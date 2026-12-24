@@ -9,26 +9,29 @@
    "music": "boss",
    "goal": "Defeat the Shield Knight",
    "map": [
-    "ww..f...",
-    ".ww..h..",
-    "..bb...f",
-    ".f.ww...",
-    "...fw.r.",
-    ".h..bb..",
-    ".r...ww.",
-    "...f..ww"
+    "www....f...",
+    ".www....h..",
+    "..ww......f",
+    "f..bb..f...",
+    "....ww.....",
+    ".f..www..r.",
+    "..h..ww....",
+    "......bb..f",
+    ".r.f..ww...",
+    ".......ww..",
+    "...f....www"
    ],
    "party": [
-    {"unit": "hero", "at": [1, 4]},
-    {"unit": "anigi", "at": [0, 6]},
-    {"unit": "fire_dragon", "at": [2, 6]},
+    {"unit": "hero", "at": [2, 5]},
+    {"unit": "anigi", "at": [0, 7]},
+    {"unit": "fire_dragon", "at": [2, 8]},
     {"unit": "ice_dragon", "at": [0, 4]}
    ],
    "foes": [
-    {"unit": "knight", "at": [5, 1], "leader": true, "holds": true},
-    {"unit": "buzzfly", "at": [7, 2]},
-    {"unit": "spitter", "at": [6, 0]},
-    {"unit": "hopper", "at": [6, 3]}
+    {"unit": "knight", "at": [8, 1], "leader": true, "holds": true},
+    {"unit": "buzzfly", "at": [9, 4]},
+    {"unit": "spitter", "at": [10, 1]},
+    {"unit": "hopper", "at": [7, 4]}
    ]
   },
   {
@@ -40,28 +43,31 @@
    "music": "keep",
    "goal": "Defeat every enemy",
    "map": [
-    "rr.f..h.",
-    "r.......",
-    "..rr..f.",
-    "f.rr....",
-    "....rr.f",
-    ".f..rr..",
-    ".......r",
-    ".h..f.rr"
+    "rrr..f...h.r",
+    "rr..........",
+    "r..rr...f...",
+    "...rr......f",
+    ".f.....rr...",
+    "......rrr...",
+    "f..rr.......",
+    "...rr...f...",
+    ".....f.....r",
+    ".h......r.rr",
+    "....f..rrrrr"
    ],
    "party": [
-    {"unit": "hero", "at": [1, 5]},
-    {"unit": "anigi", "at": [0, 7]},
-    {"unit": "fire_dragon", "at": [2, 7]},
-    {"unit": "ice_dragon", "at": [0, 5]},
-    {"unit": "stone_dragon", "at": [2, 6]}
+    {"unit": "hero", "at": [2, 5]},
+    {"unit": "anigi", "at": [0, 9]},
+    {"unit": "fire_dragon", "at": [4, 9]},
+    {"unit": "ice_dragon", "at": [0, 7]},
+    {"unit": "stone_dragon", "at": [2, 8]}
    ],
    "foes": [
-    {"unit": "wrath_demon", "at": [4, 1], "level": 2},
+    {"unit": "wrath_demon", "at": [5, 1], "level": 2},
     {"unit": "sloth_demon", "at": [6, 3], "level": 2},
-    {"unit": "spitter", "at": [6, 0], "level": 2},
-    {"unit": "spikeback", "at": [5, 0], "level": 2},
-    {"unit": "wrath_demon", "at": [7, 2], "level": 2}
+    {"unit": "spitter", "at": [10, 1]},
+    {"unit": "spikeback", "at": [7, 1], "level": 2},
+    {"unit": "wrath_demon", "at": [10, 5]}
    ]
   },
   {
@@ -74,30 +80,34 @@
    "goal": "Hold out for 5 turns",
    "survive": 5,
    "map": [
-    "..f..w..",
-    ".....w.f",
-    "..r..b..",
-    ".h...ww.",
-    "...f..b.",
-    "wbw...w.",
-    "..ww.r..",
-    ".f..b..."
+    "...f...ww...",
+    ".......ww..f",
+    "..r....bb...",
+    ".f.....ww...",
+    "....f..wwf..",
+    ".h......ww..",
+    "........bb..",
+    "wbww..f.ww..",
+    "wbwww...w...",
+    "...ww..r..f.",
+    ".f..b.......",
+    "....w....f.."
    ],
    "party": [
-    {"unit": "hero", "at": [2, 4]},
-    {"unit": "anigi", "at": [0, 2]},
-    {"unit": "fire_dragon", "at": [2, 3]},
-    {"unit": "ice_dragon", "at": [1, 4]},
-    {"unit": "stone_dragon", "at": [3, 3]},
-    {"unit": "wind_dragon", "at": [1, 3]}
+    {"unit": "hero", "at": [4, 6]},
+    {"unit": "anigi", "at": [0, 4]},
+    {"unit": "fire_dragon", "at": [3, 3]},
+    {"unit": "ice_dragon", "at": [2, 6]},
+    {"unit": "stone_dragon", "at": [5, 4]},
+    {"unit": "wind_dragon", "at": [1, 2]}
    ],
    "foes": [
-    {"unit": "archangel", "at": [7, 2], "level": 2},
-    {"unit": "guardian", "at": [6, 1], "level": 2},
-    {"unit": "guardian", "at": [3, 7]},
-    {"unit": "guardian", "at": [7, 5]},
-    {"unit": "cherub", "at": [7, 0]},
-    {"unit": "cherub", "at": [6, 7]}
+    {"unit": "archangel", "at": [10, 3], "level": 2},
+    {"unit": "guardian", "at": [9, 1], "level": 2},
+    {"unit": "guardian", "at": [5, 10]},
+    {"unit": "guardian", "at": [10, 6]},
+    {"unit": "cherub", "at": [11, 0]},
+    {"unit": "cherub", "at": [9, 8]}
    ]
   }
  ]

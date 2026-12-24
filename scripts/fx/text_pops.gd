@@ -12,6 +12,9 @@ func _init() -> void:
 func pop(world_pos: Vector3, text: String, color: Color = Color.WHITE) -> void:
 	_items.append({"pos": IsoUtils.world_to_screen(world_pos), "text": text, "color": color, "age": 0.0})
 
+func busy() -> bool:
+	return not _items.is_empty()
+
 func clear() -> void:
 	_items.clear()
 	queue_redraw()

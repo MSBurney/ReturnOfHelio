@@ -4,6 +4,9 @@ extends Entity
 ## A unit on the battlefield: shows a TacticsBoard.Unit using the characters from the platform levels.
 
 const HOVER := 9.0                ## how high flying enemies float
+## One square of a battlefield is 2x2 level cells, 64x32 pixels: twice as wide as anybody standing on it, and tall
+## enough that nobody covers whoever stands behind.
+const SPREAD := 2
 
 var unit: TacticsBoard.Unit
 var face := Vector2(1, -1)
@@ -23,14 +26,19 @@ func show_unit(u: TacticsBoard.Unit, look: Variant) -> void:
 	else:
 		model = ObjectDB.create(str(look)) as Enemy
 		model.setup({})
+		model.key = str(look)
 	face = Vector2(1, -1) if u.side == TacticsBoard.HERO else Vector2(-1, 1)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and is_instance_valid(model):
 		model.free()
 
+## The middle of a square of the battlefield.
+static func spot(cell: Vector2i, ground: float) -> Vector3:
+	return Vector3((cell.x + 0.5) * Tiles.CELL * SPREAD, (cell.y + 0.5) * Tiles.CELL * SPREAD, ground)
+
 func place(cell: Vector2i, ground: float) -> void:
-	world_pos = Tiles.cell_center(cell.x, cell.y, ground)
+	world_pos = spot(cell, ground)
 	home = world_pos
 	sync()
 
@@ -51,6 +59,23 @@ func strike_pose(on: bool) -> void:
 		(model as Spikeback).s = Spikeback.S.CURL if on else Spikeback.S.WALK
 	elif model is Spitter:
 		model.set("_puff", 1.0 if on else 0.0)
+
+## The unit looking out of a window. at: between its feet.
+func portrait(ci: CanvasItem, at: Vector2) -> void:
+	if hero:
+		hero.draw(ci, "idle", 1, Color.WHITE, 0.0, at)
+		return
+	if model is Spitter:
+		Sprites.draw(ci, "spitter_base", at)
+	model.puppet.clear()
+	model.pose()
+	model.puppet.draw(ci, 1, Color.WHITE, at)
+
+## Name of the sprite of its head, for the map view.
+func head() -> String:
+	if hero == null:
+		return "%s_head_0" % model.key if Sprites.has("%s_head_0" % model.key) and not model is Spikeback else "%s_0" % model.key
+	return ("drake_%s_head_0" % hero.who) if hero is DragonPose else "%s_%s_head_0" % [hero.who, hero.form]
 
 func _process(delta: float) -> void:
 	if unit == null:

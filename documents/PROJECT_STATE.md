@@ -1,6 +1,6 @@
 # Return of Helio: state and direction of the project
 
-Last updated: 2026-12-23. Game version 0.3.2, Godot 4.8.
+Last updated: 2026-12-24. Game version 0.3.2 plus the battle changes of 2026-12-24, which are in no build yet. Godot 4.8.
 
 This document is for everyone working on the game, and for any AI assistant helping them. It says what the game is meant to be, what exists today, what has been decided and why, and what comes next.
 
@@ -71,6 +71,7 @@ Between levels you walk around a small world map. Enemies patrol its paths, and 
 | 2026-12-23 | Story documents changed: *Lien's Companions* in GDD part 6, story draft and Godai database moved to `documents/`, *Helio Series Bible* added. |
 | 2026-12-23 | Version 0.3.1. Browser version for itch.io: loads 6 MB instead of 15, plays its music from MIDI files, runs well on slow computers. Page text, pictures and checklist are ready in `documents/itch/`. Fixed the music staying quiet after *Restart Level*. |
 | 2026-12-23 | Version 0.3.2. Every prompt, hint and sign names both the key and the gamepad button, and *How to Play* shows all controls. Signs in the first level now say how to run, jump and punch. |
+| 2026-12-24 | Battles made readable: cells twice as wide, larger maps, a camera that follows, rings in team colors, name tags, lines to the enemies who could strike, and a map view from above. |
 
 ---
 
@@ -247,7 +248,7 @@ Once a path opens on the world map, an enemy patrols it. The player can jump ove
 
 ### Rules
 
-- 8 by 8 board. Each unit moves once per turn, then acts. Your side goes first.
+- Boards of 11 by 11 to 12 by 12 cells, with room between the units at the start. Each unit moves once per turn, then acts. Your side goes first.
 - **There is no luck.** Attacks always hit, and the forecast shows exactly what will happen.
 - Fire beats ice, ice beats wind, wind beats fire (1.5 times the damage; 0.75 times the other way round).
 - A target that survives and can reach the attacker hits back at half strength. Spikeback hits back at full strength when attacked from the next cell.
@@ -263,6 +264,21 @@ Once a path opens on the world map, an enemy patrols it. The player can jump ove
 - Levels add health, attack and defense. They are saved with the game and cleared by New Game.
 - A unit that joins later starts at the army's average.
 
+### Keeping the field readable
+
+The first boards had 8 by 8 cells of 32x16 pixels, while the characters are about 30 pixels wide and 35 tall. Everyone filled a cell and covered the one behind, and the owner could no longer tell who stood where. What other games do about it, and what was taken over:
+
+| Seen in | Idea | Here |
+|---|---|---|
+| Fire Emblem, Triangle Strategy | Blue cells for moving, red for attacking, purple for danger | Kept, with stronger colors and outlined cells |
+| Triangle Strategy | Red lines from the enemies who could attack | The same, also when pointing at an enemy |
+| The *Final Fantasy Tactics* and *Tactics Ogre* remasters | A second view from straight above | Map view, M or Y |
+| Most of the genre | Maps larger than the screen, few units for the space | About 7 to 8% of the cells are taken, before 13 to 19% |
+
+- **A cell is 64x32 pixels** (2 by 2 level cells). It is the largest size at which the whole move of a unit still fits on the screen.
+- Trees stand at the sides of a cell and rocks stay low, so scenery hides nobody.
+- Blue rings are yours, red the enemy's, gray has acted, gold is picked. The unit under the cursor shows its name.
+
 ### Help for beginners
 
 - Easy, Normal and Hard, chosen at New Game or under *Options > Difficulty > Battles*. Normal is the default.
@@ -277,14 +293,14 @@ The winner picks a form to start the next level with. A defeated enemy stays awa
 
 ### How the balance was checked
 
-By simulated players of different skill, not by people. Tunnel Brawl and Frozen Stand in particular have **not been played by a person yet**. Win rates on Normal:
+By simulated players of different skill, not by people. The larger maps of 2026-12-24 have **not been played by a person yet**. Win rates on Normal:
 
 | Battle | Follows the hints | Careless player | Army at that point |
 |---|---|---|---|
-| Bridge Ambush | 98% | 83% | Level 1 |
-| Tunnel Brawl | 98% | 78% | Level 2 |
-| Frozen Stand | 100% | 88% | Level 3 |
-| Frozen Stand, earlier battles skipped | 92% | 33% | Level 1 |
+| Bridge Ambush | 100% | 80% | Level 1 |
+| Tunnel Brawl | 100% | 85% | Level 2 |
+| Frozen Stand | 98% | 95% | Level 3 |
+| Frozen Stand, earlier battles skipped | 96% | 23% | Level 1 |
 
 ---
 
@@ -319,6 +335,7 @@ By simulated players of different skill, not by people. Tunnel Brawl and Frozen 
 | Button names follow the gamepad (Xbox, PlayStation, Nintendo) | Working choice | An X means a different button on each of them |
 | Shoulder buttons and extra keys switch between party members in battles | Decided | Quicker than moving the cursor |
 | Beginner-friendly battles | Decided | See section 5 |
+| Battlefields must be readable: units spread out, larger maps | Decided; the size of cells and maps is a working choice | On the small boards nobody could tell the units apart |
 | Keep the Tempura Keep shortcut | Decided | It is a good secret |
 | The fox is called Tiera Vulpes | Decided | Menus show "Tiera" |
 | Map enemies never block the only way forward | Decided (part of the approved plan) | Players who dislike battles can skip them |
@@ -376,6 +393,7 @@ Always loaded: `GameState` (progress, settings, changing scenes), `AudioManager`
 | Level order, secret exits, map paths, flying levels on the map | `data/campaign.json`, written by `tools/levels/build.py` |
 | How salt and nightweed look, where they grow | `ledge_face()` and `ledge_edge()` in `tools/art/gen_terrain.py`; `_growth()` in `scripts/level/terrain.gd` |
 | A battle's map, units, place or goal | `data/battles.json` |
+| Size of a battle cell, camera, map view, colors of cells and rings | `SPREAD` in `scripts/tactics/tactics_unit.gd`; the rest in `scripts/tactics/tactics_battle.gd` |
 | Story scenes and their text | `data/story.json`, shown by `scripts/ui/story_scene.gd` |
 | Difficulty of the levels | `DIFFICULTY` in `scripts/core/game_state.gd` |
 | How the battle dragons look | `dragons()` in `tools/art/gen_sprites.py`, posed by `scripts/player/dragon_pose.gd` |
@@ -479,7 +497,7 @@ Nothing in the demo contradicts it so far.
 | Pickups | Silver coins, gems and anything to spend them on. |
 | Comfort options | Colorblind and high-contrast modes, HUD size, aim assist |
 | Story | Fighting Tempura, the other Godai, scenes between later levels, 35 lore collectibles |
-| Battles | The other angels (Seraph, Throne) and demons (Pride, Greed, Envy, Gluttony, Lust), charm, the Wind Dragon's push, larger maps, a healer on the player's side |
+| Battles | The other angels (Seraph, Throne) and demons (Pride, Greed, Envy, Gluttony, Lust), charm, the Wind Dragon's push, a healer on the player's side |
 | Size of the game | 4 of 117 planned levels, 1 of about 10 bosses, 6 of 27 or more enemy types |
 | Around the game | Ambient sounds, speedrun mode, leaderboards, achievements |
 
@@ -509,6 +527,7 @@ Nothing in the demo contradicts it so far.
 - [x] First angels and demons in battles
 - [x] Important things show through walls
 - [x] Level editor
+- [x] Battlefields where everyone can be told apart
 - [x] Music and sound for every screen
 - [x] Options, key rebinding, comfort settings
 - [x] Web version exports, runs smoothly and keeps progress after a reload (checked in Microsoft Edge and Firefox)
@@ -518,7 +537,8 @@ Nothing in the demo contradicts it so far.
 ### Still open
 
 - [ ] **Played from start to finish by people who did not make it.** This matters most: difficulty and fun have hardly been judged by humans.
-- [ ] Tunnel Brawl, Frozen Stand and leveling played by a person
+- [ ] The larger battle maps and leveling played by a person
+- [ ] A new build with the battle changes, and a new battle picture for the itch.io page (`screenshot_3_battle.png`)
 - [ ] The additions of 2026-12-23 tried by people: air dash, slingshot (two players), ice blocks, story scenes, seeing through walls, Easy and Hard, the new spots in the levels
 - [ ] Omoa Skies as the very first thing a new player sees: does it work as a beginning? Also played by two people
 - [ ] Salt, nightweed and shading judged by someone who does not know what they mean
