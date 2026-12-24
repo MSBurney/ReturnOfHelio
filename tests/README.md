@@ -36,8 +36,8 @@ The windows of `screens` open outside the visible screen. They run in real time,
 
 ```
 python tools/release.py --web
-node tests/web.mjs build/ReturnOfHelio-0.3.2-web              Edge or Chrome
-node tests/web.mjs build/ReturnOfHelio-0.3.2-web --firefox
+node tests/web.mjs build/ReturnOfHelio-0.3.3-web              Edge or Chrome
+node tests/web.mjs build/ReturnOfHelio-0.3.3-web --firefox
 ```
 
 This needs Node 22 or newer. It starts the finished game in a real browser, inside a page like the one on itch.io, and plays from the title to the world map. It checks that music starts with the first click, gets quieter in the pause menu and comes back after a restart, that the game pauses when the page takes the keyboard away, and that the browser reports no errors. Then it reloads the page and goes on with a simulated gamepad. `--shots folder` saves pictures: look whether *Continue* is in the menu after the reload. `--slow 4` pretends that the processor is four times slower.

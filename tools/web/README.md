@@ -31,7 +31,7 @@ Copy the zip file from `bin/` here as `engine.zip` and put the version into `eng
 
 ## Testing
 
-    node tests/web.mjs build/ReturnOfHelio-0.3.2-web              Edge or Chrome
-    node tests/web.mjs build/ReturnOfHelio-0.3.2-web --firefox
+    node tests/web.mjs build/ReturnOfHelio-0.3.3-web              Edge or Chrome
+    node tests/web.mjs build/ReturnOfHelio-0.3.3-web --firefox
 
 It opens the game in a real browser, in a page like the one on itch.io, plays from the title to the world map, reloads, and looks for errors. `--shots folder` saves pictures, `--slow 4` pretends that the processor is four times slower.

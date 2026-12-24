@@ -4,8 +4,8 @@ Everything the page needs is here, except the game itself, which is built into `
 
 | File | Where it goes |
 |---|---|
-| `build/ReturnOfHelio-0.3.2-web.zip` | Uploads. Upload it as it is, do not unpack it |
-| `build/ReturnOfHelio-0.3.2-windows.zip` | Uploads, optional: a download for people who prefer that |
+| `build/ReturnOfHelio-0.3.3-web.zip` | Uploads. Upload it as it is, do not unpack it |
+| `build/ReturnOfHelio-0.3.3-windows.zip` | Uploads, optional: a download for people who prefer that |
 | [PAGE.md](PAGE.md) | Short description and page text |
 | `cover.png` (630 x 500) | Cover image |
 | `screenshot_1` to `screenshot_5` (1278 x 720) | Screenshots, in this order |

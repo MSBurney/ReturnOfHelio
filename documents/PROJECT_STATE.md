@@ -1,6 +1,6 @@
 # Return of Helio: state and direction of the project
 
-Last updated: 2026-12-24. Game version 0.3.2 plus the battle changes of 2026-12-24, which are in no build yet. Godot 4.8.
+Last updated: 2026-12-24. Game version 0.3.3. Godot 4.8.
 
 This document is for everyone working on the game, and for any AI assistant helping them. It says what the game is meant to be, what exists today, what has been decided and why, and what comes next.
 
@@ -71,7 +71,7 @@ Between levels you walk around a small world map. Enemies patrol its paths, and 
 | 2026-12-23 | Story documents changed: *Lien's Companions* in GDD part 6, story draft and Godai database moved to `documents/`, *Helio Series Bible* added. |
 | 2026-12-23 | Version 0.3.1. Browser version for itch.io: loads 6 MB instead of 15, plays its music from MIDI files, runs well on slow computers. Page text, pictures and checklist are ready in `documents/itch/`. Fixed the music staying quiet after *Restart Level*. |
 | 2026-12-23 | Version 0.3.2. Every prompt, hint and sign names both the key and the gamepad button, and *How to Play* shows all controls. Signs in the first level now say how to run, jump and punch. |
-| 2026-12-24 | Battles made readable: cells twice as wide, larger maps, a camera that follows, rings in team colors, name tags, lines to the enemies who could strike, and a map view from above. |
+| 2026-12-24 | Version 0.3.3. Battles made readable: cells twice as wide, larger maps, a camera that follows, rings in team colors, name tags, lines to the enemies who could strike, and a map view from above. |
 
 ---
 
@@ -538,7 +538,6 @@ Nothing in the demo contradicts it so far.
 
 - [ ] **Played from start to finish by people who did not make it.** This matters most: difficulty and fun have hardly been judged by humans.
 - [ ] The larger battle maps and leveling played by a person
-- [ ] A new build with the battle changes, and a new battle picture for the itch.io page (`screenshot_3_battle.png`)
 - [ ] The additions of 2026-12-23 tried by people: air dash, slingshot (two players), ice blocks, story scenes, seeing through walls, Easy and Hard, the new spots in the levels
 - [ ] Omoa Skies as the very first thing a new player sees: does it work as a beginning? Also played by two people
 - [ ] Salt, nightweed and shading judged by someone who does not know what they mean

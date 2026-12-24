@@ -158,4 +158,4 @@ It needs the export templates (in Godot: Editor > Manage Export Templates). It b
 
 It loads about 6 MB, because it has a smaller engine and plays its music from MIDI files. [tools/web/README.md](tools/web/README.md) explains both. *Project > Export* in Godot works too, but gives a larger version without them.
 
-    node tests/web.mjs build/ReturnOfHelio-0.3.2-web      plays it in a real browser and looks for errors (needs Node 22 or newer)
+    node tests/web.mjs build/ReturnOfHelio-0.3.3-web      plays it in a real browser and looks for errors (needs Node 22 or newer)

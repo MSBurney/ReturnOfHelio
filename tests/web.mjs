@@ -1,8 +1,8 @@
 // Plays the browser version in a real browser. Needs Node 22+ and Edge, Chrome or Firefox, nothing else.
 //
 //     python tools/release.py --web
-//     node tests/web.mjs build/ReturnOfHelio-0.3.2-web              Edge or Chrome
-//     node tests/web.mjs build/ReturnOfHelio-0.3.2-web --firefox
+//     node tests/web.mjs build/ReturnOfHelio-0.3.3-web              Edge or Chrome
+//     node tests/web.mjs build/ReturnOfHelio-0.3.3-web --firefox
 //
 // The page runs inside a frame of another address, as on itch.io, in a new, empty browser profile.
 // The gamepad at the end is simulated: plug <name>, then pad <button number of the browser's standard layout>.

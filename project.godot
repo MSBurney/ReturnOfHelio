@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Return of Helio"
 config/description="A fast isometric platformer."
-config/version="0.3.2"
+config/version="0.3.3"
 run/main_scene="res://scenes/title.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 boot_splash/bg_color=Color(0, 0, 0, 1)
